@@ -201,3 +201,13 @@ def test_live_models_use_the_configured_key_and_only_implemented_routes(monkeypa
                                                                         json={"bad": []}))
     with pytest.raises(BusinessException, match="保留"):
         catalog.available_models()
+
+
+def test_display_only_quote_stops_before_client_call(monkeypatch):
+    from applications.hidata_aiend.src.controller import hispeed_catalog_controller as controller
+
+    monkeypatch.setattr(controller, "REDBEARHUB", True)
+    monkeypatch.delenv("REDBEARHUB_API_KEY")
+    monkeypatch.setattr(controller.client, "prepare_quote", lambda _: pytest.fail("sent a quote"))
+    with pytest.raises(BusinessException, match="暂未开放生成"):
+        controller.quote({"model": "happywan", "prompt": "test"})

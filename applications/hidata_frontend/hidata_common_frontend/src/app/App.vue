@@ -21,6 +21,7 @@ import RoseThreeLoading from "@hidata/frontend-sdk/rose-three-loading";
 const router = useRouter();
 const showWorkspaceNav = computed(
   () =>
+    router.currentRoute.value.name !== "public-models" &&
     !router.currentRoute.value.path.startsWith("/login/") &&
     !router.currentRoute.value.matched.some((entry) => entry.meta.hispeed === true) &&
     ![

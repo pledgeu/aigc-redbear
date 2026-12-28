@@ -11,6 +11,7 @@
       <nav class="creator-nav" aria-label="主导航">
         <button class="is-active" @click="goHome"><el-icon><House /></el-icon><span>首页</span></button>
         <button @click="navigate('/projects')"><el-icon><Folder /></el-icon><span>项目</span></button>
+        <button @click="router.push('/models')"><el-icon><Grid /></el-icon><span>模型目录</span></button>
         <button @click="showSkills"><el-icon><MagicStick /></el-icon><span>技能</span></button>
         <button @click="showMaterials"><el-icon><Picture /></el-icon><span>案例</span></button>
         <i aria-hidden="true"></i>
@@ -145,7 +146,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { workspaceUrl } from '../../shared/lib/workspace-navigation'
 import { useRoute, useRouter } from 'vue-router'
 import { ElIcon, ElMessage } from 'element-plus'
-import { ArrowDown, ArrowRight, Brush, Close, Connection, CopyDocument, Document, Folder, Headset, House, Lightning, MagicStick, Moon, Picture, Present, Setting, Sunny, SwitchButton, User, UserFilled } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowRight, Brush, Close, Connection, CopyDocument, Document, Folder, Grid, Headset, House, Lightning, MagicStick, Moon, Picture, Present, Setting, Sunny, SwitchButton, User, UserFilled } from '@element-plus/icons-vue'
 import WorkspaceNotificationBell from '@hidata/frontend-sdk/notification-bell'
 import LanguageSwitcher from '@hidata/frontend-sdk/language-switcher'
 import StorageQuotaCard from '@hidata/frontend-sdk/storage-quota-card'

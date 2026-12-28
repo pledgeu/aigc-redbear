@@ -213,3 +213,19 @@ def test_admin_pricing_uses_live_cost_and_respects_module_multipliers(catalog, m
     assert not unwrap(admin.list_pricing)(module="canvas", keyword="").data["items"]
     with pytest.raises(BusinessException, match="模型不存在"):
         save("canvas", model.code, body, None)
+
+
+def test_public_redbear_directory_respects_visibility_and_returns_only_names_and_types(catalog, monkeypatch):
+    monkeypatch.setattr(hispeed, "PROVIDER_CODE", "redbearhub")
+    monkeypatch.setattr(hispeed, "PREFIX", "redbearhub-")
+    monkeypatch.setattr(hispeed, "REDBEARHUB", True)
+    monkeypatch.setattr(hispeed, "DISPLAY_NAME", "RedBear Hub")
+    sync_catalog({"items": [card(kind) for kind in ("image", "video", "text", "audio")]})
+    for kind, rule in [("text", {"allowed_user_ids": [42]}), ("audio", {"is_hidden": True})]:
+        SystemConfig.objects.create(config_key=access_key("redbearhub-sample-" + kind), config_value=rule)
+    AiModel.objects.filter(model_type="image").update(status=3)
+    assert AiService.public_model_directory().model_dump() == {
+        "items": [{"name": "Sample video", "code": "redbearhub-sample-video", "model_type": "video"}],
+    }
+    AiProvider.objects.filter(code="redbearhub").update(status=3)
+    assert not AiService.public_model_directory().items

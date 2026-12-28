@@ -71,6 +71,11 @@ const router = createRouter({
   routes: [
     { path: "/", component: Home },
     { path: "/official", component: Landing },
+    {
+      path: "/models",
+      name: "public-models",
+      component: () => import("@/pages/models/PublicModelsPage.vue"),
+    },
     { path: "/login/:referralCode", component: Login },
     { path: "/login", component: Login },
     ...developerRoutes(),

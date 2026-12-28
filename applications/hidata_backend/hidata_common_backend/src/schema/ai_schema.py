@@ -3,6 +3,16 @@ from typing import Any
 from pydantic import BaseModel
 
 
+class PublicModelSummary(BaseModel):
+    code: str
+    name: str
+    model_type: str
+
+
+class PublicModelDirectory(BaseModel):
+    items: list[PublicModelSummary]
+
+
 class AiProviderResponseSchema(BaseModel):
     """
     AI服务商公开信息响应。

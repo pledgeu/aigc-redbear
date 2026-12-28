@@ -12,6 +12,7 @@ from applications.hidata_backend.hidata_common_backend.src.schema.ai_schema impo
     AiModelPageResponseSchema,
     AiModelResponseSchema,
     AiProviderResponseSchema,
+    PublicModelDirectory,
 )
 from applications.hidata_backend.hidata_common_backend.src.service.ai_service import (
     AiService,
@@ -30,6 +31,12 @@ def list_enabled_providers(user_id: int = Depends(get_current_user_id)):
     查询启用中的AI服务商
     """
     return AiService.list_enabled_providers(user_id)
+
+
+@ai_router.get("/public-models", response_model=PublicModelDirectory)
+@django_db_connection
+def public_models():
+    return AiService.public_model_directory()
 
 
 @ai_router.get("/models", response_model=AiModelPageResponseSchema)

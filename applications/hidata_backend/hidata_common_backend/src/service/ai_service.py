@@ -26,6 +26,7 @@ from applications.hidata_backend.hidata_common_backend.src.schema.ai_schema impo
     AiModelPageResponseSchema,
     AiModelResponseSchema,
     AiProviderResponseSchema,
+    PublicModelDirectory,
 )
 from applications.hidata_backend.hidata_common_backend.src.utils.exception import (
     BusinessException,
@@ -315,6 +316,18 @@ class AiService:
         )
 
         return response
+
+    @staticmethod
+    def public_model_directory() -> PublicModelDirectory:
+        """Public names only. Do not share account-specific eligibility or pricing."""
+        from .model_access_service import catalog_excluded_codes
+
+        excluded = catalog_excluded_codes(None)
+        public = (AiMapper._build_enabled_models_queryset(provider_code="redbearhub")
+                  .exclude(code__in=excluded)
+                  .order_by("id")
+                  .values("code", "name", "model_type"))
+        return PublicModelDirectory(items=list(public))
 
     @staticmethod
     def list_enabled_models(
