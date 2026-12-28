@@ -2,6 +2,7 @@ import { retryAfterMs } from '../../generation-task/model/task-read-queue'
 import { assetLibraryApi } from './asset-library-api'
 import { submitCanvasImageTool } from './canvas-image-tasks'
 import { authFetch, getCachedUser } from '../../../shared/api/auth'
+import { mockEnabled } from '../../../shared/config/runtime'
 import { reviewUserId } from '../../../shared/api/project-review'
 import { createWorkflowSaveQueue } from '../model/workflow-session'
 import type {
@@ -262,7 +263,10 @@ const checkedDocumentBody = (document: ReturnType<typeof writeDocument>) => {
   return body
 }
 
-const freshDocument = (id: string) => request<CanvasWorkflow>(`/api/canvas/${encodeURIComponent(canonicalId(id) || id)}`, { cache: 'no-store' })
+const freshDocument = async (id: string): Promise<CanvasWorkflow> => {
+  if (mockEnabled) return (await import('../mocks/canvas-mock')).getMockCanvas(id)
+  return request<CanvasWorkflow>(`/api/canvas/${encodeURIComponent(canonicalId(id) || id)}`, { cache: 'no-store' })
+}
 // Task recovery bypasses prefetch and never waits for a save. Only share a read
 // while it is pending and the user, review scope and document revision agree.
 const recoveryReads = new Map<string, Promise<CanvasWorkflow>>()
@@ -271,7 +275,7 @@ const getWorkflowForRecovery = (workflowId: string, options: { fresh?: boolean }
   const key = workflowCacheKey(id)
   const pending = recoveryReads.get(key)
   if (pending && !options.fresh) return pending
-  const read = request<CanvasWorkflow>(`/api/canvas/${encodeURIComponent(id)}`, { cache: 'no-store' })
+  const read = freshDocument(id)
     .finally(() => { if (recoveryReads.get(key) === read) recoveryReads.delete(key) })
   recoveryReads.set(key, read)
   return read
@@ -318,7 +322,10 @@ export const canvasApi = {
     const value = freshDocument(id); prefetches.set(key, { expires: Date.now() + 30_000, value })
     void value.catch(() => prefetches.delete(key))
   },
-  listWorkflows: (limit = 20) => request<CanvasWorkflow[]>(`/api/canvas?limit=${limit}`),
+  listWorkflows: async (limit = 20) => {
+    if (mockEnabled) return (await import('../mocks/canvas-mock')).listMockCanvases(limit)
+    return request<CanvasWorkflow[]>(`/api/canvas?limit=${limit}`)
+  },
   listRevisions: async (id: string) => {
     const value = await request<any>(`/api/canvas/${encodeURIComponent(id)}/revisions`, { cache: 'no-store' })
     return { head_token: String(value.head_revision), items: value.items.map(revisionItem) }
@@ -348,6 +355,10 @@ export const canvasApi = {
       if (key !== workflowCacheKey(id)) throw new CanvasApiError('画布草稿归属已变化，请重新打开画布', 409, {})
       invalidateReads(key)
       try {
+        if (mockEnabled) {
+          const { saveMockCanvas } = await import('../mocks/canvas-mock')
+          return saveMockCanvas({ ...payload, id: payload.id ? String(payload.id) : undefined })
+        }
         if (view) {
           const ack = await request<CanvasWorkflow>(`/api/canvas/${document.id}/view`, {
             method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body

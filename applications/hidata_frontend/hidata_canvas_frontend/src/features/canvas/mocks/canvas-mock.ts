@@ -1,4 +1,4 @@
-import { recordRevision } from "./canvas-revision-mock";
+import { readStoredRevisions, recordRevision } from "./canvas-revision-mock";
 import { frontendEnvironment, mockEnabled } from "@/shared/config/runtime";
 import previewOutputImage from "@/shared/assets/images/marketing/case_multimodal.optimized.jpg";
 import previewReferenceImage from "@/shared/assets/images/marketing/image2_synth.optimized.jpg";
@@ -14,9 +14,8 @@ export const MOCK_CANVAS_ID = "preview-demo";
 const guestPreviewCanvas: CanvasDocument = {
   id: MOCK_CANVAS_ID,
   title: "品牌主视觉画布",
-  selected_node_id: "preview-output",
-  zoom: 0.62,
-  viewport: { x: 120, y: 120, zoom: 0.62 },
+  zoom: 0.6,
+  viewport: { x: 180, y: 175, zoom: 0.6 },
   nodes: [
     {
       id: "preview-brief",
@@ -32,7 +31,7 @@ const guestPreviewCanvas: CanvasDocument = {
       id: "preview-reference",
       type: "image",
       name: "风格参考",
-      x: 620,
+      x: 590,
       y: -80,
       status: "succeeded",
       inputs: { prompt: "分析光影、构图、色彩和材质。" },
@@ -43,7 +42,7 @@ const guestPreviewCanvas: CanvasDocument = {
       id: "preview-output",
       type: "image",
       name: "最终主视觉",
-      x: 1240,
+      x: 1480,
       y: 160,
       status: "succeeded",
       inputs: { prompt: "生成电影级、企业级、无水印的 AI 品牌主视觉。" },
@@ -100,7 +99,8 @@ function readSavedCanvas(id: string): CanvasDocument | null {
 export function getMockCanvas(id: string): CanvasDocument {
   assertMock();
   return structuredClone(
-    readSavedCanvas(id) ||
+    readStoredRevisions(id).at(-1) ||
+      readSavedCanvas(id) ||
       mockCanvases.get(id) || { ...guestPreviewCanvas, id },
   );
 }

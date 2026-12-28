@@ -4,14 +4,18 @@ import { getMockCanvas, saveMockCanvas } from "./canvas-mock";
 import type { CanvasDocument } from "@/entities/canvas/model/types";
 const historyKey = (id: string) =>
   `hidata:canvas-history:${frontendEnvironment.environment}:${getCachedUser()?.id || 0}:${id}`;
-const store = (id: string): CanvasDocument[] => {
+export const readStoredRevisions = (id: string): CanvasDocument[] => {
   if (!mockEnabled) throw new Error("当前环境禁止模拟历史");
   const key = historyKey(id);
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "null");
     if (Array.isArray(saved) && saved.length) return saved;
   } catch {}
-  return [{ ...getMockCanvas(id), revision: 1 } as CanvasDocument];
+  return [];
+};
+const store = (id: string): CanvasDocument[] => {
+  const saved = readStoredRevisions(id);
+  return saved.length ? saved : [{ ...getMockCanvas(id), revision: 1 }];
 };
 export const recordRevision = (id: string, canvas: CanvasDocument) => {
   const rows = store(id);
