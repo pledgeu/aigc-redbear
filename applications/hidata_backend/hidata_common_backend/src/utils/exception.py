@@ -107,8 +107,9 @@ async def request_validation_exception_handler(
 ):
     """将 FastAPI/Pydantic 参数校验错误转换为统一响应。"""
     errors = exc.errors()
-    # Auth validation failures may contain the entire body, including passwords.
-    detail = [error.get("type") for error in errors] if request.url.path.startswith("/api/auth/") else errors
+    # Validation failures may contain passwords or a signed media query.
+    sensitive = request.url.path.startswith(("/api/auth/", "/api/upload/provider-input/"))
+    detail = [error.get("type") for error in errors] if sensitive else errors
     logger.warning(
         "request_validation_failed",
         extra=_request_extra(

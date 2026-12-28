@@ -124,9 +124,9 @@ admin-aigc.redbearai.com {
 - 对话支持 Qwen 3.6 Flash。媒体适配包含可灵图片和视频、HappyHorse、HappyWan、MAGI-2、Seedance。各网关实际开放的路由可能不同，目录可见性无法保证所有原生路径可用。视频和图片提交后按原任务号查询，不重新发起结果不明的计费请求。引用素材和生成结果持久化需先配置私有存储。
 - 公网前逐一验证计划启用的模型，先从一条低用量任务检查授权、计费、媒体存储及展示。测试令牌不要用于开放访问。替换令牌前等待已受理任务结束。
 
-## 私有素材存储
+## 可选的阿里云 OSS 存储
 
-为本项目准备独立的阿里云 OSS 私有存储桶。允许主站、www 和管理端的实际 HTTPS 来源发起 GET、PUT、HEAD 请求，开启 `Vary: Origin`，按需设置预检缓存。给应用专用 RAM 用户授予项目路径 `hidata_ai/*` 的 `oss:GetObject`、`oss:PutObject` 和 `oss:DeleteObject` 权限。
+如选择 OSS，先准备独立的阿里云 OSS 私有存储桶。使用本机卷的站点无需为画布上传和生成配置 OSS。允许主站、www 和管理端的实际 HTTPS 来源发起 GET、PUT、HEAD 请求，开启 `Vary: Origin`，按需设置预检缓存。给应用专用 RAM 用户授予项目路径 `hidata_ai/*` 的 `oss:GetObject`、`oss:PutObject` 和 `oss:DeleteObject` 权限。
 
 在 `/srv/app/private/oss.env` 填写实际密钥、地域、存储桶和 HTTPS 地址，文件权限为 600。
 

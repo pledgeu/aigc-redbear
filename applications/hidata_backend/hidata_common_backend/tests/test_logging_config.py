@@ -54,3 +54,16 @@ def test_json_formatter_includes_request_id_and_redacts_extra() -> None:
         assert payload["password"] == "***REDACTED***"
     finally:
         reset_request_id(token)
+
+
+def test_access_log_omits_signed_query_before_formatting():
+    from applications.shared.observability.logging_config import RequestContextFilter
+
+    path = "/api/upload/provider-input/42"
+    record = logging.LogRecord(
+        "uvicorn.access", logging.INFO, __file__, 1, '%s - "%s %s HTTP/%s" %d',
+        ("test", "GET", path + "?sig=short-lived-secret", "1.1", 200), None,
+    )
+    assert RequestContextFilter().filter(record)
+    assert record.getMessage() == f'test - "GET {path} HTTP/1.1" 200'
+    assert "short-lived-secret" not in JsonLogFormatter().format(record)

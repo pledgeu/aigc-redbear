@@ -118,6 +118,12 @@ class JsonLogFormatter(logging.Formatter):
 
 class RequestContextFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
+        # Structured request logs already carry a redacted query. Uvicorn's
+        # positional request target can include bearer URLs and must omit it.
+        if record.name == "uvicorn.access" and isinstance(record.args, tuple) and len(record.args) == 5:
+            client, method, target, protocol, status = record.args
+            if isinstance(target, str):
+                record.args = client, method, target.partition("?")[0], protocol, status
         if not hasattr(record, "request_id"):
             record.request_id = current_request_id()
         if not hasattr(record, "service"):
@@ -157,6 +163,9 @@ def configure_logging(service_name: str) -> None:
 
     for logger_name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
         logger = logging.getLogger(logger_name)
+        if logger_name == "uvicorn.access" and not logger.handlers and not logger.propagate:
+            # Respect --no-access-log after the application configures its root handlers.
+            continue
         logger.handlers.clear()
         logger.propagate = True
         logger.setLevel(level)
