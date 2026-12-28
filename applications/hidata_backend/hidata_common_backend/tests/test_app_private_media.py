@@ -91,12 +91,23 @@ def test_upload_authorization_thumbnail_and_temporary_reuse(volume):
 ])
 def test_transfer_generated_media_and_read_owned_range(volume, monkeypatch, kind, mime, suffix, raw):
     client, rows = volume
-    monkeypatch.setattr(local, "public_addresses", lambda host: ["203.0.113.2"])
-    transport = httpx.MockTransport(lambda req: httpx.Response(200, headers={"Content-Type": mime}, content=raw))
+    addresses = ["2001:db8::1", "203.0.113.2", "203.0.113.3"]
+    monkeypatch.setattr(local, "public_addresses", lambda host: addresses)
+    attempts = []
+
+    def request(req):
+        assert req.headers["Host"] == req.extensions["sni_hostname"] == "output.example.org"
+        attempts.append(req.url.host)
+        if req.url.host != "203.0.113.3":
+            raise httpx.ConnectError("Network unreachable")
+        return httpx.Response(200, headers={"Content-Type": mime}, content=raw)
+
+    transport = httpx.MockTransport(request)
     original = httpx.Client
     monkeypatch.setattr(local.httpx, "Client", lambda **kw: original(**kw, transport=transport))
     task = SimpleNamespace(user_id=8, id=4, task_id="GT4")
     row = GenerateService._create_generated_file(task, kind, suffix, source_url="https://output.example.org/file")
+    assert attempts == ["203.0.113.2", "203.0.113.3"]
     uploads.FileMapper.create_file(row)
     row.status = 1
     assert row.storage_type == "local" and row.public_url is None

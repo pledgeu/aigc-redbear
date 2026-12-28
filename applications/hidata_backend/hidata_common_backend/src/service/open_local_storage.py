@@ -1,4 +1,5 @@
 """Private media volume. Only the API and worker mount this directory."""
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from uuid import uuid4
 import base64
@@ -126,6 +127,30 @@ def remove_file(record):
         oss_util.delete_object(record.storage_path)
 
 
+@contextmanager
+def _download(client, url):
+    # The container network may be IPv4-only even when the CDN publishes AAAA.
+    # Pin validated addresses and retry only before streaming the response body.
+    addresses = public_addresses(url.host)
+    v4 = [addr for addr in addresses if ":" not in addr]
+    v6 = [addr for addr in addresses if ":" in addr]
+    candidates = v4[:2] + v6[:2]
+    with ExitStack() as stack:
+        for index, address in enumerate(candidates):
+            try:
+                response = stack.enter_context(client.stream(
+                    "GET", url.copy_with(host=address), headers={"Host": url.netloc.decode()},
+                    extensions={"sni_hostname": url.host},
+                ))
+            except (httpx.ConnectError, httpx.ConnectTimeout):
+                if index + 1 == len(candidates):
+                    raise
+                continue
+            yield response
+            return
+    raise ValueError("Remote host has no public address")
+
+
 def persist(*, user_id, file_type, suffix, source_url=None, base64_content=None, verified_local_path=None):
     from ..utils.oss_util import OssUtil
     maximum, content_types = OssUtil._get_remote_download_policy(file_type)
@@ -143,9 +168,7 @@ def persist(*, user_id, file_type, suffix, source_url=None, base64_content=None,
                     for attempt in range(6):
                         if current.scheme != 'https' or current.username or current.password or current.port not in {None, 443}:
                             raise ValueError('Invalid output URL')
-                        address = public_addresses(current.host)[0]
-                        with client.stream('GET', current.copy_with(host=address), headers={'Host': current.netloc.decode()},
-                                           extensions={'sni_hostname': current.host}) as response:
+                        with _download(client, current) as response:
                             if response.status_code in {301, 302, 303, 307, 308}:
                                 current = httpx.URL(urljoin(str(current), response.headers['Location']));continue
                             response.raise_for_status()
