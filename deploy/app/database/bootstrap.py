@@ -148,7 +148,7 @@ def initialize():
             elif version_rows != [(VERSION,)]:
                 raise RuntimeError("Unexpected schema version. Review migrations.")
             else:
-                print("Application schema already initialized. Checking the HiSpeed catalog.")
+                print("Application schema already initialized. Checking the selected model catalog.")
             verify_models(cursor, connection, models)
             initialize_catalog()
             return
@@ -168,7 +168,7 @@ def initialize():
         verify_models(cursor, connection, models)
         seed()
         initialize_catalog()
-    print(f"Initialized application schema v{VERSION}, free plan, pricing policy and HiSpeed provider.")
+    print(f"Initialized application schema v{VERSION}, free plan, pricing policy and configured model provider.")
 
 
 if __name__ == "__main__":

@@ -1,10 +1,11 @@
-"""This service uses the authenticated HiSpeed catalogue, with independent local IDs."""
+"""Map gateway models to stable application IDs and Canvas capabilities."""
 from decimal import Decimal
 from hashlib import sha256
 import re
 
-PROVIDER_CODE = "hispeed"
-PREFIX = "hispeed-"
+from applications.shared.model_gateway import DISPLAY_NAME, PROVIDER_CODE, REDBEARHUB, REQUEST_KEY
+
+PREFIX = PROVIDER_CODE + "-"
 
 
 def uses_hispeed_catalog():
@@ -21,8 +22,8 @@ def is_allowed(provider_code, model_code=None):
 
 def local_code(public_id):
     if not isinstance(public_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,99}", public_id):
-        raise ValueError("HiSpeed 模型编号无效")
-    if public_id == MODEL_ID:
+        raise ValueError("模型编号无效")
+    if not REDBEARHUB and public_id == MODEL_ID:
         return CODE
     code = PREFIX + public_id
     if len(code) > 100 or code == CODE:
@@ -60,7 +61,7 @@ def catalog_model(item):
             "version": 1, "enabled": True, "currency": "CNY", "cost_basis": "effective",
             "quote_rule": {"strategy": "provider_quote"},
             "settlement_rule": {"strategy": "provider_quote", "sale_basis": "actual_receipt"},
-            "hispeed": metadata,
+            PROVIDER_CODE: metadata,
         },
     }
 
@@ -71,6 +72,9 @@ def catalog_capabilities(metadata, model_type):
     max_files = files["max_files"]
     counts = {kind: min(max_files, sum(r["max_count"] for r in roles if r["type"] == kind))
               for kind in ("image", "video", "audio")}
+    if REDBEARHUB and any(r["role"] == "first_frame" for r in roles):
+        frames = sum(r["max_count"] for r in roles if r["role"] in ("first_frame", "last_frame"))
+        counts["image"] = min(max_files, max(frames, counts["image"] - frames))
     modes = [] if files["min_files"] else [metadata["task_type"]]
     if model_type == "image" and counts["image"]:
         modes.append("image_edit")

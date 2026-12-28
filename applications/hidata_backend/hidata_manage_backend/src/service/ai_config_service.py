@@ -26,7 +26,7 @@ class AiConfigManageService:
         if hispeed.uses_hispeed_catalog():
             from applications.hidata_backend.hidata_common_backend.src.service.hispeed_catalog_sync import UNAVAILABLE_STATUSES
             models = models.filter(provider__code=hispeed.PROVIDER_CODE, code__startswith=hispeed.PREFIX,
-                                   pricing_config__has_key="hispeed").exclude(status__in=UNAVAILABLE_STATUSES)
+                                   pricing_config__has_key=hispeed.PROVIDER_CODE).exclude(status__in=UNAVAILABLE_STATUSES)
         return models
 
     @staticmethod
@@ -115,7 +115,7 @@ class AiConfigManageService:
             "input_types": list(model.input_types or []),
             "output_types": list(model.output_types or []),
             "default_params": model.default_params or {},
-            "pricing_config": {k: v for k, v in (model.pricing_config or {}).items() if k != "hispeed"},
+            "pricing_config": {k: v for k, v in (model.pricing_config or {}).items() if k != hispeed.PROVIDER_CODE},
             "enabled": model.status == 1,
             "created_at": AdminCommonService.format_time(model.created_at),
         }
@@ -150,7 +150,7 @@ class AiConfigManageService:
         default_params: dict[str, Any] | None,
         pricing_config: dict[str, Any] | None,
     ) -> dict[str, Any]:
-        raise BusinessException("模型由 HiSpeed 目录同步，请使用单独的定价和权限设置", 403)
+        raise BusinessException("模型由服务商目录同步，请使用单独的定价和权限设置", 403)
 
     @staticmethod
     @transaction.atomic

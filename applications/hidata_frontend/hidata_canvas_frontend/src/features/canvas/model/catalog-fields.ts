@@ -1,9 +1,10 @@
+import { isHubModel } from '../../../shared/lib/hub-model.ts'
 import type { CatalogField, EnabledModel } from '../../../entities/generation-model/model/catalog.ts'
 
-// HiSpeed audio parameters are kept in config.params. Legacy editor defaults
+// RedBear Hub audio parameters are kept in config.params. Legacy editor defaults
 // must not overwrite the selected voice or format when a draft is restored.
 export function clearLegacySpeechFields(config: Record<string, unknown>) {
-  if (!String(config.model || '').startsWith('hispeed-')) return
+  if (!isHubModel(config.model)) return
   for (const key of ['speaker', 'voice', 'voice_prompt', 'emotion', 'sample_rate', 'bit_rate',
     'speed', 'volume', 'pitch', 'output_format', 'ttsSpeed', 'ttsVolume', 'ttsPitch',
     'duration', 'music_mode', 'lyrics', 'music_style', 'music_title', 'vocal_gender']) delete config[key]

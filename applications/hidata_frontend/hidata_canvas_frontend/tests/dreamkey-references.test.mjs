@@ -57,10 +57,10 @@ function setup({ model = code, audio = 0, image = 0, video = 0, mention = false,
   return { node, nodes, edges, mentions, resolver, picker, catalog, options: () => catalog.getNodeModelOptions(node), run }
 }
 
-test('HiSpeed stays one word in the picker, saved selections and cached catalog labels', () => {
+test('RedBear Hub labels preserve legacy saved selections and cached model codes', () => {
   const { node, catalog, picker, run } = setup({ model: hispeed })
-  const label = 'HiSpeed seedance2.5'
-  for (const name of [label, 'Hi ' + label, 'Hi Speed seedance2.5', 'Hi Seedance 2.5 · HiSpeed']) {
+  const label = 'RedBear Hub seedance2.5'
+  for (const name of [label, 'Hi ' + label, 'HiSpeed seedance2.5', 'Hi Speed seedance2.5', 'Hi Seedance 2.5 · HiSpeed']) {
     catalog.enabledModels.value[0].name = name
     assert.equal(catalog.getModelDisplayName(hispeed), label)
     assert.equal(picker.getNodeSelectedModelDisplayName(node), label)
@@ -91,8 +91,8 @@ test('HiSpeed and DreamKey preserve separate selections with image, video and au
   assert.equal(picker.isNodeSelectedModelDisabled(node), true)
 })
 
-test('HiSpeed lip sync retains its video and audio inputs in video editing mode', () => {
-  const model = 'hispeed-kling-lip-sync'
+test('RedBear Hub lip sync retains its video and audio inputs in video editing mode', () => {
+  const model = 'redbearhub-kling-lip-sync'
   const caps = {
     modes: ['video_to_video'], max_reference_images: 0, max_reference_videos: 1, max_reference_audios: 1,
     file_inputs: { roles: [{ type: 'video', required: true }, { type: 'audio', required: true }] },

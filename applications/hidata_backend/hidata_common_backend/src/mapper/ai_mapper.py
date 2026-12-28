@@ -52,7 +52,7 @@ class AiMapper:
         )
         if hispeed.uses_hispeed_catalog():
             queryset = queryset.filter(provider__code=hispeed.PROVIDER_CODE, code__startswith=hispeed.PREFIX,
-                                       pricing_config__has_key="hispeed")
+                                       pricing_config__has_key=hispeed.PROVIDER_CODE)
         if not include_published_image:
             queryset = queryset.exclude(provider__code__in=(OPEN_IMAGE_PROTOCOL, "open_media_v1"))
 

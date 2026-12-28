@@ -418,7 +418,7 @@ class GenerateService:
 
         if hispeed.uses_hispeed_catalog():
             from .hispeed_gateway import file_rule
-            metadata = (model.pricing_config or {}).get("hispeed")
+            metadata = (model.pricing_config or {}).get(hispeed.PROVIDER_CODE)
             if not metadata or not hispeed.is_allowed(model.provider.code, model.code):
                 raise BusinessException("模型未在当前目录中启用", 422)
             return file_rule(metadata, rule)
@@ -680,7 +680,7 @@ class GenerateService:
 
         if hispeed.uses_hispeed_catalog():
             if any(item.ark_portrait_asset_id is not None for item in input_files):
-                raise BusinessException("HiSpeed 仅支持已上传的素材", 422)
+                raise BusinessException("当前模型仅支持已上传的素材", 422)
             if task_type in {"image_to_image", "image_to_video", "video_to_video"} and not any(
                 rule["role_types"].get(item.role) == rule["required_input_type"] for item in input_files
             ):
@@ -1479,9 +1479,9 @@ class GenerateService:
         prepare_history_quote(user_id, model, effective_params, input_file_snapshots)
 
         if hispeed.uses_hispeed_catalog() and request.negative_prompt:
-            fields = model.pricing_config["hispeed"]["parameters"]
+            fields = model.pricing_config[hispeed.PROVIDER_CODE]["parameters"]
             if "supplier_negative_prompt" not in fields:
-                raise BusinessException("当前 HiSpeed 模型不支持反向提示词", 422)
+                raise BusinessException("当前模型不支持反向提示词", 422)
             effective_params["supplier_negative_prompt"] = request.negative_prompt
         pricing_quote = PricingService.calculate_quote(
             user_id=user_id,
@@ -1549,8 +1549,8 @@ class GenerateService:
     ) -> tuple[dict[str, Any], int]:
         """把创建时重新校验的定价快照绑定到用户已确认的报价。"""
         pricing_snapshot = dict(pricing_quote.pricing_snapshot or {})
-        if pricing_snapshot.get("hispeed_request") and pricing_quote.point > quote_receipt.quoted_point:
-            raise BusinessException("HiSpeed 价格已变化，请重新确认报价", 409)
+        if pricing_snapshot.get(hispeed.REQUEST_KEY) and pricing_quote.point > quote_receipt.quoted_point:
+            raise BusinessException("模型价格已变化，请重新确认报价", 409)
         pricing_snapshot["locked_quote"] = {
             "request_hash": quote_receipt.request_hash,
             "quoted_point": quote_receipt.quoted_point,
@@ -1786,7 +1786,7 @@ class GenerateService:
         )
 
         # Keep short-lived quote credentials out of persistent task snapshots.
-        if settings.ALIYUN_OSS_PRIVATE:
+        if settings.ALIYUN_OSS_PRIVATE or (hispeed.REDBEARHUB and hispeed.REQUEST_KEY in pricing_snapshot):
             input_file_snapshots = [
                 {**item, "public_url": None}
                 if item.get("private_open_object_key") or item.get("private_showcase_remix") else item
@@ -1878,8 +1878,9 @@ class GenerateService:
                     raise BusinessException(
                         message="复用素材不存在或已不可用", status_code=422
                     )
-                # HiSpeed imports the private object from outside the OSS VPC.
-                if getattr(task.model, "code", None) == hispeed.CODE:
+                # External inference services need the public OSS endpoint.
+                code = getattr(task.model, "code", "") or ""
+                if code == hispeed.CODE or (hispeed.REDBEARHUB and code.startswith(hispeed.PREFIX)):
                     item["public_url"] = ShowcaseStorage.build_access_url(owned.storage_path, public_endpoint=True)
                 else:
                     item["public_url"] = ShowcaseStorage.build_access_url(owned.storage_path)
@@ -2594,7 +2595,7 @@ class GenerateService:
                 raise RuntimeError("已完成的供应商任务缺少结果快照")
             restored = restore_provider_result(saved["result"], user_id=task.user_id, task_id=task.id)
             if (hispeed.uses_hispeed_catalog() and (saved.get("route") or {}).get("provider_code") == hispeed.PROVIDER_CODE
-                    and (task.pricing_snapshot or {}).get("hispeed_request") and task.model.model_type != "text"):
+                    and (task.pricing_snapshot or {}).get(hispeed.REQUEST_KEY) and task.model.model_type != "text"):
                 from .hispeed_gateway import refresh_media
                 return refresh_media(task, saved, restored)
             return restored
@@ -2728,7 +2729,7 @@ class GenerateService:
                         and GenerateService._retain_uncertain_reservation(task)):
                     # A transport/configuration error does not prove a paid job failed.
                     return None
-                if route.get("open_published_route") or route["provider_code"] in {"openai_images_v1", "hispeed"} or is_terminal_provider_failure(exc):
+                if route.get("open_published_route") or route["provider_code"] in {"openai_images_v1", hispeed.PROVIDER_CODE} or is_terminal_provider_failure(exc):
                     # Do not resubmit terminal failures. Preserve the accepted
                     # ID for reconciliation, even if the worker restarts here.
                     rejected = {"phase": "rejected", "error_code": exc.error_code,
@@ -2779,7 +2780,7 @@ class GenerateService:
         route = saved.get("route") or {}
         # Existing synchronous image jobs predate open_published_route; their
         # trusted connection ID is also evidence of a HiSpeed publication.
-        return bool(route.get("provider_code") == "hispeed" or route.get("open_published_route") or route.get("open_image_connection_id")
+        return bool(route.get("provider_code") == hispeed.PROVIDER_CODE or route.get("open_published_route") or route.get("open_image_connection_id")
                     or route.get("open_media_connection_id"))
 
     @staticmethod
@@ -3110,7 +3111,7 @@ class GenerateService:
                     return
                 if not recoverable:
                     if manual_reconciliation:
-                        logger.warning("HiSpeed paid submission awaits manual reconciliation: task_id={}", task.task_id)
+                        logger.warning("Paid submission awaits manual reconciliation: task_id={}", task.task_id)
                         return
                     # There is no lookup/reconciliation API without an ID. Keeping
                     # this claim alive only repeats the same exception forever.

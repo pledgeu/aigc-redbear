@@ -12,6 +12,19 @@ SPEC.loader.exec_module(gateway)
 
 
 class SiteConfigTests(unittest.TestCase):
+    def test_caddy_only_accepts_loopback_and_preserves_admin_boundary(self):
+        config = gateway.render(domain="demo.example.com", hiadmin=True, behind_caddy=True,
+                                port_prefix=28, password_only=True)
+        self.assertEqual(re.findall(r"listen ([^;]+);", config),
+                         ["127.0.0.1:28080 default_server", "127.0.0.1:28080", "127.0.0.1:28080"])
+        self.assertNotRegex(config, "ssl_certificate|acme-challenge|listen 80;")
+        self.assertIn("set_real_ip_from 127.0.0.1;", config)
+        self.assertIn("proxy_set_header X-Forwarded-Proto https;", config)
+        public, admin = config.split("# Management")
+        self.assertNotIn("127.0.0.1:28005", public)
+        self.assertIn("127.0.0.1:28005", admin)
+        self.assertIn("server_name admin.demo.example.com;", admin)
+
     def test_full_site_matches_template(self):
         self.assertEqual(
             gateway.render(www=True, hapi=True, hiadmin=True),

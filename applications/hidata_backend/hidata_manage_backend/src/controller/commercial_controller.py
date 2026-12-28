@@ -102,7 +102,7 @@ def pricing_item(model, module):
     }
     if hispeed.uses_hispeed_catalog() and model.code.startswith(hispeed.PREFIX):
         # Listing the catalog must not upload materials or request synthetic quotes.
-        item.update(cost_source="HiSpeed 实时询价，按实际积分回执结算", has_cost_override=False)
+        item.update(cost_source="RedBear Hub 按本站配置的单次积分结算" if hispeed.REDBEARHUB else "HiSpeed 实时询价，按实际积分回执结算", has_cost_override=False)
         return item
     from applications.hidata_backend.hidata_common_backend.src.service.token6688_video_pricing import catalog_sample
     sample = catalog_sample(model.code)
@@ -142,7 +142,7 @@ def _pricing_models(model_code=None):
     if hispeed.uses_hispeed_catalog():
         return models.filter(
             status=1, provider__code=hispeed.PROVIDER_CODE, provider__status=1,
-            code__startswith=hispeed.PREFIX, pricing_config__has_key="hispeed",
+            code__startswith=hispeed.PREFIX, pricing_config__has_key=hispeed.PROVIDER_CODE,
         )
     return models.exclude(status=3)
 
@@ -182,7 +182,7 @@ def save_pricing(
     validate_module(module)
     if hispeed.uses_hispeed_catalog():
         if body.cost_config is not None or body.sale.mode != "multiplier":
-            raise BusinessException("HiSpeed 成本按实际积分回执结算，只能设置售价倍率", status_code=422)
+            raise BusinessException("此渠道只能设置售价倍率", status_code=422)
     else:
         from applications.hidata_backend.hidata_common_backend.src.service.token6688_video_pricing import validate_tariff
         validate_tariff(model_code, body)

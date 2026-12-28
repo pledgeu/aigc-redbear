@@ -1,5 +1,6 @@
+import { isHubModel, isHubSeedance25 } from '../../../shared/lib/hub-model.ts'
 import { canvasConfiguredModelLabel, canvasHistoricalModelLabel, canvasPublicText, historicalCanvasModelCodes } from '../../../shared/lib/canvas-model-display.ts'
-import { modelDisplayLabel, modelParameterNotes } from '@hidata/frontend-sdk/model-display'
+import { hubModelLabel, modelDisplayLabel, modelParameterNotes } from '@hidata/frontend-sdk/model-display'
 import { imageSizeIsRatio } from '@hidata/frontend-sdk/image-parameters'
 export type CatalogField = {
   type: string
@@ -357,7 +358,7 @@ export const modelDisplayName = (
   const legacyValue = value.replace(/^(?:Hi\s+)+/, '')
   const displayValue = historicalCanvasModelCodes[legacyValue] || legacyValue
   const configuredName = modelByUiValue(models, displayValue)?.name
-  if (displayValue.startsWith('hispeed-') && displayValue !== 'hispeed-seedance-2-5' && configuredName?.trim()) return configuredName.trim()
+  if (isHubModel(displayValue) && !isHubSeedance25(displayValue) && configuredName?.trim()) return hubModelLabel(configuredName.trim())
   if (configuredName?.trim()) return canvasConfiguredModelLabel(configuredName)
   const historicalLabel = canvasHistoricalModelLabel(legacyValue)
   if (historicalLabel) return historicalLabel

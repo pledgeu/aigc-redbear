@@ -212,14 +212,6 @@
           {{ item.last_alert_error }}，下一轮自动重试。
         </p>
         <div class="actions">
-          <a
-            v-if="providerPortal(item.code)"
-            class="ghost-btn"
-            :href="providerPortal(item.code)"
-            target="_blank"
-            rel="noopener noreferrer"
-            >供应商余额与账单</a
-          >
           <button
             class="primary-btn"
             :disabled="busy"
@@ -625,7 +617,6 @@ import {
 import {
   dashboardProviders,
   isVisibleProvider,
-  providerPortal,
 } from "./providerPresentation";
 const providerFilter = ref(""),
   search = ref(""),

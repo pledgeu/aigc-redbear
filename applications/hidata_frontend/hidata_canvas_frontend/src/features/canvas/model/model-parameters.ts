@@ -1,3 +1,4 @@
+import { isHubModel } from '../../../shared/lib/hub-model.ts'
 import type { Ref } from 'vue'
 import { imageResolutionChoices } from '@hidata/frontend-sdk/image-parameters'
 import { videoParameterChoices, normalizeVideoProviderOptions, type VideoParameterRules } from '@hidata/frontend-sdk/video-parameters'
@@ -288,7 +289,7 @@ export const createCanvasModelParameters = (options: {
     const options = caps.resolutions
     if (options === null) return []
     if (Array.isArray(options)) {
-      if (resolveModelCode(String(node.config.model || '')).startsWith('hispeed-')) return options
+      if (isHubModel(resolveModelCode(String(node.config.model || '')))) return options
       return visibleCanvasResolutions(options)
     }
     if (node.type === 'image') {
@@ -354,7 +355,7 @@ export const createCanvasModelParameters = (options: {
       : videoModelCapabilities[model]?.resolutions
     if (Array.isArray(supported) && !supported.length) return []
     const options = supported?.length ? supported : videoResolutions
-    if (resolveModelCode(model).startsWith('hispeed-') && Array.isArray(catalogOptions)) return catalogOptions
+    if (isHubModel(resolveModelCode(model)) && Array.isArray(catalogOptions)) return catalogOptions
     if (resolveModelCode(model).startsWith('token6688-') && Array.isArray(catalogOptions)) {
       if (resolveModelCode(model) === 'token6688-mu-video' && getVideoEffectiveMode(node) === 'video_extend') return []
       return catalogOptions

@@ -21,7 +21,7 @@ from applications.shared.observability.logging_config import (
 
 configure_logging("hidata_aiend")
 
-from applications.hidata_aiend.src.controller.hispeed_catalog_controller import router as hispeed_router
+from applications.hidata_aiend.src.controller.hispeed_catalog_controller import router as catalog_router
 from applications.hidata_aiend.src.controller.integration_controller import integration_router
 from applications.hidata_aiend.src.controller.planning_controller import planning_router
 from applications.hidata_aiend.src.controller.provider_job_controller import provider_job_router
@@ -58,13 +58,13 @@ app.add_exception_handler(RequestValidationError, request_validation_exception_h
 app.add_exception_handler(HTTPException, http_exception_handler)
 app.add_exception_handler(Exception, global_exception_handler)
 app.include_router(integration_router)
-app.include_router(hispeed_router)
+app.include_router(catalog_router)
 app.include_router(provider_job_router)
 app.include_router(planning_router)
 
 
 # Preserve the existing internal URL contracts without invoking any legacy
-# adapters. All paid HiSpeed calls go through a quote and a durable task.
+# adapters. All paid model calls go through a quote and a durable task.
 @app.post("/hidata_aiend_image/generate", include_in_schema=False)
 @app.post("/hidata_aiend_video/generate", include_in_schema=False)
 @app.post("/hidata_aiend_text/generate", include_in_schema=False)

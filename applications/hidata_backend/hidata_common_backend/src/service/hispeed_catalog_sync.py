@@ -1,4 +1,4 @@
-"""Apply a complete HiSpeed key-scoped model list to the local catalog."""
+"""Apply a complete gateway model list to the local catalog."""
 
 from django.db import transaction
 from django.db.models import Case, When
@@ -19,9 +19,12 @@ _FIELDS = ("name", "model_type", "input_types", "output_types", "default_params"
 
 def lock_provider():
     """Serialize catalog writers on the same provider row in the caller's transaction."""
+    endpoint = hispeed.ENDPOINT
+    if hispeed.REDBEARHUB:
+        endpoint = "https://www.aicrb.com/v1"
     return AiProvider.objects.select_for_update().get_or_create(
         code=hispeed.PROVIDER_CODE,
-        defaults={"name": "HiSpeed", "provider_type": "api", "config": {"endpoint": hispeed.ENDPOINT}},
+        defaults={"name": hispeed.DISPLAY_NAME, "provider_type": "api", "config": {"endpoint": endpoint}},
     )
 
 
@@ -46,7 +49,7 @@ def _mapped_models(payload):
         return models
     except (KeyError, TypeError, ValueError):
         # Avoid passing upstream response data into application logs.
-        raise ValueError("HiSpeed 模型目录格式错误或模型编号重复") from None
+        raise ValueError("模型目录格式错误或模型编号重复") from None
 
 
 def sync_catalog(payload: dict) -> int:
@@ -67,7 +70,7 @@ def sync_catalog(payload: dict) -> int:
             AiModel.objects.select_for_update().filter(code__in=models).order_by("id")
         }
         if any(model.provider_id != provider.pk for model in current.values()):
-            raise ValueError("HiSpeed 模型编号与既有服务商冲突，拒绝覆盖")
+            raise ValueError("模型编号与既有服务商冲突，拒绝覆盖")
 
         now = timezone.now()
         retired = AiModel.objects.filter(provider=provider, status__in=(0, 1, 3)).exclude(

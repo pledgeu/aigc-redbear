@@ -29,7 +29,7 @@ PASSWORD_ONLY = SMS_DISABLED + """
 
 
 def render(*, domain="example.com", www=False, hapi=False, hiadmin=False, acme_only=False, port_prefix=8,
-           private_preview=False, password_only=False, ipv4_only=False):
+           private_preview=False, password_only=False, ipv4_only=False, behind_caddy=False):
     label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
     if len(domain) > 247 or not re.fullmatch(rf"(?:{label}\.)+[a-z]{{2,63}}", domain):
         raise ValueError("Use a DNS name such as example.com without a scheme or port.")
@@ -38,7 +38,9 @@ def render(*, domain="example.com", www=False, hapi=False, hiadmin=False, acme_o
     if not 1 <= port_prefix <= 65:
         raise ValueError("port prefix must be between 1 and 65")
     template = Path(__file__).with_name("nginx.conf").read_text().replace("example.com", domain)
-    if ipv4_only:
+    if behind_caddy and acme_only:
+        raise ValueError("Caddy handles ACME for the loopback deployment")
+    if ipv4_only or behind_caddy:
         template = re.sub(r"(?m)^    listen \[::\]:[^;]+;\n", "", template)
     http, tls = template.split("# Web\n")
     web, optional = tls.split("# API\n")
@@ -65,6 +67,14 @@ def render(*, domain="example.com", www=False, hapi=False, hiadmin=False, acme_o
         config += "# API\n" + api
     if hiadmin:
         config += "# Management\n" + admin
+    if behind_caddy:
+        # Caddy terminates TLS, strips spoofed forwarding headers, and connects via loopback.
+        config = config.split("# Web\n", 1)[1]
+        config = re.sub(r"(?m)^    ssl_[^;]+;\n", "", config)
+        config = config.replace("listen 443 ssl;", "listen 127.0.0.1:28080;")
+        config = config.replace("X-Forwarded-Proto $scheme;", "X-Forwarded-Proto https;")
+        config = ("set_real_ip_from 127.0.0.1;\nreal_ip_header X-Forwarded-For;\n"
+                  "server { listen 127.0.0.1:28080 default_server; return 404; }\n" + config)
     if private_preview or password_only:
         # Insert before other regex locations on every public vhost.
         config = config.replace("server {\n", "server {\n" + (PRIVATE_PREVIEW if private_preview else PASSWORD_ONLY))
@@ -82,6 +92,7 @@ if __name__ == "__main__":
     mode.add_argument("--password-only", action="store_true", help="allow account registration without SMS")
     mode.add_argument("--private-preview", action="store_true", help="deny public sign-up and SMS sign-in")
     parser.add_argument("--ipv4-only", action="store_true", help="omit all IPv6 listen directives")
+    parser.add_argument("--behind-caddy", action="store_true", help="listen only on 127.0.0.1:28080 behind HTTPS Caddy")
     parser.add_argument("--port-prefix", type=int, default=8, help="8 for 8001 etc., 28 for 28001 etc.")
     try:
         print(render(**vars(parser.parse_args())), end="")

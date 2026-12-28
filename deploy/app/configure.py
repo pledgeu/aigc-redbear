@@ -35,7 +35,7 @@ def generate(template: Path, output: Path, domain: str = "example.com"):
     admin_url = f"https://admin.{domain}"
     origins = f"{public_url},https://www.{domain},{admin_url}"
     env.update(
-        APP_ENV="production", PYTHON_DOTENV_DISABLED="1",
+        APP_ENV="production", APP_MODEL_PROVIDER="redbearhub", PYTHON_DOTENV_DISABLED="1",
         DATABASE_HOST="postgres", DATABASE_PORT="5432", DATABASE_NAME="app",
         DATABASE_USER="app", DATABASE_PASSWORD=db,
         REDIS_HOST="redis", REDIS_PORT="6379", REDIS_PASSWORD=redis,
@@ -68,10 +68,11 @@ def generate(template: Path, output: Path, domain: str = "example.com"):
     write("app", env)
     # Keep the upstream credential out of the shared backend environment.
     aiend = {key: env[key] for key in (
-        "APP_ENV", "PYTHON_DOTENV_DISABLED", "AIEND_INTERNAL_SERVICE_SECRET",
+        "APP_ENV", "APP_MODEL_PROVIDER", "PYTHON_DOTENV_DISABLED", "AIEND_INTERNAL_SERVICE_SECRET",
         "INTEGRATION_MOCK_ENABLED", "HIDATA_COMMON_BACKEND_SERVICE_URL",
     )}
-    write("aiend", {**aiend, "HISPEED_API_KEY": ""})
+    write("aiend", {**aiend, "REDBEARHUB_BASE_URL": "https://www.aicrb.com/v1",
+                    "REDBEARHUB_API_KEY": "", "REDBEARHUB_MODEL_POINTS_JSON": "{}"})
     write("bootstrap", {"APP_ADMIN_ACCOUNT": env["ADMIN_ALLOWED_ACCOUNTS"],
                         "APP_ADMIN_PASSWORD": secrets.token_urlsafe(24)})
 

@@ -5,7 +5,12 @@ from fastapi import APIRouter, Header
 from pydantic import BaseModel, ConfigDict, Field
 
 from applications.hidata_aiend.src.controller.internal_auth import service_auth
-from applications.hidata_aiend.src.provider.hispeed import client, jobs
+from applications.shared.model_gateway import REDBEARHUB
+
+if REDBEARHUB:
+    from applications.hidata_aiend.src.provider.redbearhub import catalog as client, jobs
+else:
+    from applications.hidata_aiend.src.provider.hispeed import client, jobs
 from applications.hidata_backend.shared.providers import hispeed
 from applications.hidata_aiend.src.factory.audio_factory import audio_factory
 from applications.hidata_aiend.src.schema.audio_schema import AudioGenerateRequest

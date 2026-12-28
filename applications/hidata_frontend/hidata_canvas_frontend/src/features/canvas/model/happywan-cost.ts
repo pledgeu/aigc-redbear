@@ -1,3 +1,5 @@
+import { isHubSeedance25 } from '../../../shared/lib/hub-model.ts'
+
 type Reference = { nodeId: string; url: string }
 type Source = { id: string; url: string; duration: unknown }
 
@@ -8,8 +10,8 @@ export const videoReferenceSeconds = (
   sources: Source[],
 ): number | undefined => {
   if (!includesVideoReferences) return undefined
-  const hispeed = modelCode === 'hispeed-seedance-2-5'
-  if (!hispeed && modelCode !== 'alibailian-happywan' && modelCode !== 'alibailian-happywan-prime') return undefined
+  const hubSeedance = isHubSeedance25(modelCode)
+  if (!hubSeedance && modelCode !== 'alibailian-happywan' && modelCode !== 'alibailian-happywan-prime') return undefined
   const seen = new Set<string>()
   let total = 0
   for (const reference of references) {
@@ -20,8 +22,8 @@ export const videoReferenceSeconds = (
     ))
     const seconds = Number(source?.duration)
     if (Number.isFinite(seconds) && seconds > 0) total += seconds
-    // HiSpeed reserves the entire 30-second allowance if any clip lacks metadata.
-    else if (hispeed) return 30
+    // RedBear Hub reserves the entire 30-second allowance if any clip lacks metadata.
+    else if (hubSeedance) return 30
   }
   return total
 }

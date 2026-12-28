@@ -29,10 +29,12 @@ test('HiSpeed uses the video input tariff and the longer of output or unique inp
   assert.equal(estimate([a, b], sources.slice(0, 1)), 3633)
 })
 
-test('only HiSpeed budgets 30 seconds for a missing or invalid reference duration', () => {
+test('RedBear Hub and legacy Seedance budget 30 seconds for a missing or invalid reference duration', () => {
   for (const duration of [0, undefined, NaN, Infinity]) {
     const media = [sources[0], { ...sources[1], duration }]
-    assert.equal(videoReferenceSeconds(code, true, [a, b], media), 30)
+    for (const route of [code, 'redbearhub-seedance-2-5']) {
+      assert.equal(videoReferenceSeconds(route, true, [a, b], media), 30)
+    }
     for (const other of ['alibailian-happywan', 'alibailian-happywan-prime']) {
       assert.equal(videoReferenceSeconds(other, true, [a, b, a], media), 3)
     }

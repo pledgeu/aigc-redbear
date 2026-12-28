@@ -1,3 +1,4 @@
+import { isHubModel } from '../../../shared/lib/hub-model.ts'
 import type { CanvasNode } from '../../../entities/canvas/model/types'
 import { imageSizeIsRatio } from '@hidata/frontend-sdk/image-parameters'
 import {
@@ -173,7 +174,7 @@ export const createCanvasNodeModelCompatibility = (
       if (referenceIssue !== undefined) return !referenceIssue
       const catalogCapabilities = modelCapabilities(enabledModels.value, model)
       const referenceMode = catalogCapabilities.modes?.includes('reference_to_video')
-      const supportsAudioEdit = model.startsWith('hispeed-') && catalogCapabilities.modes?.includes('video_to_video')
+      const supportsAudioEdit = isHubModel(model) && catalogCapabilities.modes?.includes('video_to_video')
       if (audioReferenceCount > 0 && !audioReferenceVideoModels.has(model)
         && !((referenceMode || supportsAudioEdit) && catalogCapabilities.max_reference_audios)) return false
       const catalogMaximum = (
@@ -215,7 +216,7 @@ export const createCanvasNodeModelCompatibility = (
         const modes = catalogCapabilities.modes
         if (!Array.isArray(modes) || !modes.length) return true
         if (!hasAnyReferences) return true
-        if (model.startsWith('hispeed-') && referenceMode && (
+        if (isHubModel(model) && referenceMode && (
           audioReferenceCount || videoReferenceCount || imageReferenceCount
         )) return true
         if (

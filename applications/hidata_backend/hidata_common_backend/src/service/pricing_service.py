@@ -92,7 +92,8 @@ class PricingService:
         计算任务提交时报价
         """
         policy = PricingService._load_global_policy()
-        metadata = (pricing_config or {}).get("hispeed")
+        from applications.hidata_backend.shared.providers import hispeed
+        metadata = (pricing_config or {}).get(hispeed.PROVIDER_CODE)
         hispeed_request = None
         from ..utils.open_image_context import publication_pricing
         published_config = publication_pricing(model_code)
@@ -118,7 +119,6 @@ class PricingService:
         if published_config is not None:
             # A HiSpeed cost contract must not inherit a Canvas cost override.
             pricing_config = deepcopy(published_config)
-        from applications.hidata_backend.shared.providers import hispeed
         # Admin price previews carry the selected route in the tariff context.
         if model_code is None and (commercial or {}).get("model_code") == hispeed.CODE:
             model_code = hispeed.CODE
@@ -126,12 +126,17 @@ class PricingService:
             from .hispeed_gateway import quote
 
             if not metadata or hispeed.local_code(metadata["id"]) != model_code:
-                raise BusinessException("请先同步 HiSpeed 模型目录", 503)
+                raise BusinessException("请先同步模型目录", 503)
             hispeed_request = quote(metadata, params, input_files, prompt, explicit=explicit_params)
             amount = Decimal(hispeed_request["max_points"]) / 100
-            pricing_config = {**pricing_config, "quote_rule": {
-                "strategy": "provider_quote", "quote_amount_cny": str(amount),
-            }}
+            if hispeed.REDBEARHUB:
+                # Hub has no upstream quote/receipt API. Freeze the configured per-job tariff.
+                fixed = {"strategy": "fixed", "price": str(amount)}
+                pricing_config = {**pricing_config, "quote_rule": fixed, "settlement_rule": fixed}
+            else:
+                pricing_config = {**pricing_config, "quote_rule": {
+                    "strategy": "provider_quote", "quote_amount_cny": str(amount),
+                }}
             policy = policy.model_copy(update={"settlement_overage_policy": "cap_at_quote"})
         elif model_code == hispeed.CODE:
             from .hispeed_video_pricing import quoted_config
@@ -216,7 +221,7 @@ class PricingService:
             policy = policy.model_copy(update={"settlement_overage_policy": "charge_balance_if_available"})
         snapshot = {
             **({"character_sheet_points": POINTS} if sheet else {}),
-            **({"hispeed_request": hispeed_request} if hispeed_request else {}),
+            **({hispeed.REQUEST_KEY: hispeed_request} if hispeed_request else {}),
             "gif_sticker_points": sticker_points,
             "policy": policy.model_dump(mode="json"),
             "model_pricing": model_pricing_snapshot(model_pricing),

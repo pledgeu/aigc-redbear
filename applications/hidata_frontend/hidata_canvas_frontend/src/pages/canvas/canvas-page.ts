@@ -1,3 +1,4 @@
+import { isHubModel } from '../../shared/lib/hub-model.ts'
 import { videoReferenceSeconds } from '../../features/canvas/model/happywan-cost'
 import { canvasVideoChoices, createCanvasModelMenu, orderAudioReferenceChoices } from '../../features/canvas/model/model-menu'
 import { createCanvasNodeQuote } from '../../features/canvas/model/node-quote'
@@ -1369,7 +1370,7 @@ export default defineComponent({
       const previousModel = String(node.config.model || '')
       node.config.model = resolveNodeRuntimeModel(node, model)
       if (previousModel !== node.config.model) delete node.config.params
-      if (node.type === 'text' && previousModel !== node.config.model && String(node.config.model).startsWith('hispeed-')) {
+      if (node.type === 'text' && previousModel !== node.config.model && isHubModel(node.config.model)) {
         delete node.config.max_tokens
         delete node.config.reasoning_effort
         delete node.inputs.reasoning_effort
@@ -7595,6 +7596,7 @@ export default defineComponent({
       getNodeCreditCost,
       nodeQuoteLabel,
       nodeQuoteReady,
+      isHubModel,
       nodeCatalogFields,
       catalogFieldIssue,
       ...modelMenu,

@@ -85,7 +85,7 @@ def commercial_context(
     if hispeed.uses_hispeed_catalog() and model_code.startswith(hispeed.PREFIX):
         # Only the upstream quote and receipt determine cost. The canvas
         # tariff can change the retail multiplier, never the provider request.
-        config = {k: deepcopy(v) for k, v in pricing_config.items() if k != "hispeed"}
+        config = {k: deepcopy(v) for k, v in pricing_config.items() if k != hispeed.PROVIDER_CODE}
         context["sale"] = deepcopy(hispeed.SALE)
         if tariff and tariff.sale.mode == "multiplier":
             context["revision"] = tariff.revision

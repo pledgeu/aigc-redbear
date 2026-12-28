@@ -13,7 +13,7 @@ test('historical model mentions are idempotent and preserve failure reasons', ()
   const text = modelDisplayText('gpt-image-2-image-edit 生成失败：供应商余额不足；Nano Banana 2')
   assert.equal(text, 'Image2 生成失败：供应商余额不足；Nano Banana 2')
   assert.equal(modelDisplayText(text), text)
-  assert.equal(modelDisplayText('Hi Image2 · Hi HiSpeed Text'), 'Image2 · HiSpeed Text')
+  assert.equal(modelDisplayText('Hi Image2 · Hi HiSpeed Text'), 'Image2 · RedBear Hub Text')
 })
 
 test('old prefixes and promotional billing suffixes disappear from labels', () => {
@@ -22,10 +22,11 @@ test('old prefixes and promotional billing suffixes disappear from labels', () =
   assert.equal(hiModelName('MAGI-2 特价按次'), 'MAGI-2')
 })
 
-test('HiSpeed names retain their spelling in the admin console', () => {
+test('RedBear Hub replaces legacy provider names in the admin console', () => {
   for (const format of [hiModelName, modelDisplayLabel]) {
-    assert.equal(format('HiSpeed seedance2.5'), 'HiSpeed seedance2.5')
-    assert.equal(format('Hi HiSpeed Text'), 'HiSpeed Text')
+    assert.equal(format('HiSpeed seedance2.5'), 'RedBear Hub seedance2.5')
+    assert.equal(format('Hi HiSpeed Text'), 'RedBear Hub Text')
   }
-  assert.equal(modelDisplayLabel('hispeed-seedance-2-5'), 'HiSpeed seedance2.5')
+  assert.equal(modelDisplayLabel('redbearhub-seedance-2-5'), 'RedBear Hub seedance2.5')
+  assert.equal(modelDisplayLabel('hispeed-seedance-2-5'), 'RedBear Hub seedance2.5')
 })

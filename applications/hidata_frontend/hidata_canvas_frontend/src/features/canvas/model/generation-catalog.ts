@@ -1,3 +1,4 @@
+import { isHubSeedance25 } from '../../../shared/lib/hub-model.ts'
 import type {
   CanvasNodeType
 } from '../../../entities/canvas/model/types'
@@ -473,7 +474,7 @@ export const videoModelCapabilities: Record<
 }
 // These catalog routes accept audio and video in reference mode without video editing.
 export const isSeedance25OmniModel = (code: string) =>
-  code === 'dreamkey-seedance-2-5' || code === 'hispeed-seedance-2-5'
+  code === 'dreamkey-seedance-2-5' || isHubSeedance25(code)
 
 export const audioReferenceVideoModels = new Set([
   'token6688-stable-happywan', 'alibailian-happywan', 'alibailian-happywan-prime', 'Hi HappyWan', 'Hi HappyWan 快速版',

@@ -1,3 +1,4 @@
+import { isHubSeedance25 } from '../../../shared/lib/hub-model.ts'
 import { computed, ref, watch } from 'vue'
 import type { VNode } from 'vue'
 import { isSeedance25OmniModel } from './generation-catalog.ts'
@@ -15,14 +16,14 @@ const hiddenVideoCodes = new Set([
   'xiaojuzi-seedance-2-5-stable'
 ])
 
-// Apply last so audio, family and other ordering rules cannot displace HiSpeed.
+// Apply last so audio, family and other ordering rules cannot displace RedBear Hub.
 // Only promote an option already present in the caller's eligible choices.
 export function canvasVideoChoices<T>(choices: readonly T[], codeFor: (choice: T) => string): T[] {
   const visible: T[] = []
   for (const choice of choices) {
     const code = codeFor(choice)
     if (hiddenVideoCodes.has(code)) continue
-    if (code === 'hispeed-seedance-2-5') visible.unshift(choice)
+    if (isHubSeedance25(code)) visible.unshift(choice)
     else visible.push(choice)
   }
   return visible

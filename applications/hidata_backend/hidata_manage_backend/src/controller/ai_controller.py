@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
+from applications.shared.model_gateway import PROVIDER_CODE
 from applications.hidata_backend.hidata_common_backend.src.config.django_config import (
     django_db_connection,
 )
@@ -54,9 +55,9 @@ class ProviderCostInput(BaseModel):
     note: str = Field(min_length=1, max_length=300)
 
 
-@provider_router.post("/hispeed/sync")
+@provider_router.post(f"/{PROVIDER_CODE}/sync")
 @django_db_connection
-def sync_hispeed_models(_admin: AdminIdentity = ADMIN_REQUIRED):
+def sync_gateway_models(_admin: AdminIdentity = ADMIN_REQUIRED):
     from applications.hidata_backend.hidata_common_backend.src.service.hispeed_gateway import refresh_catalog
 
     return success_response({"count": refresh_catalog()}, "已同步")

@@ -61,7 +61,7 @@
 
 ## 数据库初始化与升级
 
-新环境只在独立空库中初始化。脚本创建公共、画布、AI 和管理四个业务 schema，共 52 张表和一个权限兼容视图。初始内容包括免费套餐、默认计价策略、HiSpeed 服务商和可选管理员。详见[数据库说明](deploy/app/database/README.md)。
+新环境只在独立空库中初始化。脚本创建公共、画布、AI 和管理四个业务 schema，共 52 张表和一个权限兼容视图。初始内容包括免费套餐、默认计价策略、RedBear Hub 服务商和可选管理员。详见[数据库说明](deploy/app/database/README.md)。
 
 升级同一应用的 v1 库前，单独备份数据库并用 `pg_restore -l` 核对备份目录。暂停新任务并等待已提交任务结束。切换 `source` 后，在 `/srv/app` 执行 `docker compose run --rm -T --no-deps bootstrap`。脚本在事务内升级至 v2，检查模型列和版本，保留账号、权限及历史任务。检查 `hidata_common.app_schema_version` 和应用功能后再切换流量。
 
@@ -77,21 +77,43 @@ python3 deploy/nginx/render.py --domain example.com --www --admin --port-prefix 
 
 Nginx 覆写转发地址，应用根据客户端 IP 限制登录与注册频率。公共服务的 `FORWARDED_ALLOW_IPS` 只填写当前 Compose 网络的网关地址，重建网络后复核该值并重新创建相关应用容器。
 
+### 主机已有 Caddy 时
+
+本项目的服务器目录为 `/srv/aigc-redbear`，Compose 项目名为 `aigc-redbear`。将 `deploy/app/compose.caddy.yaml` 安装为该目录的 `compose.override.yaml`，沿用独立的数据库卷和回环 API。先生成 Nginx 配置，再用容器检查它。
+
+```sh
+python3 source/deploy/nginx/render.py --domain aigc.redbearai.com --admin --port-prefix 28 --password-only --behind-caddy > gateway.conf
+docker compose run --rm -T --no-deps gateway -t
+docker compose up -d gateway
+```
+
+Nginx 只监听 `127.0.0.1:28080`。主机上的 Caddy 负责公网 TLS，保留原站点，每个已解析的域名加入下列站点块。先备份并验证网关配置，再平滑加载。管理域名需要单独的 DNS 记录。
+
+```caddyfile
+aigc.redbearai.com {
+    reverse_proxy 127.0.0.1:28080
+}
+admin.aigc.redbearai.com {
+    reverse_proxy 127.0.0.1:28080
+}
+```
+
+更换 `www`、`admin` 或 `source` 软链接后重新创建挂载目录的容器。回退时使用原版本软链接和镜像，不删除数据卷。
+
 ## 账号与积分
 
 用户可以在主站 `/login` 注册，也可由管理员在管理端 `/users` 创建。账号长度为 3 至 100 个可见字符，不含空白。注册密码为 6 至 128 个字符。管理权限由账号白名单 `ADMIN_ALLOWED_ACCOUNTS` 和用户角色共同控制。新注册用户默认为普通用户，免费套餐初始为 0 积分。管理员可在开户时设置初始积分，后续调整可查阅积分账单。
 
 生成器默认关闭短信、在线充值、支付宝和微信支付。`SMS_AUTH_ENABLED`、`ALIPAY_ENABLED`、`WECHAT_PAY_ENABLED`、`PAYMENT_GATEWAY_REQUIRED`、`PAYMENT_MOCK_ENABLED` 和 `PAYMENT_SANDBOX_ENABLED` 均为 `false`。启用对应功能时，同步配置[后端参数](deploy/env/README.md)、渠道回调、前端开关和网关规则。
 
-## HiSpeed 模型服务
+## RedBear Hub 模型服务
 
-1. 在 [HiSpeed 控制台](https://hispeed.hidata.art/hispeed/accesskey) 选择本项目专属应用并创建应用密钥。主站通过 AIEND 调用 `https://hispeed.hidata.art/api/open/v1`。独立的 `hispeed/` 服务和前端开发者入口按需部署。作为调用方时，前端可保持 `VITE_HISPEED_ENABLED=false`。
-2. 本机开发在 `applications/hidata_aiend/.env` 设置 `HISPEED_API_KEY`，生产环境只在 `/srv/app/private/aiend.env` 填写该项，保留文件中的内部鉴权配置。更新后在服务目录执行 `docker compose up -d --no-deps --force-recreate aiend`。更换上游应用前，等待该应用已受理的任务结束。
-3. 管理端进入「AI 中心 → 模型管理」，点击「同步 HiSpeed 模型」。对应接口为 `POST /api/admin/aiproviders/hispeed/sync`。Celery beat 每 5 分钟安排一次同步。缺少密钥或认证失败会下架在线模型，网络错误时保留上次成功的目录。本地启停和用户可见性设置在同步后保留。停用服务商将暂停该渠道的新任务。
-
-生成菜单支持原生异步生成的对话、图片、视频和音频模型。已有作品可继续查看，旧节点需选择当前应用已授权的模型。
-
-报价会向 HiSpeed 发送提示词和参数。带参考素材时，服务校验文件归属并上传至当前上游应用。单个 AIEND 进程对同一密钥和相同用户路径下内容未变的素材，可在 5 分钟内复用上游文件编号。报价实时查询，提交任务前再次校验素材。生成按报价设置消费上限，按实际扣费回执结算。默认售价倍率为 1，管理员可在后台调整画布的模型倍率。发布前核对两端账户余额、限额与售价。
+- 公共后端、画布、管理端、后台任务和 AIEND 统一设置 `APP_MODEL_PROVIDER=redbearhub`。应用只向选定网关派发，不做跨供应商重试。新站点不需要原先的独立开发者控制台，保持 `VITE_HISPEED_ENABLED=false`。
+- 在服务器的 `private/aiend.env` 保留生成的内部鉴权，填写 `REDBEARHUB_BASE_URL=https://www.aicrb.com/v1` 和 `REDBEARHUB_API_KEY`。令牌只供 AIEND 使用。模型目录与聊天走 `/v1/models` 和 `/v1/chat/completions`，原生媒体路径从同一域名根路径拼接。切换域名时为新网关单独签发令牌。
+- `REDBEARHUB_MODEL_POINTS_JSON` 是按模型 ID 配置的单次基础积分 JSON 对象。默认 `{}` 禁止生成。使用正整数，键为去掉 `redbearhub-` 的本地模型代码。例如 `qwen3.6-flash`、`happywan`、`kling-image-4.0`。启用前按模型授权、输出数量、时长和分辨率上限核算成本。站内按每次任务固定计费，管理端可设售价倍率。此项不限制上游实际消费，也不代表上游返回的真实账单。
+- 重建 `aiend` 容器，管理端在「AI 中心 → 模型管理」同步 RedBear Hub 模型。接口为 `POST /api/admin/aiproviders/redbearhub/sync`，后台任务每 5 分钟同步一次。保留启停与可见性设置。已配置令牌时只收录本站有对应请求适配器且授权目录包含的模型。鉴权被拒时清空可用目录，网络异常时保留上次成功的目录。未配置令牌时可离线浏览适配清单。
+- 对话支持 Qwen 3.6 Flash。媒体适配包含可灵图片和视频、HappyHorse、HappyWan、MAGI-2、Seedance。各网关实际开放的路由可能不同，目录可见性无法保证所有原生路径可用。视频和图片提交后按原任务号查询，不重新发起结果不明的计费请求。引用素材和生成结果持久化需先配置私有存储。
+- 公网前逐一验证计划启用的模型，先从一条低用量任务检查授权、计费、媒体存储及展示。测试令牌不要用于开放访问。替换令牌前等待已受理任务结束。
 
 ## 私有素材存储
 

@@ -42,6 +42,14 @@ python3.12 -m venv .dev/venv
 
 ## 模型和部署
 
-在 AIEND 私有环境中设置 `HISPEED_API_KEY`，在管理后台「AI 中心 → 模型管理」同步可用模型。目录、报价与结算使用 [HiSpeed](https://hispeed.hidata.art/hispeed/dashboard) 的应用授权。仓库中的 [独立模型平台](hispeed/README.md) 可以单独运行。
+当前站点默认使用 **RedBear Hub**。把应用专用的 `REDBEARHUB_API_KEY` 和每次生成的基础积分仅写入 AIEND 的私有配置。管理端「AI 中心 → 模型管理」可同步模型目录。没有设定费率的模型可以浏览，不能提交计费任务。参见[模型与定价配置](DEPLOYMENT.md#redbear-hub-模型服务)。
+
+离线回归保留旧接口兼容测试。使用当前站点的网关配置单独运行适配器与结算测试。
+
+```sh
+( . tests/offline.env && APP_MODEL_PROVIDER=redbearhub .dev/venv/bin/python -m pytest -q \
+    applications/hidata_aiend/tests/provider/test_redbearhub*.py \
+    applications/hidata_backend/hidata_common_backend/tests/test_redbearhub*.py )
+```
 
 [应用结构](applications/README.md) · [运行与部署](DEPLOYMENT.md) · [数据库初始化](deploy/app/database/README.md) · [调用 SDK](sdks/README.md)

@@ -1,7 +1,7 @@
 <template>
   <section>
     <header class="page-header"><div><p class="eyebrow">财务中心</p><h1>模型定价</h1><p class="page-description">按模块和模型配置售价。保存后新任务立即生效，已提交任务保留原报价。</p></div><button class="ghost-btn" :disabled="loading" @click="load">刷新</button></header>
-    <div class="pricing-note">提交前向 HiSpeed 实时询价，完成后按实际回执结算。售价按成本倍数计算。</div>
+    <div class="pricing-note">提交前向 RedBear Hub 实时询价，完成后按实际回执结算。售价按成本倍数计算。</div>
     <div class="admin-toolbar"><select v-model="module" aria-label="选择定价模块" @change="load"><option v-for="(label, key) in modules" :key="key" :value="key">{{ label }}</option></select><input v-model="keyword" placeholder="搜索模型名称或编码" aria-label="搜索模型" /><button class="ghost-btn" @click="load">查询</button></div>
     <p v-if="error" class="admin-form-error" role="alert">{{ error }}</p><p v-if="notice" role="status">{{ notice }}</p>
     <div class="admin-panel pricing-table">

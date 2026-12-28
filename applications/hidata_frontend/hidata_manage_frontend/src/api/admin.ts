@@ -502,10 +502,10 @@ export async function fetchAdminProviders(params: PageParams): Promise<Paged<Adm
   return { items: data.items || [], total: data.total || 0 }
 }
 
-export async function syncHiSpeedModels(): Promise<{ count: number }> {
+export async function syncRedBearHubModels(): Promise<{ count: number }> {
   return unwrap<{ count: number }>(
-    await adminFetch(listUrl('/aiproviders/hispeed/sync'), { method: 'POST' }),
-    'HiSpeed 模型同步失败',
+    await adminFetch(listUrl('/aiproviders/redbearhub/sync'), { method: 'POST' }),
+    'RedBear Hub 模型同步失败',
   )
 }
 

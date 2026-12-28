@@ -1,11 +1,11 @@
 <template>
   <section>
     <header class="page-header">
-      <div><p class="eyebrow">AI 服务</p><h1>模型管理</h1><p class="page-description">管理从 HiSpeed 同步的模型，设置调用状态和用户可见性。</p></div>
+      <div><p class="eyebrow">AI 服务</p><h1>模型管理</h1><p class="page-description">管理从 RedBear Hub 同步的模型，设置调用状态和用户可见性。</p></div>
       <div class="model-actions">
         <router-link class="ghost-btn" to="/biz/pricing">模型定价</router-link>
         <button type="button" class="primary-btn" :disabled="syncing || loading" @click="syncCatalog">
-          {{ syncing ? '正在同步…' : '同步 HiSpeed 模型' }}
+          {{ syncing ? '正在同步…' : '同步 RedBear Hub 模型' }}
         </button>
       </div>
     </header>
@@ -69,7 +69,7 @@ import { Search } from '@element-plus/icons-vue'
 import AdminState from '../../components/AdminState.vue'
 import AdminMetricStrip from '../../components/AdminMetricStrip.vue'
 import { useAdminList, useAdminToast } from '../../composables/useAdminList'
-import { syncHiSpeedModels, fetchAdminModels, fetchAdminUsers, toggleModel, setModelAccess, setModelVisibility, type AdminAiModel, type AdminUser } from '../../api/admin'
+import { syncRedBearHubModels, fetchAdminModels, fetchAdminUsers, toggleModel, setModelAccess, setModelVisibility, type AdminAiModel, type AdminUser } from '../../api/admin'
 
 const {
   rows,
@@ -89,12 +89,12 @@ async function syncCatalog() {
   if (syncing.value) return
   syncing.value = true
   try {
-    const { count } = await syncHiSpeedModels()
-    show('info', `同步完成，当前已启用 ${count} 个 HiSpeed 模型`)
+    const { count } = await syncRedBearHubModels()
+    show('info', `同步完成，当前已启用 ${count} 个 RedBear Hub 模型`)
     keyword.value = ''
     search()
   } catch (err) {
-    show('warn', err instanceof Error ? err.message : 'HiSpeed 模型同步失败')
+    show('warn', err instanceof Error ? err.message : 'RedBear Hub 模型同步失败')
   } finally {
     syncing.value = false
   }

@@ -4,9 +4,8 @@
       <div>
         <p class="eyebrow">AI 服务</p>
         <h1>服务商管理</h1>
-        <p class="page-description">在服务器环境变量中配置 HiSpeed 密钥后，前往<router-link to="/ai/models">模型管理</router-link>同步可用模型。</p>
+        <p class="page-description">在服务器环境变量中配置 RedBear Hub 密钥后，前往<router-link to="/ai/models">模型管理</router-link>同步可用模型。</p>
       </div>
-      <a class="primary-btn" :href="hiSpeedDashboard" target="_blank" rel="noopener noreferrer">打开 HiSpeed 控制台 ↗</a>
     </header>
 
     <AdminMetricStrip :items="pageMetrics" />
@@ -60,7 +59,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { hiSpeedDashboard } from '../pages/provider-balances/providerPresentation'
 import AdminState from '../components/AdminState.vue'
 import AdminMetricStrip from '../components/AdminMetricStrip.vue'
 import { useAdminList, useAdminToast } from '../composables/useAdminList'

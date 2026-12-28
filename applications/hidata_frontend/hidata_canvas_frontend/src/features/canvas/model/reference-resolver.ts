@@ -1,3 +1,4 @@
+import { isHubModel } from '../../../shared/lib/hub-model.ts'
 import type {
   CanvasEdge,
   CanvasNode
@@ -210,7 +211,7 @@ export const createCanvasReferenceResolver = (
     const model = String(node.config.model || '')
     const code = options.resolveModelCode?.(model) || model
     return node.type === 'video' && (isSeedance25OmniModel(code) || (
-      code.startsWith('hispeed-') && options.getModelModes?.(model)?.includes('reference_to_video')
+      isHubModel(code) && options.getModelModes?.(model)?.includes('reference_to_video')
       && !options.getModelModes?.(model)?.some(mode => ['video_edit', 'video_extend', 'video_to_video'].includes(mode))
     ))
   }
@@ -1180,7 +1181,7 @@ export const createCanvasReferenceResolver = (
             : 'reference_image'
       }))
     const audioUrls = isOmniReferenceVideo(node)
-      || (mode === 'video_edit' && String(node.config.model || '').startsWith('hispeed-'))
+      || (mode === 'video_edit' && isHubModel(node.config.model))
       ? getEffectiveAudioInputUrls(node, options.resolveMentionAssets(node).audios?.map(item => item.url))
       : undefined
     return {

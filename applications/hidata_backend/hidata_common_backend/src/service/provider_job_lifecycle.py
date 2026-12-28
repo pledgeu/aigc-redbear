@@ -208,6 +208,11 @@ def advance_provider_job(
         "provider_state": job.get("provider_state") or {},
         "poll_after_seconds": job.get("poll_after_seconds", 5),
     }
+    # Chat completions have no separate poll URL. Save the text and ID atomically.
+    if (action == "submit" and family == "text" and model.startswith("redbearhub/")
+            and job.get("state") == "completed" and isinstance(job.get("result"), dict)):
+        checkpoint({**durable, "phase": "completed", "result": job["result"]})
+        return job["result"]
     # Persist the identifier even if the result envelope is subsequently invalid.
     try:
         checkpoint(durable)

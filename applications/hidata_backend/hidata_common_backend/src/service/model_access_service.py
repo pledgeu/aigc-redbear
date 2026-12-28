@@ -385,7 +385,7 @@ def select_generation_model(user_id, requested_code, *, task_type=None, generati
         raise BusinessException("模型不可用", status_code=403)
     requested = AiMapper.get_enabled_model_by_code(requested_code)
     if hispeed.uses_hispeed_catalog() and requested:
-        meta = (requested.pricing_config or {}).get("hispeed")
+        meta = (requested.pricing_config or {}).get(hispeed.PROVIDER_CODE)
         if (not requested.provider or not hispeed.is_allowed(requested.provider.code, requested_code)
                 or not meta or hispeed.local_code(meta["id"]) != requested_code):
             raise BusinessException("当前应用的模型目录未同步", status_code=503)

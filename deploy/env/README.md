@@ -1,6 +1,6 @@
 # 后端环境配置
 
-`hidata_backend.env.example` 按 Ubuntu 24.04 单机和 `example.com` 根域配置，匹配网关的 `--port-prefix 28`。部署时将示例根域名替换为实际域名。容器部署可用 `deploy/app/configure.py` 的 `--domain` 参数同步配置登录、支付回调、Cookie、CORS 和前端地址。按实际网络填写服务地址，单独提供数据库、Redis、队列、对象存储、签名密钥和管理员白名单。支付、短信按需配置。HiSpeed 密钥只在 AIEND 的独立环境配置，见[模型服务说明](../../DEPLOYMENT.md#hispeed-模型服务)。不要提交包含凭据的文件。
+`hidata_backend.env.example` 按 Ubuntu 24.04 单机和 `example.com` 根域配置，匹配网关的 `--port-prefix 28`。部署时将示例根域名替换为实际域名。容器部署可用 `deploy/app/configure.py` 的 `--domain` 参数同步配置登录、支付回调、Cookie、CORS 和前端地址。按实际网络填写服务地址，单独提供数据库、Redis、队列、对象存储、签名密钥和管理员白名单。支付、短信按需配置。RedBear Hub 密钥只在 AIEND 的独立环境配置，见[模型服务说明](../../DEPLOYMENT.md#redbear-hub-模型服务)。不要提交包含凭据的文件。
 
 公共后端读取 `applications/hidata_backend/hidata_common_backend/.env`，进程变量优先。同名设置以对应环境的 `DEV_`、`TEST_`、`STAGING_`、`PROD_` 前缀值优先。示例未填写的密钥会令环境预检失败。网关及同源素材见[网关说明](../nginx/README.md)。
 

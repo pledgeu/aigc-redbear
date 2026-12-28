@@ -1,6 +1,7 @@
 /** User-facing names only. Keep API codes, saved model values and routing unchanged. */
 const modelLabels: Record<string, string> = {
-  "hispeed-seedance-2-5": "HiSpeed seedance2.5",
+  "redbearhub-seedance-2-5": "RedBear Hub seedance2.5",
+  "hispeed-seedance-2-5": "RedBear Hub seedance2.5",
   "nano-banana-3-text-to-image": "Nano Banana 3",
   "nano-banana-3-image-edit": "Nano Banana 3",
   "nano banana 3": "Nano Banana 3",
@@ -66,21 +67,21 @@ const modelLabels: Record<string, string> = {
 const providerPrefix = /^(?:(?:WaveSpeed(?: AI)?|Azure(?: OpenAI)?|RayiX|Oasis|Doubao|火山引擎方舟|火山引擎|阿里云百炼|百炼|移动云|豆包|可灵 AI 开放平台|xAI API)[\s_-]*)+/i
 const imageOperation = /\s*(?:[（(](?:文生图|图片编辑|图片生成\s*\/\s*编辑|WaveSpeed(?: AI)?)[）)]|文生图|图片编辑|图片生成\s*\/\s*编辑)\s*$/gi
 
-// HiSpeed is one name, even in older catalog entries with a separate Hi prefix.
-const hiSpeedName = (value: string | null | undefined) => (value || '').trim().match(/^(?:Hi\s+)*(HiSpeed\b.*)$/)?.[1]
+// Only change legacy names at the display boundary, leaving saved model codes intact.
+export const hubModelLabel = (value: string) => value
+  .replace(/^(?:Hi\s+)*(?:Hi\s?Speed seedance2\.5|Seedance 2\.5 · HiSpeed)$/i, 'RedBear Hub seedance2.5')
+  .replace(/\b(?:Hi\s+)*Hi\s?Speed\b/gi, 'RedBear Hub')
 
 export function hiModelName(value: string | null | undefined): string {
-  const configured = hiSpeedName(value)
-  if (configured) return configured
-  const name = (value || '').trim().replace(/^(?:Hi(?=\s|[A-Z0-9\u4e00-\u9fff])\s*)+/, '')
+  const name = hubModelLabel((value || '').trim()).replace(/^(?:Hi(?=\s|[A-Z0-9\u4e00-\u9fff])\s*)+/, '')
     .replace(/\s*[·・|｜]?\s*特价按(?:次|秒)/g, '').trim()
   return name
 }
 
 export function modelDisplayLabel(value: string | null | undefined): string {
-  const configured = hiSpeedName(value)
-  if (configured) return configured
-  const name = (value || '').trim().replace(/^(?:Hi(?=\s|[A-Z0-9\u4e00-\u9fff])\s*)+/, '')
+  const raw = (value || '').trim()
+  if (modelLabels[raw.toLowerCase()]) return modelLabels[raw.toLowerCase()]!
+  const name = hubModelLabel(raw).replace(/^(?:Hi(?=\s|[A-Z0-9\u4e00-\u9fff])\s*)+/, '')
   return hiModelName(unbrandedModelLabel(name))
 }
 
@@ -123,10 +124,9 @@ const codePattern = new RegExp(`(?<![\\w/-])(?:${Object.keys(modelLabels).filter
 
 /** Normalize model mentions at the display boundary without hiding the error reason. */
 export function modelDisplayText(value: string | null | undefined): string {
-  return (value || '')
-    .replace(codePattern, match => modelDisplayLabel(match))
+  return hubModelLabel((value || '').replace(codePattern, match => modelDisplayLabel(match)))
     .replace(/\b(?:(?:WaveSpeed(?: AI)?|Azure(?: OpenAI)?)\s+)?(?:GPT\s+)?Image\s*2(?:\.5)?\b(?![.\d])(?:\s+(?:image edit|text to image|edit)\b)?/gi, match => modelDisplayLabel(match))
     .replace(/\b(?:WaveSpeed(?: AI)?\s+)?Nano Banana(?: (?:3|2\.1|2|pro))?(?: edit)?\b/gi, match => modelDisplayLabel(match))
     .replace(/(?<![\w/-])(?:(?:RayiX|Oasis|Doubao|火山引擎方舟|火山引擎|移动云|豆包)\s+)*(?:Seedance\s*2\.[05](?:\s+(?:fast|mini))?|MiniMax\s+H3)(?![\w./-])/gi, match => modelDisplayLabel(match))
-    .replace(/\b(?:Hi\s+)+(?=HiSpeed\b|Image2|Nano Banana|Seedance|MiniMax|Midjourney|Muse Image)/g, '')
+    .replace(/\b(?:Hi\s+)+(?=RedBear Hub\b|Image2|Nano Banana|Seedance|MiniMax|Midjourney|Muse Image)/g, '')
 }

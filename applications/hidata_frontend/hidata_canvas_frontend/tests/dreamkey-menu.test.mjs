@@ -44,18 +44,19 @@ const kept = [
   'token6688-stable-seedance-2-5-special', 'token6688-stable-seedance-2-5-special-flash'
 ]
 
-test('Canvas filters before search and paging, with HiSpeed first even on old audio drafts', () => {
+test('Canvas filters before search and paging, with RedBear Hub first even on old audio drafts', () => {
+  const hub = 'redbearhub-seedance-2-5'
   const others = Array.from({ length: 22 }, (_, i) => 'other-' + i)
-  const choices = Object.freeze([...others, ...hidden, ...kept, hispeed])
+  const choices = Object.freeze([...others, ...hidden, ...kept, hub])
   const menu = createCanvasModelMenu({
     choices: () => canvasVideoChoices(orderAudioReferenceChoices(choices, code), value => value),
     display: value => value, badges: () => [], disabledReason: () => '', close: () => {}
   })
   assert.equal(menu.visiblePromptModelOptions.value.length, 20)
-  assert.equal(menu.visiblePromptModelOptions.value[0].value, hispeed)
+  assert.equal(menu.visiblePromptModelOptions.value[0].value, hub)
   assert.equal(menu.promptModelOptions.value.length, choices.length - hidden.length)
   menu.modelSearchQuery.value = 'Seedance 2-5'
-  assert.deepEqual(menu.promptModelOptions.value.map(item => item.value), [hispeed, ...kept])
+  assert.deepEqual(menu.promptModelOptions.value.map(item => item.value), [hub, ...kept])
   for (const value of hidden) {
     menu.modelSearchQuery.value = value
     assert.deepEqual(menu.visiblePromptModelOptions.value, [])

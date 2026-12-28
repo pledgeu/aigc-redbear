@@ -1,4 +1,4 @@
-"""Local HiSpeed catalog and quote boundary. The API key stays in AIEND."""
+"""Local model catalog and quote boundary. The API key stays in AIEND."""
 from collections import Counter
 
 from applications.hidata_backend.shared.providers import hispeed
@@ -8,7 +8,7 @@ from ..utils.redis_util import redis_util
 from .generation_policy import GENERATION_ROLE_FILE_TYPES
 from .hispeed_catalog_sync import sync_catalog
 
-_CATALOG_LOCK = "app:hispeed:catalog"
+_CATALOG_LOCK = f"app:{hispeed.PROVIDER_CODE}:catalog"
 
 
 def _call(action, body):
@@ -17,14 +17,14 @@ def _call(action, body):
     except AiendClientError as exc:
         # An upstream API key error is not an expired login.
         if exc.status_code in {401, 403}:
-            raise BusinessException("HiSpeed 密钥无效或无权使用该模型", 503) from None
+            raise BusinessException("模型密钥无效或无权使用该模型", 503) from None
         raise BusinessException(exc.message, exc.status_code) from None
 
 
 def refresh_catalog():
     token = redis_util.acquire_lock(_CATALOG_LOCK, ttl_seconds=90)
     if not token:
-        raise BusinessException("正在同步 HiSpeed 目录，请稍后刷新", 409)
+        raise BusinessException("正在同步模型目录，请稍后刷新", 409)
     try:
         payload = _call("catalog", {})
         try:
@@ -166,6 +166,10 @@ def parameters(metadata, params, snapshots, *, explicit=()):
     return values
 
 
+def _private(item):
+    return bool(item.get("private_open_object_key") or item.get("private_showcase_remix"))
+
+
 def quote(metadata, params, snapshots, prompt, *, explicit=()):
     inputs = _inputs(metadata, snapshots)
     upstream = parameters(metadata, params, snapshots, explicit=explicit)
@@ -184,7 +188,7 @@ def quote(metadata, params, snapshots, prompt, *, explicit=()):
         elif system:
             prompt = system + "\n\n" + prompt
     if not 0 < len(prompt) <= 20000:
-        raise BusinessException("HiSpeed 提示词长度须在 1 至 20000 字符之间", 422)
+        raise BusinessException("提示词长度须在 1 至 20000 字符之间", 422)
     body = {"model": metadata["id"], "prompt": prompt, "parameters": upstream, "inputs": inputs}
     receipt = _call("quote", body)
     points, request = receipt.get("quoted_points"), receipt.get("request")
@@ -192,21 +196,47 @@ def quote(metadata, params, snapshots, prompt, *, explicit=()):
             or request.get("max_points") != points or request.get("model") != body["model"]
             or request.get("prompt") != prompt or request.get("parameters") != upstream
             or not isinstance(request.get("input_files"), list)
-            or len(request["input_files"]) != len(inputs)):
-        raise BusinessException("HiSpeed 报价回执无效", 502)
+            or len(request["input_files"]) != len(inputs)
+            or (hispeed.REDBEARHUB and (not points or request["input_files"] != inputs))):
+        raise BusinessException("模型报价回执无效", 502)
+    if hispeed.REDBEARHUB and any(map(_private, snapshots)):
+        # Keep the quoted role and order. A signature may expire while waiting for a worker.
+        request = {**request, "input_files": [
+            {**media, "url": None} if _private(item) else media
+            for media, item in zip(inputs, snapshots, strict=True)
+        ]}
     return request
+
+
+def _submission_request(task, request):
+    from .generation_service import GenerateService
+
+    snapshots = getattr(task, "input_files", None) or []
+    if not any(map(_private, snapshots)):
+        return request
+    files = request.get("input_files")
+    if not isinstance(files, list) or len(files) != len(snapshots):
+        raise BusinessException("模型素材与原始报价不匹配", 422)
+    fresh = GenerateService._with_fresh_input_urls(task)
+    return {**request, "input_files": [
+        {**media, "url": item["public_url"]} if _private(item) else media
+        for media, item in zip(files, fresh.input_files, strict=True)
+    ]}
 
 
 def advance(task, route, saved, persist):
     from .provider_job_lifecycle import advance_provider_job
 
-    request = (task.pricing_snapshot or {}).get("hispeed_request")
+    request = (task.pricing_snapshot or {}).get(hispeed.REQUEST_KEY)
     if (not isinstance(request, dict) or not isinstance(request.get("model"), str)
             or route["model_code"] != hispeed.local_code(request["model"])
             or route["model_code"] != task.model.code):
-        raise BusinessException("HiSpeed 任务与原始报价不匹配", 422)
+        raise BusinessException("模型任务与原始报价不匹配", 422)
+    if (hispeed.REDBEARHUB and not saved.get("provider_task_id")
+            and saved.get("phase") not in {"completed", "submitting", "unknown"}):
+        request = _submission_request(task, request)
     return advance_provider_job(
-        family=task.model.model_type, model="hispeed/" + request["model"],
+        family=task.model.model_type, model=hispeed.PROVIDER_CODE + "/" + request["model"],
         payload={"task_no": task.task_id, "request": request}, saved=saved,
         call=aiend_client.provider_job, persist=persist,
     )
@@ -215,16 +245,16 @@ def advance(task, route, saved, persist):
 def refresh_media(task, saved, result):
     """Renew short-lived tickets for delivery retries without another purchase."""
     task_id = saved.get("provider_task_id")
-    request = task.pricing_snapshot["hispeed_request"]
+    request = task.pricing_snapshot[hispeed.REQUEST_KEY]
     if not task_id or result.get("provider_task_id") != task_id or result.get("model") != request["model"]:
-        raise BusinessException("HiSpeed 成功回执与任务不符", 502)
+        raise BusinessException("模型成功回执与任务不符", 502)
     job = aiend_client.provider_job({
-        "action": "poll", "family": task.model.model_type, "model": "hispeed/" + request["model"],
+        "action": "poll", "family": task.model.model_type, "model": hispeed.PROVIDER_CODE + "/" + request["model"],
         "provider_task_id": task_id, "provider_state": {"max_points": request["max_points"]},
     })
     fresh = job.get("result")
     if (job.get("state") != "completed" or job.get("provider_task_id") != task_id
             or not isinstance(fresh, dict) or any(fresh.get(k) != result.get(k)
             for k in ("provider_task_id", "model", "provider_name", "usage"))):
-        raise BusinessException("HiSpeed 媒体凭据刷新失败，已保留原任务", 502)
+        raise BusinessException("模型媒体凭据刷新失败，已保留原任务", 502)
     return fresh

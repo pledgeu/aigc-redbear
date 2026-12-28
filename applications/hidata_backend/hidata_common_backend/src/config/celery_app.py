@@ -121,8 +121,8 @@ celery_app.conf.update(
     },
     # Celery Beat周期扫描未成功投递的生成任务。
     beat_schedule={
-        "sync-app-hispeed": {
-            "task": "app.hispeed.sync",
+        "sync-model-catalog": {
+            "task": "app.catalog.sync",
             "schedule": 300.0,
             "options": {"queue": maintenance_queue_name, "routing_key": maintenance_queue_name, "expires": 300},
         },

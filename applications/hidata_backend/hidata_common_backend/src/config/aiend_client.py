@@ -165,10 +165,12 @@ class AiendClient:
     def hispeed(self, action: str, payload: dict[str, Any]) -> dict[str, Any]:
         from .env import get_env
 
+        from applications.shared.model_gateway import INTERNAL_PATH
+
         secret = get_env("AIEND_INTERNAL_SERVICE_SECRET", "")
         if action not in {"catalog", "quote"} or not secret:
-            raise AiendClientError("HiSpeed 内部服务未配置", "AIEND_INTERNAL_AUTH", 503)
-        return self._post("/internal/hispeed/" + action, payload, secret)
+            raise AiendClientError("模型内部服务未配置", "AIEND_INTERNAL_AUTH", 503)
+        return self._post(INTERNAL_PATH + "/" + action, payload, secret)
 
     def provider_job(self, payload: dict[str, Any]) -> dict[str, Any]:
         from applications.hidata_backend.hidata_common_backend.src.config.env import get_env
@@ -181,6 +183,8 @@ class AiendClient:
     def open_image(self, action: str, payload: dict[str, Any]) -> dict[str, Any]:
         from applications.hidata_backend.hidata_common_backend.src.config.env import get_env
 
+        from applications.shared.model_gateway import INTERNAL_PATH
+
         secret = get_env("AIEND_INTERNAL_SERVICE_SECRET", "")
         if action not in {"generate", "probe"} or not secret:
             raise AiendClientError("图片执行服务未配置", "OPEN_IMAGE_CONFIGURATION",
@@ -189,6 +193,8 @@ class AiendClient:
 
     def open_media(self, action: str, payload: dict[str, Any]) -> dict[str, Any]:
         from .env import get_env
+        from applications.shared.model_gateway import INTERNAL_PATH
+
         secret = get_env("AIEND_INTERNAL_SERVICE_SECRET", "")
         if action not in {"probe", "job", "estimate", "catalog"} or not secret:
             raise AiendClientError("音视频执行服务未配置", "OPEN_MEDIA_CONFIGURATION", 503, submission_rejected=True)
@@ -271,11 +277,11 @@ class AiendClient:
 
         url = f"{self.base_url}{endpoint}"
         read_timeout = self.READ_TIMEOUT
-        if endpoint in {"/internal/hispeed/catalog", "/internal/open-image/probe", "/internal/model-readiness"}:
+        if endpoint in {"/internal/hispeed/catalog", "/internal/redbearhub/catalog", "/internal/open-image/probe", "/internal/model-readiness"}:
             read_timeout = 20
         if endpoint.startswith("/internal/open-media/"):
             read_timeout = 30
-        if endpoint in {"/internal/open-media/upload", "/internal/hispeed/quote"}:
+        if endpoint in {"/internal/open-media/upload", "/internal/hispeed/quote", "/internal/redbearhub/quote"}:
             read_timeout = 120
         if endpoint == "/internal/provider-jobs":
             read_timeout = (job_poll_read_timeout(payload.get("model")) if payload.get("action") == "poll"

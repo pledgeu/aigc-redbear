@@ -120,7 +120,7 @@ class AiService:
         if model.provider:
             provider_response = AiService._build_provider_response(model.provider)
 
-        metadata = (getattr(model, "pricing_config", None) or {}).get("hispeed")
+        metadata = (getattr(model, "pricing_config", None) or {}).get(hispeed.PROVIDER_CODE)
         capability_code = "xiaojuzi-seedance-2-5-full" if family == "seedance2.5" else model.code
         from applications.hidata_backend.hidata_common_backend.src.utils.model_display import model_display_name
         return AiModelResponseSchema(

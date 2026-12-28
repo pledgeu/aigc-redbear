@@ -16,9 +16,9 @@ const { updateCatalogField } = await import('../src/features/canvas/model/catalo
 const { fetchEnabledModels } = await import('../src/shared/api/models.ts')
 
 const model = (code, model_type, capabilities = {}, default_params = {}) => ({
-  code, name: code, provider: { code: 'hispeed' }, model_type, capabilities, default_params,
+  code, name: code, provider: { code: 'redbearhub' }, model_type, capabilities, default_params,
 })
-const video = model('hispeed-seedance-2-5', 'video', { modes: ['text_to_video'] }, {
+const video = model('redbearhub-seedance-2-5', 'video', { modes: ['text_to_video'] }, {
   duration: 8, ratio: '16:9', resolution: '480p', generate_audio: false,
 })
 const node = type => ({ type, config: { model: '' }, inputs: {} })
@@ -41,7 +41,7 @@ function setup(models) {
   return { ...catalog, ...picker }
 }
 
-test('empty account and a single HiSpeed video never suggest legacy models', () => {
+test('empty account and a single RedBear Hub video never suggest legacy models', () => {
   const state = setup([])
   for (const type of ['image', 'text', 'music', 'video', 'scene3d']) {
     const n = node(type)
@@ -63,9 +63,9 @@ test('empty account and a single HiSpeed video never suggest legacy models', () 
 })
 
 test('text, image and TTS models use independent identifiers and require a voice when no default exists', () => {
-  const text = model('hispeed-chat', 'text')
-  const image = model('hispeed-gpt-image-2', 'image', { modes: ['text_to_image'] })
-  const tts = model('hispeed-doubao-tts-2.0', 'audio', {
+  const text = model('redbearhub-chat', 'text')
+  const image = model('redbearhub-gpt-image-2', 'image', { modes: ['text_to_image'] })
+  const tts = model('redbearhub-doubao-tts-2.0', 'audio', {
     parameter_schema: { voice: { type: 'string', title: '音色' }, speed: {type: 'string', enum: ['1', '2']} },
     required_parameters: ['voice'],
   }, { speed: '1' })
@@ -87,7 +87,7 @@ test('text, image and TTS models use independent identifiers and require a voice
 })
 
 test('all 162 models load before selecting a route at the end of the catalog', async () => {
-  const rows = [...Array.from({length: 161}, (_, i) => model('hispeed-chat-' + i, 'text')), video]
+  const rows = [...Array.from({length: 161}, (_, i) => model('redbearhub-chat-' + i, 'text')), video]
   const offsets = []
   globalThis.catalogPage = async url => {
     if (url.includes('pricing-policy')) return { ok: false, json: async () => ({}) }
@@ -103,7 +103,7 @@ test('all 162 models load before selecting a route at the end of the catalog', a
 
 test('audio draft hydration preserves a custom voice without injecting a legacy speaker or format', async () => {
   const { hydrateCanvasWorkflowNodes, hydrateCanvasDraftNodes } = await import('../src/features/canvas/model/workflow-hydration.ts')
-  const draft = { type: 'music', config: { model: 'hispeed-gemini-tts', params: { voice: 'Leda', response_format: 'wav' } } }
+  const draft = { type: 'music', config: { model: 'redbearhub-gemini-tts', params: { voice: 'Leda', response_format: 'wav' } } }
   for (const hydrate of [hydrateCanvasWorkflowNodes, hydrateCanvasDraftNodes]) {
     const [restored] = hydrate([draft], () => ({}))
     assert.equal(restored.config.speaker, undefined)
@@ -120,7 +120,7 @@ test('image controls and quote payloads distinguish aspect, tier and pixel size'
     [['1024x1024', '1792x1024'], [], '', '1792x1024', '1792x1024'],
     [[], ['1K', '2K'], '16:9', '2K', undefined],
   ]) {
-    const entry = model('hispeed-image', 'image', {
+    const entry = model('redbearhub-image', 'image', {
       sizes, resolutions, ratios: ['1:1', '16:9'], modes: ['text_to_image'],
       parameters: [...(sizes.length ? ['size'] : []), ...(resolutions.length ? ['resolution'] : [])],
     }, { size: sizes[0], resolution: resolutions[0], aspect_ratio: '1:1' })
@@ -144,13 +144,13 @@ test('image controls and quote payloads distinguish aspect, tier and pixel size'
 })
 
 test('text limits, reasoning choices and music duration follow the selected schema', async () => {
-  const text = model('hispeed-chat', 'text', {
+  const text = model('redbearhub-chat', 'text', {
     parameter_schema: {
       max_tokens: { type: 'integer', minimum: 1, maximum: 8192, default: 512 },
       reasoning_effort: { type: 'string', enum: ['low', 'high'], default: 'high' },
     },
   })
-  const music = model('hispeed-music', 'audio', {
+  const music = model('redbearhub-music', 'audio', {
     parameter_schema: { duration: { type: 'integer', minimum: 10, maximum: 360 } },
   })
   const state = setup([text, music])

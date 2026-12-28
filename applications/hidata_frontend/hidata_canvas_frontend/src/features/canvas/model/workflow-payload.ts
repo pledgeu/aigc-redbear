@@ -1,3 +1,4 @@
+import { isHubModel } from '../../../shared/lib/hub-model.ts'
 import { isSubtitleRemovalNode } from './video-subtitle'
 import type {
   CanvasEdge,
@@ -82,7 +83,7 @@ export const buildCanvasRunNodePayload = (
       : {}
     const inputs = node.id === sourceNode.id ? context.buildNodeExecutionInputs(node) : node.inputs
     const catalogImage = node.id === sourceNode.id && node.type === 'image'
-      && String(node.config.model || '').startsWith('hispeed-')
+      && isHubModel(node.config.model)
     if (replacement) {
       const images = replacement.images
       const imagesMatch = Array.isArray(images) && images.length > 0
