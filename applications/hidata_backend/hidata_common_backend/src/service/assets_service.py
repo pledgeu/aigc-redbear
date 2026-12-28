@@ -405,7 +405,8 @@ class AssetService:
         if folder_id:
             AssetService._require_library_folder(user_id, folder_id)
         query = File.objects.filter(user_id=user_id, status=1, file_type__in=["image", "video", "audio"])
-        query = query.filter(Q(storage_type="oss") | Q(public_url__isnull=False))
+        query = query.filter(Q(storage_type="oss") | Q(public_url__isnull=False)
+                             | Q(storage_type="local", metadata__app_local=True))
         if kind != "all":
             query = query.filter(file_type=kind)
         if archived:

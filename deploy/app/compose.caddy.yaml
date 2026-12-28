@@ -1,5 +1,12 @@
 # Use with the main Compose file only on a Linux host where Caddy already terminates TLS.
 services:
+  common: &private-media
+    env_file:
+      - path: ./private/media.env
+        required: false
+    volumes:
+      - ./media:/var/lib/app/media
+  worker: *private-media
   gateway:
     image: nginx:alpine
     restart: unless-stopped

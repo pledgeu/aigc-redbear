@@ -54,6 +54,9 @@
             <i />
           </button>
           <span class="topbar-avatar">{{ adminInitial }}</span>
+          <button v-if="!adminMock" type="button" class="ghost-btn" :disabled="signingOut" @click="$emit('logout')">
+            {{ signingOut ? '正在退出…' : '退出登录' }}
+          </button>
         </div>
       </header>
       <main class="admin-main">
@@ -82,12 +85,14 @@ import {
 } from '@element-plus/icons-vue'
 import NavGroup from './NavGroup.vue'
 import type { AdminIdentity } from '../api/admin'
+import { adminMock } from '../services/adminAuth'
 
 const route = useRoute()
 const router = useRouter()
 const globalKeyword = ref('')
 
-const props = defineProps<{ admin: AdminIdentity }>()
+defineEmits<{ logout: [] }>()
+const props = defineProps<{ admin: AdminIdentity; signingOut: boolean }>()
 const adminName = computed(() => props.admin.username || props.admin.account)
 const adminRoleLabel = computed(() => props.admin.role === 'super_admin' ? '超级管理员' : '管理员')
 const adminInitial = computed(() => adminName.value.slice(0, 1).toUpperCase())

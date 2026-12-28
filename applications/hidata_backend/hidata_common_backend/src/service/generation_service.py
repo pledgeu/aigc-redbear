@@ -860,7 +860,12 @@ class GenerateService:
             if FileService.private_oss(source_record) and not FileService.tenant_oss_key(source_record):
                 raise BusinessException("输入素材存储记录无效", 422)
             public_url = source_record.public_url
-            if private_input:
+            from . import open_local_storage
+            app_local = open_local_storage.is_local(source_record) and (source_record.metadata or {}).get("app_local")
+            if app_local:
+                public_url = open_local_storage.provider_url(source_record)
+                private_input = True
+            elif private_input:
                 if not source_record.storage_path.startswith(f"hidata_ai/users/{source_record.user_id}/"):
                     raise BusinessException("输入素材存储记录无效", 422)
                 from ..utils.open_image_context import publication_runtime
@@ -886,6 +891,7 @@ class GenerateService:
                     "duration": (source_record.metadata or {}).get("duration"),
                     "public_url": public_url,
                     **({"private_open_object_key": source_record.storage_path} if private_input else {}),
+                    **({"app_local": True} if app_local else {}),
                     **({"hispeed_local": True} if (source_record.metadata or {}).get("hispeed_local") else {}),
                     **(
                         {"private_showcase_remix": True}
@@ -1388,6 +1394,8 @@ class GenerateService:
         报价接口与正式任务创建共同使用该方法，
         防止两条业务链路出现模型、参数、文件或价格规则差异。
         """
+        from .hispeed_gateway import check_generation_access
+        check_generation_access(user_id)
         from applications.hidata_backend.hidata_common_backend.src.service.model_access_service import (
             select_generation_model,
         )
@@ -1596,6 +1604,8 @@ class GenerateService:
         dispatch_new: bool = False,
     ) -> GenerateTaskDetailResponseSchema:
         """Shared idempotent creation; prepared input is private to the caller's transaction."""
+        from .hispeed_gateway import check_generation_access
+        check_generation_access(user_id)
         # 无论是否属于幂等重放，
         # 都必须实时校验用户状态。
         user = GenerateService._validate_active_user(user_id)
@@ -1866,6 +1876,13 @@ class GenerateService:
                 if key := item.get("private_open_object_key"):
                     if not key.startswith(f"hidata_ai/users/{task.user_id}/"):
                         raise BusinessException("输入素材无权访问", 422)
+                    if item.get("app_local"):
+                        from .open_local_storage import provider_url
+                        record = FileMapper.get_user_file_by_id(task.user_id, item["id"])
+                        if not record or record.storage_path != key:
+                            raise BusinessException("输入素材无权访问", 422)
+                        item["public_url"] = provider_url(record)
+                        continue
                     item["public_url"] = ShowcaseStorage.build_access_url(key, public_endpoint=True)
                     continue
                 if not item.get("private_showcase_remix"):
@@ -1949,9 +1966,9 @@ class GenerateService:
             output_metadata["source"] = "open_platform"
 
         from . import open_local_storage
-        local_output = private and open_local_storage.enabled()
+        local_output = open_local_storage.app_enabled() or (private and open_local_storage.enabled())
         if local_output:
-            output_metadata["hispeed_local"] = True
+            output_metadata["hispeed_local" if private else "app_local"] = True
             upload_result = open_local_storage.persist(user_id=task.user_id, file_type=file_type, suffix=suffix,
                 source_url=source_url, base64_content=base64_content, verified_local_path=verified_local_path)
         elif verified_local_path is not None:

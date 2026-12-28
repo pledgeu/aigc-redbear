@@ -17,9 +17,11 @@ try {
       localStorage.setItem('user', JSON.stringify(user))
       localStorage.setItem('hidata:launch:gif-sticker-v2:' + user.id, '1')
     }, user)
+    const sharedGalleryRequests = []
     await page.route('**/api/**', route => {
       const path = new URL(route.request().url()).pathname
       if (!path.startsWith('/api/')) return route.continue()
+      if (path === '/api/showcase/materials') sharedGalleryRequests.push(path)
       let data = []
       if (path === '/api/auth/me') data = user
       if (path === '/api/channel/me') data = { companies: [] }
@@ -59,6 +61,9 @@ try {
       await page.getByRole('menu', { name: '账号菜单' }).waitFor()
       await page.getByRole('button', { name: '打开账号菜单', exact: true }).click()
       if (prefix === 'creator') {
+        assert.equal(await page.locator('#shared-materials').count(), 0)
+        assert.deepEqual(sharedGalleryRequests, [])
+        await page.locator('#materials').waitFor({ state: 'attached' })
         await page.locator('.hidata-language-switcher__trigger').click()
         await page.locator('.hidata-language-switcher__panel').waitFor()
         await page.keyboard.press('Escape')

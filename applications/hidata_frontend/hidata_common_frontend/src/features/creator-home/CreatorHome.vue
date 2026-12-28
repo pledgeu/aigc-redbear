@@ -86,7 +86,6 @@
         <header class="creator-section-heading"><h2 id="skills-title">精选技能</h2><button @click="openSkillLibrary">查看全部 <el-icon><ArrowRight /></el-icon></button></header>
         <div class="creator-skill-grid"><button v-for="skill in featuredSkills" :key="skill.id" class="creator-skill" :aria-label="skill.title" @click="openSkill(skill)"><span class="creator-skill-cover"><img :src="homeArtwork(skill.image)" :class="{ 'is-product-reference': skill.id === 'product-sheet' }" alt="" width="1672" height="941" loading="lazy" decoding="async"><span><span>精选</span><span>{{ skill.category }}</span></span></span><strong>{{ skill.title }}</strong><small class="creator-skill-summary">{{ skill.description }}</small></button></div>
       </section>
-      <SharedMaterialGallery />
       <CreatorMaterialLibrary ref="materialLibrary" />
     </main>
 
@@ -166,7 +165,6 @@ import quickElementReplacement from '../../shared/assets/images/creator-home/qui
 import securityBadge from '../../shared/assets/images/editorial/public-security-badge.png'
 import { featuredSkills, homeArtwork, homeSkillPrompt, type HomeSkill } from './catalog'
 import CreatorModelOffers from './CreatorModelOffers.vue'
-import SharedMaterialGallery from '../showcase/SharedMaterialGallery.vue'
 import CreatorMaterialLibrary from './CreatorMaterialLibrary.vue'
 import CreatorReferralPanel from './CreatorReferralPanel.vue'
 import CreatorContactPanel from './CreatorContactPanel.vue'

@@ -44,8 +44,8 @@ def _tenant_key(record: File) -> str:
 
 
 def media_reader(record: File):
-    if record.storage_type == "local" and (record.metadata or {}).get("hispeed_local"):
-        from .open_local_storage import open_object
+    from .open_local_storage import is_local, open_object
+    if is_local(record):
         if not record.storage_path.startswith(f"hidata_ai/users/{record.user_id}/"):
             raise BusinessException("素材地址不可用", status_code=404)
         return open_object
@@ -90,6 +90,28 @@ def _local_thumbnail(record: File, size: int) -> Response:
     })
 
 
+def _local_video_thumbnail(record: File, size: int) -> Response:
+    import subprocess
+    from .open_local_storage import owned_path
+
+    path = owned_path(record)
+    container = "matroska" if record.mime_type == "video/webm" else "mov"
+    try:
+        image = subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-threads", "1", "-protocol_whitelist", "file",
+            "-f", container, "-i", str(path), "-frames:v", "1",
+            "-vf", f"scale={size}:{size}:force_original_aspect_ratio=decrease",
+            "-c:v", "mjpeg", "-f", "image2pipe", "pipe:1",
+        ], capture_output=True, timeout=8, check=True).stdout
+        if not image:
+            raise ValueError
+    except (OSError, ValueError, subprocess.SubprocessError):
+        raise BusinessException("无法读取视频缩略图", 422) from None
+    return Response(image, media_type="image/jpeg", headers={
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+    })
+
+
 def thumbnail_response(record: File, variant: str):
     size = 480 if variant == "canvas" else 720
     if record.file_type == "image":
@@ -97,6 +119,8 @@ def thumbnail_response(record: File, variant: str):
             return _local_thumbnail(record, size)
         process = f"image/resize,m_lfit,w_{size},h_{size}/quality,q_68/format,webp"
     elif record.file_type == "video":
+        if record.storage_type == "local" and (record.metadata or {}).get("app_local"):
+            return _local_video_thumbnail(record, size)
         process = f"video/snapshot,t_1000,f_jpg,w_{size},h_{size},m_fast"
     else:
         raise BusinessException("请选择图片或视频素材", status_code=422)

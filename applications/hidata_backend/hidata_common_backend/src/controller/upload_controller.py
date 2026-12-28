@@ -8,7 +8,8 @@ from fastapi import (
     Query,
     UploadFile,
 )
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
+from ..service import open_local_storage
 
 from applications.hidata_backend.hidata_common_backend.src.config.django_config import (
     django_db_connection,
@@ -122,6 +123,8 @@ def authenticated_model_content(
     record = _owned_file(user_id, file_id)
     if record.file_type != "model" or record.mime_type != "model/gltf-binary":
         raise BusinessException(message="三维模型不存在", status_code=404)
+    if open_local_storage.is_local(record):
+        return _private_file(record)
     from applications.hidata_backend.hidata_common_backend.src.config.oss_client import oss_client
     from applications.hidata_backend.hidata_common_backend.src.utils.glb_validation import MAX_GLB_BYTES, read_model_bytes
     from applications.hidata_backend.hidata_common_backend.src.utils.oss_util import OssUtil
@@ -186,7 +189,30 @@ def media_thumbnail(
     return thumbnail_response(owned_media_by_url(user_id, url), variant)
 
 
-@upload_router.get("/content/{file_id}")
+def _private_file(record):
+    from ..service.media_content_service import IMAGE_MIME_TYPES, PUBLIC_MEDIA_TYPES
+    supported = {"image": IMAGE_MIME_TYPES, **PUBLIC_MEDIA_TYPES, "model": {"model/gltf-binary"},
+                 "document": {"text/plain", "application/pdf"}}
+    if record.mime_type not in supported.get(record.file_type, ()):
+        raise BusinessException("素材格式不可用", 422)
+    return FileResponse(open_local_storage.owned_path(record), media_type=record.mime_type, headers={
+        "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Disposition": "attachment" if record.file_type == "document" else "inline",
+    })
+
+
+@upload_router.api_route("/provider-input/{file_id}", methods=["GET", "HEAD"], include_in_schema=False)
+@django_db_connection
+def provider_input(file_id: int = Path(..., ge=1, lt=2**63), ticket: str = Query(..., alias="sig", max_length=256)):
+    owner = open_local_storage.provider_owner(file_id, ticket)
+    record = _owned_file(owner, file_id)
+    if record.file_type not in {"image", "video", "audio"}:
+        raise BusinessException("素材不可用", 404)
+    return _private_file(record)
+
+
+@upload_router.api_route("/content/{file_id}", methods=["GET", "HEAD"])
 @django_db_connection
 def authenticated_file_content(
     file_id: int = Path(..., ge=1),
@@ -198,6 +224,8 @@ def authenticated_file_content(
     record = _owned_file(user_id, file_id)
     if thumbnail:
         return thumbnail_response(record, variant)
+    if open_local_storage.is_local(record) and (record.metadata or {}).get("app_local"):
+        return _private_file(record)
     if getattr(record, "storage_type", None) == "local" and (getattr(record, "metadata", None) or {}).get("hispeed_local"):
         from ..service.open_local_storage import open_object
         from ..service.media_content_service import stream_open_audio_video

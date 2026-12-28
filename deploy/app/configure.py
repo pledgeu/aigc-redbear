@@ -6,10 +6,14 @@ import re
 import secrets
 
 
-def generate(template: Path, output: Path, domain: str = "example.com"):
+def generate(template: Path, output: Path, domain: str = "example.com", admin_domain=None):
     label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
     if len(domain) > 247 or not re.fullmatch(rf"(?:{label}\.)+[a-z]{{2,63}}", domain):
         raise SystemExit("Use a DNS name such as example.com without a scheme or port.")
+    if admin_domain is not None and (len(admin_domain) > 253 or
+            not re.fullmatch(rf"(?:{label}\.)+[a-z]{{2,63}}", admin_domain)
+            or admin_domain in {domain, f"www.{domain}", f"api.{domain}"}):
+        raise SystemExit("Use a distinct DNS name for the admin site.")
     os.umask(0o077)
     output.mkdir(mode=0o700, parents=True, exist_ok=True)
     if output.stat().st_mode & 0o077:
@@ -32,7 +36,7 @@ def generate(template: Path, output: Path, domain: str = "example.com"):
     write("postgres", {"POSTGRES_PASSWORD": secrets.token_hex(32), "APP_DB_PASSWORD": db})
     write("redis", {"REDIS_PASSWORD": redis})
     public_url = f"https://{domain}"
-    admin_url = f"https://admin.{domain}"
+    admin_url = f"https://{admin_domain}" if admin_domain else f"https://admin.{domain}"
     origins = f"{public_url},https://www.{domain},{admin_url}"
     env.update(
         APP_ENV="production", APP_MODEL_PROVIDER="redbearhub", PYTHON_DOTENV_DISABLED="1",
@@ -55,7 +59,7 @@ def generate(template: Path, output: Path, domain: str = "example.com"):
         SHOWCASE_ENABLED="true",
         CANVAS_AIEND_DIRECT_TEXT_ENABLED="false",
         CORS_ALLOWED_ORIGINS=origins, ADMIN_CORS_ALLOWED_ORIGINS=origins,
-        AUTH_SESSIONS_ENABLED="true", COOKIE_DOMAIN=f".{domain}",
+        AUTH_SESSIONS_ENABLED="true", COOKIE_DOMAIN="" if admin_domain else f".{domain}",
         COOKIE_SECURE="true", JWT_ISSUER="app", JWT_KEY_ID="app-1",
         ADMIN_ALLOWED_ACCOUNTS="app_admin", PAYMENT_GATEWAY_REQUIRED="false",
         ALIPAY_ENABLED="false", WECHAT_PAY_ENABLED="false", SMS_AUTH_ENABLED="false",
@@ -81,5 +85,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("template", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--admin-domain", help="separate DNS name for the admin site")
     parser.add_argument("--domain", default="example.com", help="site DNS name, without a scheme or port")
     generate(**vars(parser.parse_args()))

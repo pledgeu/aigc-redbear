@@ -59,7 +59,8 @@ class FileService:
     def response_url(record):
         # Browser state may outlive a signature. The authenticated route checks
         # ownership again and redirects to a fresh, short-lived public signature.
-        if FileService.private_oss(record):
+        from .open_local_storage import is_local
+        if FileService.private_oss(record) or is_local(record):
             return FileService.build_client_access_url(record)
         return record.public_url
 
@@ -76,6 +77,9 @@ class FileService:
     @staticmethod
     def build_access_url(record):
         from urllib.parse import urlsplit
+        from .open_local_storage import is_local, provider_url
+        if is_local(record):
+            return provider_url(record)
         source = (record.metadata or {}).get("source")
         private = FileService.private_oss(record)
         if private or source in {"showcase_remix", "open_platform"}:
@@ -398,7 +402,9 @@ class FileService:
 
         # 4. 预生成OSS对象信息
         from . import open_local_storage
-        local_upload = open_application_id is not None and open_local_storage.enabled()
+        local_upload = open_local_storage.app_enabled() or (
+            open_application_id is not None and open_local_storage.enabled()
+        )
         try:
             prepare = open_local_storage.prepare_upload if local_upload else oss_util.prepare_upload
             upload_info = prepare(
@@ -417,9 +423,9 @@ class FileService:
         if open_application_id is not None:
             metadata["source"] = "open_platform"
         if local_upload:
-            metadata["hispeed_local"] = True
+            metadata["app_local" if open_application_id is None else "hispeed_local"] = True
         metadata["malware_scan"] = scan_status
-        if open_application_id is None and file_info["file_type"] == "video":
+        if not local_upload and open_application_id is None and file_info["file_type"] == "video":
             metadata["playback_job"] = {"attempts": 0}
         if file_info["file_type"] == "video" and file_info["file_ext"] in {
             ".mp4",

@@ -29,10 +29,14 @@ PASSWORD_ONLY = SMS_DISABLED + """
 
 
 def render(*, domain="example.com", www=False, hapi=False, hiadmin=False, acme_only=False, port_prefix=8,
-           private_preview=False, password_only=False, ipv4_only=False, behind_caddy=False):
+           private_preview=False, password_only=False, ipv4_only=False, behind_caddy=False, admin_domain=None):
     label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
     if len(domain) > 247 or not re.fullmatch(rf"(?:{label}\.)+[a-z]{{2,63}}", domain):
         raise ValueError("Use a DNS name such as example.com without a scheme or port.")
+    if admin_domain is not None and (len(admin_domain) > 253 or
+            not re.fullmatch(rf"(?:{label}\.)+[a-z]{{2,63}}", admin_domain)
+            or admin_domain in {domain, f"www.{domain}", f"api.{domain}"}):
+        raise ValueError("Use a distinct DNS name for the admin site.")
     if private_preview and password_only:
         raise ValueError("private_preview and password_only are mutually exclusive")
     if not 1 <= port_prefix <= 65:
@@ -52,7 +56,7 @@ def render(*, domain="example.com", www=False, hapi=False, hiadmin=False, acme_o
     if hapi:
         hosts.append(f"api.{domain}")
     if hiadmin:
-        hosts.append(f"admin.{domain}")
+        hosts.append(admin_domain or f"admin.{domain}")
 
     def select_hosts(section, names):
         names_pattern = "|".join(map(re.escape, names))
@@ -66,7 +70,7 @@ def render(*, domain="example.com", www=False, hapi=False, hiadmin=False, acme_o
     if hapi:
         config += "# API\n" + api
     if hiadmin:
-        config += "# Management\n" + admin
+        config += "# Management\n" + select_hosts(admin, [hosts[-1]])
     if behind_caddy:
         # Caddy terminates TLS, strips spoofed forwarding headers, and connects via loopback.
         config = config.split("# Web\n", 1)[1]
@@ -83,6 +87,7 @@ def render(*, domain="example.com", www=False, hapi=False, hiadmin=False, acme_o
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--admin-domain", help="separate DNS name for the admin site")
     parser.add_argument("--domain", default="example.com", help="site DNS name, without a scheme or port")
     parser.add_argument("--www", action="store_true", help="also serve the www subdomain")
     parser.add_argument("--api", "--hapi", dest="hapi", action="store_true", help="also serve the api subdomain")

@@ -3,13 +3,14 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import * as vue from "vue";
+import { workspaceOrigin } from "@hidata/frontend-sdk/workspace-navigation";
 import { renderToString } from "vue/server-renderer";
 import { parse } from "@vue/compiler-sfc";
 import * as redirects from "../src/features/auth/model/auth-redirect.ts";
 
 const read = file => readFileSync(new URL("../src/pages/login/" + file, import.meta.url), "utf8");
 const template = parse(read("LoginPage.vue")).descriptor.template.content;
-const admin = "https://admin.example.com";
+const admin = "https://admin-aigc.redbearai.com";
 
 // Exercise the login component and rendered form without real browser storage or requests.
 async function loginPage(flag, query = {}, referralCode = "", stored = "", smsFlag = "false") {
@@ -22,7 +23,7 @@ async function loginPage(flag, query = {}, referralCode = "", stored = "", smsFl
       useRouter: () => ({ replace: target => destinations.push(target) }),
     },
     "@hidata/frontend-sdk/workspace-navigation": {
-      workspaceOrigin: () => admin,
+      workspaceOrigin: app => workspaceOrigin(app, { VITE_ADMIN_APP_URL: admin }, new URL("https://aigc.redbearai.com")),
     },
     "../../features/auth/model/auth-redirect": redirects,
     "../../features/auth/api/referral": {
@@ -88,6 +89,7 @@ test("private preview ignores registration links and cached invitations without 
 test("private preview shows account information and preserves admin and creator return URLs", async () => {
   for (const [redirect, expected] of [
     [admin + "/users?page=2#account", admin + "/users?page=2#account"],
+    [admin + ".example.com/dashboard", "/home"],
     ["/canvas/new?node=1", "/canvas/new?node=1"],
     ["https://untrusted.example/", "/home"],
   ]) {

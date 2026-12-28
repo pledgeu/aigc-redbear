@@ -25,6 +25,16 @@ class SiteConfigTests(unittest.TestCase):
         self.assertIn("127.0.0.1:28005", admin)
         self.assertIn("server_name admin.demo.example.com;", admin)
 
+    def test_sibling_admin_and_private_media(self):
+        config = gateway.render(domain="demo.example.com", hiadmin=True, admin_domain="admin-demo.example.com",
+                                port_prefix=28, behind_caddy=True)
+        self.assertNotIn("admin.demo.example.com", config)
+        self.assertIn("server_name admin-demo.example.com;", config)
+        self.assertIn("location ^~ /api/upload/provider-input/ {\n        access_log off;", config)
+        for value in ("demo.example.com", "api.demo.example.com", "x.com;evil", "admin.test:123"):
+            with self.assertRaises(ValueError):
+                gateway.render(domain="demo.example.com", hiadmin=True, admin_domain=value)
+
     def test_full_site_matches_template(self):
         self.assertEqual(
             gateway.render(www=True, hapi=True, hiadmin=True),

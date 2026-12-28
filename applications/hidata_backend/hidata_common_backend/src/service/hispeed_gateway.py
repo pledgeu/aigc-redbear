@@ -1,5 +1,6 @@
 """Local model catalog and quote boundary. The API key stays in AIEND."""
 from collections import Counter
+import os
 
 from applications.hidata_backend.shared.providers import hispeed
 from ..config.aiend_client import AiendClientError, aiend_client
@@ -9,6 +10,15 @@ from .generation_policy import GENERATION_ROLE_FILE_TYPES
 from .hispeed_catalog_sync import sync_catalog
 
 _CATALOG_LOCK = f"app:{hispeed.PROVIDER_CODE}:catalog"
+
+
+def check_generation_access(user_id):
+    """Optional account restriction for a test credential. Invalid configuration denies all."""
+    allowed = os.environ.get("APP_GENERATION_TEST_USER_ID")
+    if hispeed.REDBEARHUB and allowed is not None and (
+        type(user_id) is not int or user_id <= 0 or allowed != str(user_id)
+    ):
+        raise BusinessException("当前仅限测试账号生成，其他账号可浏览模型。", 403)
 
 
 def _call(action, body):
@@ -82,6 +92,8 @@ def _inputs(metadata, snapshots):
 
 
 def _parameter(value, spec):
+    if spec.get("type") == "integer" and type(value) is float and value.is_integer():
+        value = int(value)
     choices = spec.get("enum", [])
     if choices:
         for choice in choices:
@@ -234,6 +246,7 @@ def advance(task, route, saved, persist):
         raise BusinessException("模型任务与原始报价不匹配", 422)
     if (hispeed.REDBEARHUB and not saved.get("provider_task_id")
             and saved.get("phase") not in {"completed", "submitting", "unknown"}):
+        check_generation_access(getattr(task, "user_id", None))
         request = _submission_request(task, request)
     return advance_provider_job(
         family=task.model.model_type, model=hispeed.PROVIDER_CODE + "/" + request["model"],

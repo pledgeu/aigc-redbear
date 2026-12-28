@@ -1,36 +1,40 @@
 import { workspaceOrigin } from "@hidata/frontend-sdk/workspace-navigation";
-import { createAuthClient } from "@hidata/frontend-sdk/auth";
+import { resolveFrontendEnvironment } from "@hidata/frontend-sdk/environment";
+import { createAdminSession } from "./adminSession";
+
+const environment = resolveFrontendEnvironment(import.meta.env, import.meta.env.MODE);
+export const adminMock = import.meta.env.DEV && environment.mockEnabled;
+export const localAdminLogin = !adminMock && import.meta.env.VITE_ADMIN_LOCAL_LOGIN === "true";
 
 export function mainAppOrigin() {
   return workspaceOrigin("common");
 }
 
-export const redirectToLogin = () => {
-  // 保留当前管理页面路径与查询参数，登录后可回到原具体页面
-  const currentAdminPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  const adminTarget = `${window.location.origin}${currentAdminPath}`;
-  const loginUrl = new URL("/login", mainAppOrigin());
+let showLocalLogin: (() => void) | undefined;
+export function setAdminLoginHandler(handler: () => void) {
+  showLocalLogin = handler;
+}
 
-  loginUrl.searchParams.set("redirect", adminTarget);
+export function redirectToLogin() {
+  if (localAdminLogin) {
+    // Keep the deep link, query and fragment on this host.
+    showLocalLogin?.();
+    return;
+  }
+  const loginUrl = new URL("/login", mainAppOrigin());
+  loginUrl.searchParams.set("redirect", window.location.href);
   loginUrl.searchParams.set("reason", "expired");
   window.location.replace(loginUrl.href);
-};
+}
 
-const authClient = createAuthClient({
-  onExpired: redirectToLogin,
-  networkErrorMessage: "无法连接管理服务",
-});
+const session = createAdminSession(redirectToLogin);
+export const loginAdmin = session.login;
+export const logoutAdmin = session.logout;
 
-import { resolveFrontendEnvironment } from "@hidata/frontend-sdk/environment";
-const environment = resolveFrontendEnvironment(
-  import.meta.env,
-  import.meta.env.MODE,
-);
-export const adminFetch: typeof authClient.fetch = async (url, init) => {
-  if (import.meta.env.DEV && environment.mockEnabled) {
-    const { mockFinanceFetch } =
-      await import("../features/finance/mocks/finance-mock");
+export const adminFetch: typeof session.request = async (url, init) => {
+  if (adminMock) {
+    const { mockFinanceFetch } = await import("../features/finance/mocks/finance-mock");
     return mockFinanceFetch(String(url), init);
   }
-  return authClient.fetch(url, init);
+  return session.request(url, init);
 };

@@ -14,6 +14,9 @@ from applications.hidata_backend.hidata_common_backend.src.utils.exception impor
 
 def provider_url(record: File) -> str:
     """Sign private sources and restrict other URLs to the configured OSS host."""
+    from .open_local_storage import is_local, provider_url as signed_local_url
+    if is_local(record):
+        return signed_local_url(record)
     if FileService.private_oss(record) or (record.metadata or {}).get("source") in ("open_platform", "showcase_remix"):
         return FileService.build_access_url(record)
 

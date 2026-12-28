@@ -1,28 +1,94 @@
-"""Explicit development-only private media storage for a runnable localhost product.
-
-Production continues using OSS. File ownership/visibility and output rows remain
-the existing records; no public directory or anonymous file route exists.
-"""
+"""Private media volume. Only the API and worker mount this directory."""
 from pathlib import Path
 from uuid import uuid4
 import base64
 import os
+import re
 import time
 from urllib.parse import urljoin
 
 import httpx
 from applications.shared.public_dns import public_addresses
+from ..utils.exception import BusinessException
+
+
+def app_enabled():
+    return bool(os.getenv("APP_MEDIA_STORAGE_DIR"))
+
+
+def _root():
+    if app_enabled():
+        root = Path(os.environ["APP_MEDIA_STORAGE_DIR"])
+        if not root.is_absolute() or root.resolve() == Path("/"):
+            raise ValueError("Invalid private storage directory")
+        return root.resolve()
+    if os.getenv("APP_ENV") == "development" and os.getenv("HISPEED_LOCAL_STORAGE_DIR"):
+        return Path(os.environ["HISPEED_LOCAL_STORAGE_DIR"]).resolve()
+    raise ValueError("Private media directory not configured")
+
+
+def is_local(record):
+    meta = getattr(record, "metadata", None) or {}
+    return getattr(record, "storage_type", None) == "local" and bool(
+        meta.get("app_local") or meta.get("hispeed_local")
+    )
+
+
+def owned_path(record):
+    key = record.storage_path
+    if not is_local(record) or not key.startswith(f"hidata_ai/users/{record.user_id}/"):
+        raise BusinessException("素材不存在或无权访问", 404)
+    try:
+        path = _path(key)
+        if not path.is_file() or path.stat().st_size != record.file_size:
+            raise ValueError
+        return path
+    except (ValueError, OSError):
+        raise BusinessException("素材不可用", 404) from None
+
+
+def _signer():
+    from django.core.signing import TimestampSigner
+    key = os.getenv("APP_MEDIA_SIGNING_KEY", "")
+    if not app_enabled() or len(key.encode()) < 32:
+        raise BusinessException("请配置私有素材签名密钥", 503)
+    return TimestampSigner(key=key, salt="app.media.provider-input.v1", fallback_keys=[])
+
+
+def provider_url(record):
+    """Issue a bearer ticket only for an already authorized active input."""
+    from urllib.parse import urlencode
+    origin = os.getenv("APP_MEDIA_PUBLIC_URL", "").rstrip("/")
+    if not re.fullmatch(r"https://(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,63}", origin):
+        raise BusinessException("请配置私有素材公网 HTTPS 地址", 503)
+    owned_path(record)
+    if record.status != 1 or record.file_type not in {"image", "audio", "video"}:
+        raise BusinessException("素材不可用", 404)
+    token = _signer().sign(f"{record.user_id}.{record.id}")
+    # Use the request logger's redacted signature field.
+    return f"{origin}/api/upload/provider-input/{record.id}?" + urlencode({"sig": token})
+
+
+def provider_owner(file_id, ticket):
+    from django.core.signing import BadSignature
+    try:
+        owner, bound_id = _signer().unsign(ticket, max_age=600).split(".")
+        if bound_id != str(file_id) or not owner.isdecimal():
+            raise ValueError
+        return int(owner)
+    except (BadSignature, ValueError):
+        raise BusinessException("素材链接无效或已过期", 404) from None
 
 
 def enabled():
-    return os.getenv('APP_ENV') == 'development' and bool(os.getenv('HISPEED_LOCAL_STORAGE_DIR'))
+    return app_enabled() or (os.getenv('APP_ENV') == 'development' and bool(os.getenv('HISPEED_LOCAL_STORAGE_DIR')))
 
 
 def _path(key):
-    if not enabled(): raise ValueError('Local HiSpeed storage is disabled')
-    root = Path(os.environ['HISPEED_LOCAL_STORAGE_DIR']).resolve()
+    from ..utils.oss_util import OssUtil
+    root = _root()
     path = (root / key).resolve()
-    if not path.is_relative_to(root) or not key.startswith('hidata_ai/users/'):
+    if not path.is_relative_to(root) or path != root / key or not OssUtil.OBJECT_KEY_PATTERN.fullmatch(key):
         raise ValueError('Invalid private object key')
     return path
 
@@ -53,7 +119,7 @@ def upload_stream(stream, key, content_length):
 
 
 def remove_file(record):
-    if record.storage_type == 'local' and (record.metadata or {}).get('hispeed_local'):
+    if is_local(record):
         delete(record.storage_path)
     else:
         from ..utils.oss_util import oss_util
@@ -104,7 +170,7 @@ def persist(*, user_id, file_type, suffix, source_url=None, base64_content=None,
             if not total: raise ValueError('Output is empty')
         resolved_suffix = OssUtil.REMOTE_CONTENT_TYPE_SUFFIXES.get(content_type, suffix)
         final = target.with_suffix(resolved_suffix);temporary.replace(final)
-        return {'key': str(final.relative_to(Path(os.environ['HISPEED_LOCAL_STORAGE_DIR']).resolve())),
+        return {'key': str(final.relative_to(_root())),
                 'file_name': final.name, 'file_size': total, 'file_ext': resolved_suffix,
                 'mime_type': content_type, 'storage_type': 'local', 'url': None}
     except BaseException:

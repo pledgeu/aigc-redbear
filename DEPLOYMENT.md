@@ -79,10 +79,12 @@ Nginx 覆写转发地址，应用根据客户端 IP 限制登录与注册频率�
 
 ### 主机已有 Caddy 时
 
+新站点首次运行 `configure.py` 时传入 `--domain aigc.redbearai.com --admin-domain admin-aigc.redbearai.com`。已有站点只更新 `private/app.env` 中管理端网址和允许的来源，将 `COOKIE_DOMAIN` 留空。主站构建设置 `VITE_ADMIN_APP_URL=https://admin-aigc.redbearai.com`，管理端设置 `VITE_ADMIN_LOCAL_LOGIN=true`。两个域名各自登录，语言 Cookie 也使用当前主机范围。切换后如遇旧会话，请清理原站点 Cookie 并重新登录。
+
 本项目的服务器目录为 `/srv/aigc-redbear`，Compose 项目名为 `aigc-redbear`。将 `deploy/app/compose.caddy.yaml` 安装为该目录的 `compose.override.yaml`，沿用独立的数据库卷和回环 API。先生成 Nginx 配置，再用容器检查它。
 
 ```sh
-python3 source/deploy/nginx/render.py --domain aigc.redbearai.com --admin --port-prefix 28 --password-only --behind-caddy > gateway.conf
+python3 source/deploy/nginx/render.py --domain aigc.redbearai.com --admin --admin-domain admin-aigc.redbearai.com --port-prefix 28 --password-only --behind-caddy > gateway.conf
 docker compose run --rm -T --no-deps gateway -t
 docker compose up -d gateway
 ```
@@ -93,12 +95,18 @@ Nginx 只监听 `127.0.0.1:28080`。主机上的 Caddy 负责公网 TLS，保留
 aigc.redbearai.com {
     reverse_proxy 127.0.0.1:28080
 }
-admin.aigc.redbearai.com {
+admin-aigc.redbearai.com {
     reverse_proxy 127.0.0.1:28080
 }
 ```
 
 更换 `www`、`admin` 或 `source` 软链接后重新创建挂载目录的容器。回退时使用原版本软链接和镜像，不删除数据卷。
+
+### 本机私有素材
+
+使用本机卷时，先在 Compose 所在目录执行 `sudo install -d -m 0700 -o 10001 -g 10001 media`，仅 common 和 worker 挂载该目录。创建权限为 0600 的 `private/media.env`，设置 `APP_MEDIA_STORAGE_DIR=/var/lib/app/media`、`APP_MEDIA_PUBLIC_URL=https://aigc.redbearai.com`，并为 `APP_MEDIA_SIGNING_KEY` 单独生成至少 32 字节的随机密钥。重建两个服务使配置生效。不要静态公开素材目录。登录用户按所有权读取原文件和缩略图，模型只通过 10 分钟有效的单文件签名链接获取输入。上游网关也应避免记录该请求的查询参数。
+
+发布、回退和备份时保留 `media`、数据库和私有配置，监控剩余空间。恢复时一起恢复文件和对应数据库快照。删除卷或取消挂载会影响已有素材的访问。
 
 ## 账号与积分
 
@@ -108,6 +116,7 @@ admin.aigc.redbearai.com {
 
 ## RedBear Hub 模型服务
 
+- 使用测试密钥前，在 `private/app.env` 设定 `APP_GENERATION_TEST_USER_ID` 为唯一获准测试的普通用户数字 ID，重建 common 与 worker，验证其他账号无法报价后再启用密钥。此项为空或格式错误会拒绝所有生成，未设置时不限制账号。测试结束后先移除 AIEND 密钥并将积分表设为 `{}`，再重建 AIEND。
 - 公共后端、画布、管理端、后台任务和 AIEND 统一设置 `APP_MODEL_PROVIDER=redbearhub`。应用只向选定网关派发，不做跨供应商重试。新站点不需要原先的独立开发者控制台，保持 `VITE_HISPEED_ENABLED=false`。
 - 在服务器的 `private/aiend.env` 保留生成的内部鉴权，填写 `REDBEARHUB_BASE_URL=https://www.aicrb.com/v1` 和 `REDBEARHUB_API_KEY`。令牌只供 AIEND 使用。模型目录与聊天走 `/v1/models` 和 `/v1/chat/completions`，原生媒体路径从同一域名根路径拼接。切换域名时为新网关单独签发令牌。
 - `REDBEARHUB_MODEL_POINTS_JSON` 是按模型 ID 配置的单次基础积分 JSON 对象。默认 `{}` 禁止生成。使用正整数，键为去掉 `redbearhub-` 的本地模型代码。例如 `qwen3.6-flash`、`happywan`、`kling-image-4.0`。启用前按模型授权、输出数量、时长和分辨率上限核算成本。站内按每次任务固定计费，管理端可设售价倍率。此项不限制上游实际消费，也不代表上游返回的真实账单。
