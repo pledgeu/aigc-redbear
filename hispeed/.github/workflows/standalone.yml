@@ -1,0 +1,23 @@
+name: Standalone HiSpeed
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  standalone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check source, images, offline tests and isolated volume
+        run: bash scripts/ci_standalone.sh --containers
+      - name: Verify proxy failover and isolated Compose recovery
+        run: |
+          release=deploy/releases/20261213-inference-containers
+          bash "$release/check_proxy.sh"
+          python3 "$release/verify_stack.py"
+          python3 "$release/verify_stack.py" --admission-only

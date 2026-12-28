@@ -1,0 +1,79 @@
+{
+  "name": "@hidata/frontend-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./showcase": "./src/showcase.ts",
+    "./video-parameters": "./src/video-parameters.ts",
+    "./storage-quota-card": {
+      "types": "./src/StorageQuotaCard.d.ts",
+      "default": "./src/StorageQuotaCard.vue"
+    },
+    "./auth": {
+      "types": "./src/auth.d.ts",
+      "default": "./src/auth.js"
+    },
+    "./api": {
+      "types": "./src/api.d.ts",
+      "default": "./src/api.js"
+    },
+    "./logger": {
+      "types": "./src/logger.d.ts",
+      "default": "./src/logger.js"
+    },
+    "./environment": {
+      "types": "./src/environment.d.ts",
+      "default": "./src/environment.js"
+    },
+    "./theme": {
+      "types": "./src/theme.d.ts",
+      "default": "./src/theme.js"
+    },
+    "./image-editor": {
+      "types": "./src/image-editor/index.d.ts",
+      "default": "./src/image-editor/ImageEditorModal.vue"
+    },
+    "./notifications": {
+      "types": "./src/workspace-notifications.ts",
+      "default": "./src/workspace-notifications.ts"
+    },
+    "./notification-bell": {
+      "types": "./src/WorkspaceNotificationBell.d.ts",
+      "default": "./src/WorkspaceNotificationBell.vue"
+    },
+    "./rose-three-loading": {
+      "types": "./src/RoseThreeLoading.d.ts",
+      "default": "./src/RoseThreeLoading.vue"
+    },
+    "./model-display": {
+      "types": "./src/model-display.ts",
+      "default": "./src/model-display.ts"
+    },
+    "./workspace-nav": {
+      "types": "./src/UnifiedWorkspaceNav.d.ts",
+      "default": "./src/UnifiedWorkspaceNav.vue"
+    },
+    "./localization": {
+      "types": "./src/localization.ts",
+      "default": "./src/localization.ts"
+    },
+    "./language-switcher": {
+      "types": "./src/LanguageSwitcher.d.ts",
+      "default": "./src/LanguageSwitcher.vue"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test:environment": "node --test tests/environment.test.mjs",
+    "test:localization": "node --experimental-strip-types --test tests/localization*.test.mjs tests/locale-runtime.test.mjs",
+    "i18n:check": "node scripts/i18n/sync.mjs check",
+    "test:localization:browser": "node tests/localization.browser.mjs"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0",
+    "@element-plus/icons-vue": "^2.3.2"
+  }
+}

@@ -1,0 +1,119 @@
+name: hispeed
+x-locked: &locked
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+x-app: &app
+  <<: *locked
+  read_only: true
+  tmpfs: ['/tmp:rw,nosuid,nodev,mode=1777']
+x-python: &python
+  <<: *app
+  build:
+    context: .
+    dockerfile: deploy/Dockerfile.python
+    args:
+      HISPEED_CONTAINER_UID: ${HISPEED_CONTAINER_UID:-10001}
+  restart: unless-stopped
+  volumes:
+    - &config ./.env:/app/.env:ro
+    - &env ./env:/app/env:ro
+    - &state runtime:/app/.runtime
+  depends_on: &runtime-dependencies
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    bootstrap: { condition: service_completed_successfully }
+services:
+  postgres:
+    <<: *locked
+    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+    user: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:?Run configure first}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Run configure first}
+      POSTGRES_DB: ${DATABASE_NAME:?Run configure first}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    <<: *locked
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    user: redis
+    restart: unless-stopped
+    command: [redis-server, --appendonly, 'yes']
+    volumes: [redis:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  bootstrap:
+    <<: *python
+    restart: 'no'
+    command: [bootstrap, --docker]
+    volumes: [*config, *env, *state, './database:/app/database:ro']
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  backend:
+    <<: *python
+    command: [backend, --docker]
+    # Match Uvicorn's listener in this container's network namespace only.
+    sysctls:
+      net.core.somaxconn: 12288
+    healthcheck:
+      test: [CMD, /app/.venv/bin/python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/ready', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  aiend:
+    <<: *python
+    command: [aiend, --docker]
+    healthcheck:
+      test: [CMD, /app/.venv/bin/python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  admin-api:
+    <<: *python
+    command: [admin, --docker]
+  worker:
+    <<: *python
+    stop_grace_period: 33m
+    depends_on:
+      <<: *runtime-dependencies
+      aiend: { condition: service_started }
+    command: [worker, --docker]
+  maintenance:
+    <<: *python
+    stop_grace_period: 33m
+    command: [maintenance, --docker]
+  webhook:
+    <<: *python
+    stop_grace_period: 33m
+    command: [webhook, --docker]
+  beat:
+    <<: *python
+    command: [beat, --docker]
+  frontend:
+    <<: *app
+    build: { context: ., dockerfile: deploy/Dockerfile.web, target: frontend }
+    restart: unless-stopped
+    ports: ['127.0.0.1:18573:8080']
+    depends_on:
+      backend: { condition: service_healthy }
+  admin:
+    <<: *app
+    build: { context: ., dockerfile: deploy/Dockerfile.web, target: admin }
+    restart: unless-stopped
+    ports: ['127.0.0.1:18577:8080']
+    depends_on:
+      backend: { condition: service_healthy }
+      admin-api: { condition: service_started }
+volumes:
+  postgres:
+  redis:
+  runtime:

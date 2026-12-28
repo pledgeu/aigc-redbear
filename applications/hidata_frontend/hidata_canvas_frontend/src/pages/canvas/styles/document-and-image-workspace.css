@@ -1,0 +1,249 @@
+.tap-node-text .tap-document-shell { padding: 22px 24px 44px; position: relative; overflow: hidden; color: #e5e7eb; font-weight: 400; font-size: var(--document-font-size, 18px); border-radius: 16px; background: #202124; }
+.canvas-markdown { font-weight: 400; line-height: 1.75; overflow-wrap: anywhere; white-space: normal; }
+.canvas-markdown :first-child { margin-top: 0; }
+.canvas-markdown h1, .canvas-markdown h2, .canvas-markdown h3 { line-height: 1.45; margin: 1.2em 0 .5em; color: #f3f4f6; }
+.canvas-markdown h1 { font-size: 1.65em; } .canvas-markdown h2 { font-size: 1.35em; } .canvas-markdown h3 { font-size: 1.15em; }
+.canvas-markdown p { margin: .6em 0; } .canvas-markdown ul, .canvas-markdown ol { padding-left: 1.5em; }
+.canvas-markdown pre { padding: 14px; background: #111318; border-radius: 8px; white-space: pre-wrap; }
+.canvas-markdown code { font-family: ui-monospace, monospace; background: #16191f; padding: .12em .3em; border-radius: 4px; }
+.canvas-markdown blockquote { margin: 12px 0; border-left: 3px solid #6a8ae8; padding-left: 16px; color: #b9c1d1; }
+.canvas-markdown table { border-collapse: collapse; width: 100%; } .canvas-markdown th, .canvas-markdown td { border: 1px solid #454952; padding: 8px 12px; }
+.canvas-markdown a { color: #8db5ff; } .canvas-markdown img { max-width: 100%; }
+.tap-document-preview { height: 100%; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; width: 100%; user-select: text; cursor: text; }
+.tap-document-shell footer { position: absolute; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; background: #202124; padding: 10px 20px; border-top: 1px solid #ffffff0d; font-size: 13px; }
+.tap-node-text .tap-document-shell footer span { width: auto; color: #959ba7; line-height: 1; }
+.tap-document-shell footer button { background: none; color: #becdf3; border: 0; cursor: pointer; }
+.tap-document-empty strong { display: block; margin: 36px 0 12px; font-size: 24px; color: #e3e6ef; }
+.tap-document-empty p { font-size: 17px; color: #9298a5; line-height: 1.8; }
+.canvas-document-backdrop { position: fixed; inset: 0; z-index: 3500; padding: 32px; display: grid; place-items: center; background: #080a10b8; backdrop-filter: blur(8px); }
+.canvas-document-dialog { width: min(980px, 96vw); height: min(840px, 92vh); background: #1d1f24; color: #dce0e9; border: 1px solid #414651; border-radius: 20px; box-shadow: 0 30px 100px #0008; display: flex; flex-direction: column; overflow: hidden; }
+.canvas-document-dialog.is-fullscreen { width: 100%; height: 100%; }
+.canvas-document-dialog header { display: flex; align-items: center; justify-content: space-between; padding: 20px 28px; border-bottom: 1px solid #ffffff12; }
+.canvas-document-dialog h2 { font-size: 18px; margin: 5px 0 0; } .canvas-document-dialog small { color: #9299a9; }
+.canvas-document-dialog nav, .canvas-document-dialog footer div { display: flex; gap: 8px; }
+.canvas-document-dialog button { background: #2a2d35; border: 1px solid #424753; border-radius: 8px; padding: 8px 12px; color: #e6eaf3; cursor: pointer; }
+.canvas-document-dialog button:hover { background: #3a4150; }
+.canvas-document-format { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 24px; border-bottom: 1px solid #ffffff12; }
+.canvas-document-input { resize: none; border: 0; outline: none; background: transparent; color: #e1e6f0; padding: 28px 36px; font: 16px/1.9 ui-monospace, 'PingFang SC', monospace; flex: 1; min-height: 0; }
+.canvas-document-reading { flex: 1; overflow: auto; padding: 28px 40px; font-size: 17px; user-select: text; min-height: 0; }
+.canvas-document-dialog footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 28px; border-top: 1px solid #ffffff12; font-size: 13px; color: #9299a9; }
+.canvas-document-dialog button.is-primary { background: #4778eb; border-color: #4778eb; color: white; }
+.tap-node-image-tools { width: max-content; flex-wrap: nowrap; justify-content: center; }
+.tap-node-image-tools > button { flex-shrink: 0; }
+@media (max-width: 640px) { .canvas-document-backdrop { padding: 8px; } .canvas-document-dialog header, .canvas-document-dialog footer { padding: 14px; } .canvas-document-input, .canvas-document-reading { padding: 18px; } }
+.canvas-collage-body { display: grid; grid-template-columns: 230px minmax(0, 1fr); flex: 1; min-height: 0; }
+.canvas-collage-body aside { overflow: auto; padding: 18px; border-right: 1px solid #ffffff15; }
+.canvas-collage-body aside p { margin-top: 0; color: #aeb8cc; font-size: 13px; }
+.canvas-collage-sources { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.canvas-collage-sources button { position: relative; padding: 4px; min-width: 0; }
+.canvas-collage-sources button[aria-pressed=true] { border-color: #7fa7ff; background: #344873; }
+.canvas-collage-sources img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.canvas-collage-sources small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.canvas-collage-sources b { position: absolute; top: 8px; left: 8px; background: #4277ef; border-radius: 50%; width: 22px; height: 22px; }
+.canvas-collage-body main { overflow: auto; padding: 20px; }
+.canvas-collage-options { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.canvas-collage-options label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.canvas-collage-options select, .canvas-collage-options input { color: white; background: #303540; border: 1px solid #4a5263; border-radius: 6px; padding: 6px; max-width: 100px; }
+.canvas-collage-preview { display: grid; padding: 10px; border-radius: 10px; }
+.canvas-collage-preview > div { position: relative; aspect-ratio: 1; min-width: 0; }
+.canvas-collage-preview img { height: 100%; width: 100%; }
+.canvas-collage-preview nav { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; background: #151821d9; color: white; border-radius: 8px; }
+.canvas-collage-preview button { padding: 2px 6px; }
+.canvas-document-dialog button:disabled { opacity: .4; cursor: not-allowed; }
+.tap-image-edit-menu { display: flex; flex-direction: column; min-width: 220px; padding: 8px; }
+.tap-image-edit-menu > button { text-align: left; border: 0; background: transparent; color: #e4e7ee; padding: 12px 16px; border-radius: 8px; cursor: pointer; font-size: 15px; }
+.tap-image-edit-menu > button:hover { background: #ffffff15; }
+.tap-layer-settings label { display: flex; justify-content: space-between; align-items: center; color: #c5cedf; margin: 18px 0; }
+.tap-layer-settings select { color: white; background: #30343f; padding: 8px 14px; border: 1px solid #4c5362; border-radius: 8px; }
+@media (max-width: 640px) { .canvas-collage-body { grid-template-columns: 130px minmax(0, 1fr); } .canvas-collage-sources { grid-template-columns: 1fr; } }
+
+
+.tap-node.is-image-layer .tap-image-empty {
+  background-color: #25282e;
+  background-image: conic-gradient(#343840 25%, transparent 0 50%, #343840 0 75%, transparent 0);
+  background-size: 24px 24px;
+}
+
+
+/* Keep reference/input rows separate, while anchoring the composer below its node. */
+.tap-node > .tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d).creator-home__promptCard {
+  left: 50% !important;
+  top: calc(100% + 24px) !important;
+  transform: translateX(-50%);
+  transform-origin: top center;
+  box-sizing: border-box;
+  padding: 24px;
+  border: 2px solid #303030;
+  border-radius: 30px;
+  background: #141414;
+  box-shadow: 0 8px 30px #0002;
+  gap: 20px;
+}
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d)::before { display: none; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .canvas-video-ref-strip {
+  position: relative;
+  inset: auto;
+  /* Reserve room for the remove badges outside the thumbnails. Horizontal
+     scrolling also clips vertical overflow, so visible overflow cannot help. */
+  flex: 0 0 92px;
+  min-height: 92px;
+  box-sizing: border-box;
+  margin-block: -8px;
+  gap: 16px;
+  padding: 8px 48px 8px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .canvas-reference-add,
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .canvas-video-ref-thumb {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .canvas-reference-add { background: #222; border: 0; color: #969696; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .canvas-reference-placeholder { border: 2px dashed #444; background: transparent; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .canvas-video-ref-thumb { border: 2px solid #646464; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .canvas-video-ref-thumb > span { left: auto; right: 0; bottom: 0; width: 22px; height: 22px; padding: 0; border-radius: 6px 0 10px 0; font-size: 16px; background: #000c; }
+.canvas-ref-number { position: absolute; top: 3px; right: 5px; font-size: 13px; color: white; text-shadow: 0 1px 4px black; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .canvas-prompt-editor { flex: 1; min-height: 50px; }
+.tap-node .tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) #tapflow-prompt {
+  padding: 4px 0;
+  font: 400 23px/1.65 Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #f3f3f3;
+  letter-spacing: .1px;
+}
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .canvas-prompt-expand { right: 18px; top: 20px; width: 36px; height: 36px; background: none; border: 0; color: #858585; border-radius: 8px; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__promptToolbar { padding: 0; min-height: 50px; gap: 12px; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__leftTools { gap: 14px; flex-wrap: nowrap; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__select,
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__skillButton,
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__roundTool,
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__cost {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  height: 46px;
+  min-height: 0;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 21px;
+  font-weight: 400;
+}
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__select:hover,
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__roundTool:hover { background: #ffffff0a; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-scene3d) .canvas-prompt-settings { width: 34px; padding: 0; color: #888; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-scene3d) .canvas-prompt-settings > span,
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-scene3d) .canvas-prompt-settings > .el-icon:last-child { display: none; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__cost { gap: 4px; font-size: 15px; color: #888; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__submit { flex: 0 0 50px; width: 50px; height: 50px; border: 0; background: #f6f6f6; color: #111; border-radius: 50%; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d) .creator-home__submit .el-icon { font-size: 30px; }
+.canvas-text-action-picker { position: relative; flex: 0 0 auto; }
+.canvas-text-mode-icon { font-family: Georgia, serif; font-size: 25px; }
+.canvas-text-action-menu { position: absolute; bottom: calc(100% + 12px); left: 0; min-width: 180px; padding: 6px; border: 1px solid #3b3b3b; background: #202020; box-shadow: 0 12px 40px #0006; border-radius: 14px; z-index: 80; }
+.canvas-text-action-menu button { display: block; width: 100%; text-align: left; border: 0; background: none; color: #eee; font-size: 18px; padding: 12px 16px; border-radius: 8px; cursor: pointer; }
+.canvas-text-action-menu button:hover { background: #333; }
+.canvas-reverse-prompt { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 18px; padding: 10px 14px; border: 1px solid #444; background: #242424; color: #eee; border-radius: 12px; cursor: pointer; }
+.canvas-reverse-prompt:hover { background: #333; border-color: #777; }
+.canvas-reverse-prompt:disabled { opacity: .45; cursor: not-allowed; }
+.tap-text-tools { gap: 8px; padding: 10px 14px; border: 1px solid #363636; background: #191919; box-shadow: none; }
+.tap-text-tools > button { border: 0 !important; font-size: 20px; font-weight: 500; padding: 8px 12px; min-width: 42px; }
+.tap-text-tools > button:nth-child(3) { border-left: 1px solid #343434 !important; border-radius: 0; padding-left: 20px; }
+.tap-text-tools > button .el-icon { font-size: 20px; margin-right: 7px; }
+.tap-text-error { position: absolute; inset: auto 16px 45px; border-radius: 8px; background: #422a2a; color: #ffb6ad; padding: 10px; font-size: 14px; }
+.tap-text-generation-status { position: absolute; top: 8px; right: 8px; left: 8px; display: flex; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid #ffffff20; border-radius: 9px; background: #202124ee; pointer-events: none; font-size: 13px; }
+.tap-node-text .tap-text-generation-status span { width: auto; color: #aeb8cc; font-size: 12px; }
+.tap-prompt-card:is(.tap-mode-text, .tap-mode-image, .tap-mode-scene3d).has-param-panel .canvas-prompt-paramPanel { position: absolute; left: 0; right: 0; bottom: calc(100% + 12px); max-height: 320px; overflow: auto; background: #202020; border: 1px solid #393939; border-radius: 18px; z-index: 90; }
+.canvas-reverse-prompt {
+  position: relative;
+  justify-content: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #aaa;
+  font-size: 25px;
+}
+.canvas-reverse-prompt::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%) translateY(4px);
+  padding: 7px 12px;
+  background: #303030;
+  border: 1px solid #484848;
+  border-radius: 8px;
+  color: #f1f1f1;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .15s, transform .15s;
+  z-index: 100;
+}
+.canvas-reverse-prompt:hover::after,
+.canvas-reverse-prompt:focus-visible::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+/* Explicit menu columns prevent labels taking the icon's narrow column. */
+.tap-image-action-menu > button > b {
+  grid-column: 2;
+  min-width: 0;
+  white-space: nowrap;
+  word-break: normal;
+}
+.tap-image-action-menu > button > span { grid-column: 1; grid-row: 1; }
+.tap-image-action-menu > button > em { grid-column: 3; grid-row: 1; }
+
+.tap-node > .tap-prompt-card.tap-mode-image.has-param-panel { z-index: 30; }
+.canvas-prompt-settings-anchor {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+.tap-prompt-card.tap-mode-image.has-param-panel .canvas-image-params {
+  left: 0;
+  right: auto;
+  bottom: calc(100% + 14px);
+  width: 680px;
+  max-height: 560px;
+  box-sizing: border-box;
+  padding: 24px;
+  border: 2px solid #414141;
+  border-radius: 30px;
+  background: linear-gradient(150deg, #202020, #171717);
+  box-shadow: 0 18px 48px #0005;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.canvas-image-params h3 { margin: 0 0 16px; color: #f2f2f2; font-size: 23px; font-weight: 500; }
+.canvas-image-ratios { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); padding: 8px; gap: 4px; background: #282828; border-radius: 22px; }
+.canvas-image-ratios button, .canvas-image-resolutions button { border: 0; border-radius: 16px; background: transparent; color: #898989; cursor: pointer; font-family: inherit; font-weight: 400; line-height: 1.3; }
+.canvas-image-ratios button { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 2px; min-width: 0; font-size: 20px; white-space: nowrap; }
+.canvas-ratio-shape { height: 34px; display: grid; place-items: center; }
+.canvas-ratio-shape i { display: block; border: 2px solid currentColor; border-radius: 3px; box-sizing: border-box; }
+.canvas-image-ratios button[aria-pressed=true], .canvas-image-resolutions button[aria-pressed=true] { background: #3b3b3b; color: #fff; }
+.canvas-image-ratios button:hover, .canvas-image-resolutions button:hover { color: #fff; }
+.canvas-image-resolutions { display: flex; padding: 8px; gap: 8px; border-radius: 22px; background: #282828; }
+.canvas-image-resolutions button { flex: 1; padding: 14px 8px; font-size: 23px; }
+.canvas-image-params-close { position: absolute; top: 12px; right: 16px; width: 30px; height: 30px; border: 0; color: #aaa; background: transparent; cursor: pointer; font-size: 24px; }
+.canvas-image-mode { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #aaa; font-size: 16px; }
+.canvas-image-mode select { background: #282828; color: #ddd; border: 1px solid #414141; border-radius: 10px; padding: 8px 14px; }
+.canvas-mention-current { margin-left: 10px; padding: 3px 6px; font-size: 12px; font-weight: 400; border-radius: 5px; background: #ffffff12; color: #aaa; }
+
+.tap-prompt-card .creator-home__modelMenu { overscroll-behavior: contain; scroll-padding-top: 54px; }
+.tap-prompt-card .creator-home__modelMenu :is(input,button):focus-visible { outline: 2px solid #9acaff; outline-offset: -2px; }
+.canvas-model-status { margin: 12px; color: #c8c8ca; font-size: 13px; }
+.canvas-model-route-reason { display: block; font-size: 12px; color: #ffd5a6; line-height: 1.5; white-space: normal; }
+.canvas-model-search { position: sticky; top: 0; z-index: 1; box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #555; border-radius: 8px; background: #252525; color: #eee; }
+
+button.creator-home__cost { border: 0; background: transparent; padding: 0; cursor: pointer; }

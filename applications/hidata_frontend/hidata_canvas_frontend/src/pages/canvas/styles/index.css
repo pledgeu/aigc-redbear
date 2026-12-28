@@ -1,0 +1,25 @@
+/* Ordered layers: preserve cascade order when editing these imports. */
+@import "./shell.css";
+@import "./node-layout.css";
+@import "./image-tools.css";
+@import "./image-node-transform.css";
+@import "./prompt-editor.css";
+@import "./references-and-parameters.css";
+@import "./overlays-and-preview.css";
+@import "./asset-library.css";
+@import "./audio-and-composition.css";
+@import "./document-and-image-workspace.css";
+@import "./topbar.css";
+@import "./navigation.css";
+@import "./scene3d.css";
+
+.canvas-load-error { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #eee; background: rgba(12, 14, 18, .96); }
+.canvas-load-error button { padding: 10px 20px; border: 0; border-radius: 8px; color: white; background: #3478f6; cursor: pointer; }
+
+.canvas-pending-drafts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; max-height: 150px; overflow: auto; margin-bottom: 20px; color: #c7cbd3; font-size: 13px; }
+.canvas-pending-drafts button { border: 1px solid #49566d; border-radius: 8px; padding: 7px 12px; color: #b4ceff; background: #1c2638; cursor: pointer; }
+.canvas-story-module{box-sizing:border-box;width:390px;min-height:480px;padding:26px;background:#202124;border:1px solid #515151;border-radius:16px;color:#e5e7eb;overflow:hidden}
+.canvas-story-module>small{font-size:11px;letter-spacing:.12em;color:#bdbdbd}.canvas-story-module h3{font-size:25px;margin:12px 0 18px}.canvas-story-module p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:13px;line-height:1.8;color:#bdbdbd;white-space:pre-wrap;overflow-wrap:anywhere}.canvas-story-module ol{padding-left:18px;font-size:13px;color:#b0b0b0;line-height:2}.canvas-story-module button{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#303030;border:1px solid #515151;border-radius:8px;color:#f5f5f5;font:inherit;font-size:13px;padding:12px 16px;width:100%;cursor:pointer;margin-top:22px}.canvas-story-module-status{display:flex;justify-content:space-between;font-size:12px;margin-top:20px;gap:12px}.canvas-story-module-status span{color:#b0b0b0}.canvas-story-module progress{width:100%;height:6px;accent-color:#d4d4d4;margin-top:10px}.canvas-story-module .canvas-story-module-message{font-size:12px;color:#b0b0b0}
+
+.canvas-story-module button:hover:not(:disabled){background:#3a3a3a}
+.tap-node.is-selected .canvas-story-module{border-color:rgba(255,255,255,.38)}

@@ -1,0 +1,1595 @@
+.canvas-image-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  background: rgba(0, 0, 0, 0.76);
+  backdrop-filter: blur(10px);
+}
+
+.tap-image-grid-panel h3 {
+  margin: 0 0 16px;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 18px;
+  line-height: 1.1;
+  font-weight: 900;
+}
+
+.tap-image-grid-panel h3:nth-of-type(2) {
+  margin-top: 24px;
+}
+
+.tap-image-grid-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tap-image-grid-presets button {
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(255, 255, 255, 0.82);
+  font:
+    900 20px/1 Inter,
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.tap-image-grid-presets button:hover,
+.tap-image-grid-presets button.is-selected {
+  border-color: rgba(84, 201, 255, 0.68);
+  background: rgba(84, 201, 255, 0.15);
+  color: #fff;
+}
+
+.tap-image-grid-custom {
+  width: max-content;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(8, 24px);
+  grid-auto-rows: 24px;
+  gap: 7px;
+}
+
+.tap-image-grid-custom button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tap-image-grid-custom button.is-active {
+  border-color: rgba(84, 201, 255, 0.82);
+  background: rgba(84, 201, 255, 0.82);
+  box-shadow: 0 0 0 1px rgba(84, 201, 255, 0.12);
+}
+
+.tap-image-grid-panel p {
+  margin: 20px 0 14px;
+  color: rgba(255, 255, 255, 0.52);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.tap-image-grid-panel .tap-image-grid-confirm {
+  width: 100%;
+  height: 54px;
+  border: 0;
+  border-radius: 16px;
+  background: #f2f4f7;
+  color: #111318;
+  font:
+    900 20px/1 Inter,
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.tap-image-grid-panel .tap-image-grid-confirm:hover {
+  background: #fff;
+}
+
+.tap-image-grid-panel .tap-image-grid-confirm:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+
+.tap-image-version-count,
+.tap-image-version-replace {
+  position: absolute;
+  z-index: 12;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(28, 28, 30, 0.9);
+  color: #fff;
+  box-shadow: 0 9px 24px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+}
+
+.tap-image-version-count {
+  top: 17px;
+  right: 17px;
+  min-width: 54px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 850;
+}
+
+.tap-image-version-count .el-icon {
+  font-size: 18px;
+}
+
+.tap-image-version-replace {
+  left: 50%;
+  bottom: 22px;
+  min-width: 114px;
+  height: 52px;
+  transform: translateX(-50%);
+  padding: 0 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 18px;
+}
+
+.tap-image-version-replace span {
+  font-size: 25px;
+  line-height: 1;
+}
+
+.tap-image-version-replace b {
+  font-weight: 850;
+}
+
+.tap-image-version-count:hover,
+.tap-image-version-replace:hover {
+  border-color: rgba(255, 255, 255, 0.58);
+  background: rgba(17, 17, 19, 0.96);
+}
+
+.tap-image-version-picker-side {
+  position: absolute;
+  left: calc(100% + 32px);
+  top: 0;
+  z-index: 25;
+  width: clamp(680px, 62vw, 1120px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: scale(var(--image-version-ui-scale, 1));
+  transform-origin: top left;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 28px;
+  background: rgba(36, 36, 38, 0.98);
+  color: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(26px) saturate(150%);
+  cursor: default;
+}
+
+.tap-image-version-picker-side > header {
+  min-height: 46px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tap-image-version-picker-side > header b {
+  color: rgba(255, 255, 255, 0.42);
+  font:
+    850 22px/1 Inter,
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+}
+
+.tap-image-version-picker-side > header > button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.42);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tap-image-version-picker-side > header > button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.tap-image-version-picker-side > header .el-icon {
+  font-size: 22px;
+}
+
+.tap-image-version-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tap-image-version-grid > button {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  cursor: pointer;
+}
+
+.tap-image-version-grid > button.is-selected {
+  border-color: rgba(255, 255, 255, 0.48);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+.tap-image-version-grid img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.tap-node-label input {
+  width: 230px;
+  height: 34px;
+  border: 1px solid rgba(84, 201, 255, 0.72);
+  border-radius: 8px;
+  outline: none;
+  padding: 0 10px;
+  background: rgba(18, 18, 20, 0.96);
+  color: #fff;
+  font: inherit;
+  line-height: 32px;
+  box-shadow: 0 0 0 3px rgba(84, 201, 255, 0.12);
+}
+
+.tap-node-name-confirm {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  background: #fff;
+  color: #151517;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.tap-port {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(255, 255, 255, 0.45);
+  background: rgba(2, 2, 2, 0.8);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 30px;
+  line-height: 28px;
+  font-weight: 400;
+}
+
+.tap-port-left {
+  left: -17px;
+  top: calc(50% - 17px);
+}
+
+.tap-port-right {
+  right: -17px;
+  top: calc(50% - 17px);
+}
+
+.tap-node-video .tap-port-left,
+.tap-node-video .tap-port-right,
+.tap-node-music .tap-port-left,
+.tap-node-music .tap-port-right {
+  top: calc(50% - 17px);
+}
+
+.tap-prompt-card {
+  width: 1280px;
+  height: 360px;
+  min-height: 0;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  border-radius: 30px;
+  border: 2px solid rgba(255, 255, 255, 0.13);
+  background: rgba(31, 31, 32, 0.99);
+  box-shadow: none;
+  padding: 25px 28px 22px;
+  overflow: hidden;
+}
+
+.tap-prompt-card.tap-mode-image {
+  width: 1380px;
+  height: 360px;
+}
+
+.tap-prompt-card.tap-mode-video {
+  width: 1280px;
+  height: 330px;
+}
+
+.tap-prompt-card.tap-mode-music {
+  width: 980px;
+  height: 300px;
+}
+
+.tap-prompt-topbar {
+  min-height: 76px;
+  height: 76px;
+  gap: 18px;
+  flex: 0 0 auto;
+}
+
+.tap-prompt-card .icon-btn {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 28px;
+}
+
+.tap-prompt-card .tap-expand-card {
+  display: none;
+}
+
+.tap-prompt-divider {
+  height: 42px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tap-mode-text .tap-magic,
+.tap-mode-text .tap-prompt-divider {
+  display: none;
+}
+
+#tapflow-prompt {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  height: auto;
+  overflow-y: auto;
+  border: 0;
+  resize: none;
+  outline: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  padding: 18px 0 14px;
+  font:
+    800 26px/1.55 Inter,
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+}
+
+#tapflow-prompt::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.tap-prompt-footer {
+  min-height: 62px;
+  flex: 0 0 auto;
+  border-top: 0;
+  padding-top: 4px;
+  gap: 18px;
+  font-size: 24px;
+}
+
+.tap-prompt-card .actions-left,
+.tap-prompt-card .actions-right {
+  gap: 24px;
+}
+
+.tap-model-pill,
+.tap-settings-pill {
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.tap-settings-pill span {
+  max-width: 760px;
+}
+
+.tap-submit {
+  height: 62px;
+  padding: 0 10px 0 24px;
+  gap: 15px;
+  font-size: 23px;
+  background: rgba(255, 255, 255, 0.17);
+}
+
+.tap-submit i {
+  width: 52px;
+  height: 52px;
+  font-size: 28px;
+}
+
+/* Canvas prompt card uses Home prompt structure with dark canvas sizing */
+.tap-prompt-card.creator-home__promptCard {
+  position: absolute;
+  width: 1180px;
+  height: 400px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid rgba(0, 0, 0, 0.94);
+  border-radius: 28px;
+  background:
+    radial-gradient(
+      circle at 50% 38%,
+      rgba(255, 255, 255, 0.035),
+      transparent 42%
+    ),
+    linear-gradient(145deg, #19191a 0%, #202021 48%, #171718 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 44px rgba(0, 0, 0, 0.18);
+  overflow: visible;
+  padding: 0;
+  color: #fff;
+}
+
+.tap-prompt-card.tap-mode-image.creator-home__promptCard {
+  width: 1240px;
+  height: 430px;
+}
+
+.tap-prompt-card.tap-mode-video.creator-home__promptCard {
+  width: 1240px;
+  height: 440px;
+}
+
+.tap-prompt-card.tap-mode-text.creator-home__promptCard {
+  width: 1180px;
+  height: 400px;
+}
+
+.tap-prompt-card.creator-home__promptCard.is-expanded {
+  width: min(1480px, calc(100vw - 112px));
+  height: min(760px, calc(100vh - 136px));
+  z-index: 70;
+}
+
+.tap-prompt-card.tap-mode-image.creator-home__promptCard.is-expanded,
+.tap-prompt-card.tap-mode-video.creator-home__promptCard.is-expanded,
+.tap-prompt-card.tap-mode-text.creator-home__promptCard.is-expanded {
+  width: min(1480px, calc(100vw - 112px));
+}
+
+.tap-prompt-card.creator-home__promptCard textarea,
+.tap-prompt-card #tapflow-prompt {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: transparent;
+  padding: 38px 40px 12px;
+  color: rgba(255, 255, 255, 0.9);
+  font:
+    500 clamp(24px, 1.6vw, 28px)/1.55 Inter,
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+}
+
+.canvas-prompt-editor {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tap-prompt-card.has-param-panel .canvas-prompt-editor {
+  flex-basis: 150px;
+  min-height: 150px;
+}
+
+.tap-prompt-card.has-virtual-human-panel .canvas-prompt-editor {
+  flex-basis: 180px;
+  min-height: 180px;
+}
+
+.canvas-prompt-editor #tapflow-prompt {
+  flex: 1 1 auto;
+}
+
+.canvas-prompt-rich-editor {
+  white-space: pre-wrap;
+  word-break: break-word;
+  caret-color: #fff;
+}
+
+.canvas-prompt-rich-editor:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(255, 255, 255, 0.34);
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.canvas-prompt-rich-editor[data-has-user-text="false"]:not(:empty)::after {
+  content: attr(data-placeholder);
+  display: inline;
+  margin-left: 14px;
+  color: rgba(255, 255, 255, 0.26);
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.canvas-prompt-mention {
+  display: inline-grid;
+  grid-template-columns: 36px minmax(0, auto) auto;
+  max-width: min(360px, 100%);
+  min-height: 52px;
+  align-items: center;
+  gap: 10px;
+  vertical-align: middle;
+  margin: 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 5px 10px 5px 5px;
+  color: rgba(255, 255, 255, 0.92);
+  user-select: none;
+}
+
+.canvas-prompt-mention.is-image {
+  border-color: rgba(84, 201, 255, 0.36);
+  background: rgba(84, 201, 255, 0.08);
+}
+
+.canvas-prompt-mention.is-audio {
+  border-color: rgba(90, 214, 173, 0.34);
+  background: rgba(90, 214, 173, 0.09);
+}
+
+.canvas-prompt-mention img,
+.canvas-prompt-mention__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+}
+
+.canvas-prompt-mention img {
+  display: block;
+  object-fit: cover;
+}
+
+.canvas-prompt-mention__icon {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.82);
+  font:
+    900 16px/1 Inter,
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+  font-style: normal;
+}
+
+.canvas-prompt-mention__icon.is-audio {
+  color: #9ff1d4;
+}
+
+.canvas-prompt-mention__icon.is-video {
+  color: #9de7ff;
+}
+
+.canvas-prompt-mention b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.canvas-prompt-mention em {
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.24);
+  padding: 4px 7px;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.canvas-prompt-command {
+  display: inline-flex;
+  max-width: 180px;
+  height: 34px;
+  align-items: center;
+  gap: 7px;
+  margin: 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 7px;
+  background: #333;
+  padding: 0 10px;
+  color: rgba(255, 255, 255, 0.82);
+  vertical-align: middle;
+  user-select: none;
+}
+
+.canvas-prompt-command i {
+  color: rgba(255, 255, 255, 0.58);
+  font:
+    400 17px/1 system-ui,
+    sans-serif;
+  font-style: normal;
+}
+
+.canvas-prompt-command b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.canvas-prompt-skill {
+  display: inline-grid;
+  min-height: 46px;
+  grid-template-columns: 34px minmax(0, auto) 24px;
+  align-items: center;
+  gap: 8px;
+  margin: 0 8px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  padding: 4px 8px 4px 4px;
+  color: rgba(255, 255, 255, 0.9);
+  vertical-align: middle;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.canvas-prompt-skill:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.065);
+}
+
+.canvas-prompt-skill.is-selected {
+  border-color: rgba(90, 165, 255, 0.72);
+  background: rgba(47, 124, 255, 0.12);
+  box-shadow: 0 0 0 2px rgba(47, 124, 255, 0.1);
+}
+
+.canvas-prompt-skill > i {
+  position: relative;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #5aa5ff, var(--canvas-accent));
+  color: #fff;
+  font:
+    850 14px/1 Inter,
+    "PingFang SC",
+    system-ui,
+    sans-serif;
+  font-style: normal;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.28);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.canvas-prompt-skill.is-selected > i {
+  background: rgba(47, 124, 255, 0.72);
+  color: transparent;
+}
+
+.canvas-prompt-skill.is-selected > i::after {
+  content: "×";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font:
+    400 25px/1 Inter,
+    system-ui,
+    sans-serif;
+}
+
+.canvas-prompt-skill > b {
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.canvas-prompt-skill > em {
+  position: relative;
+  display: grid;
+  width: 24px;
+  height: 28px;
+  place-items: center;
+  border-radius: 7px;
+  background: transparent;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.42);
+  font-style: normal;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.canvas-prompt-skill > em:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.canvas-prompt-skill > em::before,
+.canvas-prompt-skill > em::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 14px;
+  inset: 7px 4px;
+}
+
+.canvas-prompt-skill > em::before {
+  background:
+    linear-gradient(currentColor, currentColor) 0 1px / 16px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 6px / 16px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 11px / 16px 1.5px no-repeat;
+}
+
+.canvas-prompt-skill > em::after {
+  background:
+    radial-gradient(
+      circle at 5px 1.75px,
+      currentColor 0 2px,
+      transparent 2.3px
+    ),
+    radial-gradient(
+      circle at 11px 6.75px,
+      currentColor 0 2px,
+      transparent 2.3px
+    ),
+    radial-gradient(
+      circle at 7px 11.75px,
+      currentColor 0 2px,
+      transparent 2.3px
+    );
+}
+
+.canvas-skill-menu {
+  position: absolute;
+  left: 50%;
+  bottom: 88px;
+  z-index: 48;
+  width: min(1120px, calc(100vw - 96px));
+  max-height: min(690px, calc(100vh - 130px));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  overflow: auto;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 28px;
+  background: rgba(35, 35, 36, 0.985);
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.52),
+    inset 0 1px rgba(255, 255, 255, 0.045);
+  padding: 24px 28px 28px;
+  color: #fff;
+  backdrop-filter: blur(24px);
+}
+
+.canvas-skill-column {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 26px;
+}
+
+.canvas-skill-group {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.canvas-skill-group h3 {
+  margin: 0 0 8px;
+  color: rgba(255, 255, 255, 0.46);
+  font:
+    850 16px/1.3 Inter,
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+}
+
+.canvas-skill-group button {
+  width: 100%;
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  padding: 4px 8px 4px 4px;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.canvas-skill-group button:hover,
+.canvas-skill-group button.is-selected {
+  background: rgba(255, 255, 255, 0.075);
+  color: #fff;
+}
+
+.canvas-skill-group button:active {
+  transform: scale(0.985);
+}
+
+.canvas-skill-icon {
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.055);
+  color: rgba(255, 255, 255, 0.88);
+  font:
+    850 17px/1 Inter,
+    "PingFang SC",
+    system-ui,
+    sans-serif;
+}
+
+.canvas-skill-group button.is-selected .canvas-skill-icon {
+  border-color: rgba(47, 124, 255, 0.62);
+  background: linear-gradient(
+    145deg,
+    rgba(90, 165, 255, 0.38),
+    rgba(47, 124, 255, 0.24)
+  );
+}
+
+.canvas-skill-group button strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.canvas-skill-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.canvas-skill-copy small {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 12px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvas-skill-group button:hover .canvas-skill-copy small,
+.canvas-skill-group button.is-selected .canvas-skill-copy small {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.canvas-skill-check {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--canvas-accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 950;
+}
+
+.canvas-skill-settings-menu {
+  position: absolute;
+  left: 50%;
+  bottom: 88px;
+  z-index: 49;
+  width: min(500px, calc(100vw - 72px));
+  max-height: min(720px, calc(100vh - 130px));
+  overflow: auto;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 24px;
+  background: rgba(38, 38, 39, 0.99);
+  box-shadow:
+    0 28px 86px rgba(0, 0, 0, 0.55),
+    inset 0 1px rgba(255, 255, 255, 0.045);
+  padding: 20px;
+  color: #fff;
+  backdrop-filter: blur(24px);
+}
+
+.canvas-skill-settings-header {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.canvas-skill-settings-header > span:nth-child(2) {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.canvas-skill-settings-header strong {
+  overflow: hidden;
+  font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvas-skill-settings-header small {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvas-skill-settings-header > button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.7);
+  font:
+    300 26px/1 Inter,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.canvas-skill-settings-header > button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.canvas-skill-parameter {
+  display: grid;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.canvas-skill-parameter h3 {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.canvas-skill-parameter > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.canvas-skill-parameter button {
+  min-width: 0;
+  min-height: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  padding: 0 8px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 15px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.canvas-skill-parameter button:hover {
+  border-color: rgba(90, 165, 255, 0.5);
+  color: #fff;
+}
+
+.canvas-skill-parameter button.is-selected {
+  border-color: rgba(90, 165, 255, 0.75);
+  background: rgba(47, 124, 255, 0.22);
+  color: #fff;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.canvas-skill-parameter button:active {
+  transform: scale(0.98);
+}
+
+.canvas-mention-menu {
+  position: absolute;
+  left: 28px;
+  bottom: 12px;
+  z-index: 18;
+  width: min(620px, calc(100% - 56px));
+  max-height: min(620px, calc(100vh - 120px));
+  overflow: auto;
+  padding: 14px 16px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 28px;
+  background: rgba(46, 46, 47, 0.985);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.42);
+}
+
+.canvas-mention-search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  height: 64px;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0 18px;
+  color: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(16px);
+}
+
+.canvas-mention-search .el-icon {
+  font-size: 24px;
+}
+
+.canvas-mention-search input {
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  font:
+    800 21px/1 Inter,
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+}
+
+.canvas-mention-search input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.canvas-mention-search input::-webkit-search-cancel-button {
+  filter: invert(1);
+  opacity: 0.5;
+}
+
+.canvas-mention-section {
+  padding: 4px 0 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.canvas-mention-section:last-of-type {
+  border-bottom: 0;
+}
+
+.canvas-mention-section h4 {
+  margin: 5px 8px 7px;
+  color: rgba(255, 255, 255, 0.43);
+  font:
+    900 17px/1.2 Inter,
+    "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+}
+
+.canvas-mention-section p {
+  margin: 4px 14px 8px;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.canvas-mention-menu header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 4px 8px;
+}
+
+.canvas-mention-menu header strong {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.canvas-mention-menu header span {
+  color: rgba(255, 255, 255, 0.44);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.canvas-mention-actions {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 8px;
+}
+
+.canvas-mention-menu button {
+  display: grid;
+  width: 100%;
+  min-height: 54px;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 7px 9px;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: left;
+}
+
+.canvas-mention-section button {
+  min-height: 64px;
+  grid-template-columns: 48px minmax(0, 1fr) 28px;
+  border-radius: 13px;
+  padding: 7px 10px;
+}
+
+.canvas-mention-section button b {
+  font-size: 20px;
+}
+
+.canvas-mention-folder {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 31px;
+  border-radius: 4px 5px 7px 7px;
+  background: linear-gradient(145deg, #b8b8b8, #f0f0f0 52%, #888);
+  color: transparent;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.7);
+}
+
+.canvas-mention-folder::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: -5px;
+  width: 18px;
+  height: 8px;
+  border-radius: 4px 4px 0 0;
+  background: #a9a9a9;
+}
+
+.canvas-mention-chevron,
+.canvas-mention-trailing {
+  justify-self: center;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 32px;
+  line-height: 1;
+}
+
+.canvas-mention-trailing {
+  font-size: 20px;
+}
+
+.canvas-mention-command-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 20px;
+}
+
+.canvas-mention-command-options .canvas-mention-command-back {
+  position: sticky;
+  top: 74px;
+  z-index: 1;
+  grid-template-columns: 28px minmax(0, 1fr);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.canvas-mention-command-options .canvas-mention-command-back span {
+  justify-self: center;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.canvas-mention-command-options button:not(.canvas-mention-command-back) {
+  grid-template-columns: minmax(0, 1fr);
+  padding-left: 18px;
+}
+
+.canvas-mention-upload-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.canvas-mention-upload-actions button {
+  min-height: 44px;
+  grid-template-columns: 24px minmax(0, 1fr);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.canvas-mention-upload-actions button b {
+  font-size: 13px;
+}
+
+.canvas-mention-menu button:hover,
+.canvas-mention-menu button.is-active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.canvas-mention-menu img,
+.canvas-mention-kind {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+}
+
+.canvas-mention-menu img {
+  object-fit: cover;
+  display: block;
+}
+
+.canvas-mention-kind {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 18px;
+}
+
+.canvas-mention-kind.is-audio {
+  background: rgba(90, 214, 173, 0.16);
+  color: #9ff1d4;
+}
+
+.canvas-mention-kind.is-video {
+  background: rgba(84, 201, 255, 0.16);
+  color: #9de7ff;
+}
+
+.canvas-mention-menu b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.canvas-mention-menu em {
+  justify-self: end;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 5px 8px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.tap-prompt-card.creator-home__promptCard textarea::-webkit-scrollbar,
+.tap-prompt-card #tapflow-prompt::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.tap-prompt-card.creator-home__promptCard.is-expanded textarea,
+.tap-prompt-card.is-expanded #tapflow-prompt {
+  padding-right: 96px;
+  font-size: 32px;
+  line-height: 1.65;
+}
+
+.canvas-prompt-expand {
+  position: absolute;
+  right: 28px;
+  top: 26px;
+  z-index: 8;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.78);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 22px;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    transform 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.canvas-prompt-expand:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.canvas-prompt-expand.is-expanded {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.canvas-prompt-expand.is-expanded .el-icon {
+  transform: rotate(180deg);
+}
+
+.tap-prompt-card.tap-mode-image:has(.canvas-video-ref-thumb) #tapflow-prompt,
+.tap-prompt-card.tap-mode-video:has(.canvas-video-ref-thumb) #tapflow-prompt {
+  padding-top: 112px;
+}
+
+.tap-prompt-card.tap-mode-image:has(.canvas-video-ref-strip):not(
+    :has(.canvas-video-ref-thumb)
+  )
+  #tapflow-prompt,
+.tap-prompt-card.tap-mode-video:has(.canvas-video-ref-strip):not(
+    :has(.canvas-video-ref-thumb)
+  )
+  #tapflow-prompt {
+  padding-top: 104px;
+  text-indent: 0;
+}
+
+.tap-prompt-card.tap-mode-image:has(.canvas-video-ref-strip)::before,
+.tap-prompt-card.tap-mode-video:has(.canvas-video-ref-strip)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 108px;
+  z-index: 2;
+  border-radius: 28px 28px 0 0;
+  background: linear-gradient(
+    180deg,
+    rgba(27, 27, 28, 0.99) 0%,
+    rgba(28, 28, 29, 0.96) 76%,
+    rgba(28, 28, 29, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.tap-prompt-card.tap-mode-image:has(.canvas-video-ref-strip):not(
+    :has(.canvas-video-ref-thumb)
+  )::before,
+.tap-prompt-card.tap-mode-video:has(.canvas-video-ref-strip):not(
+    :has(.canvas-video-ref-thumb)
+  )::before {
+  display: none;
+}
+
+.tap-prompt-card.is-expanded.tap-mode-image:has(
+    .canvas-video-ref-strip
+  )::before,
+.tap-prompt-card.is-expanded.tap-mode-video:has(
+    .canvas-video-ref-strip
+  )::before {
+  height: 116px;
+}
+
+.canvas-video-ref-strip {
+  position: absolute;
+  left: 36px;
+  top: 28px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  pointer-events: auto;
+}
+
+.canvas-reference-add {
+  width: 62px;
+  height: 62px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.canvas-reference-add {
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 300;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.canvas-reference-add:hover,
+.canvas-reference-add.is-active {
+  border-color: rgba(84, 201, 255, 0.72);
+  background: rgba(84, 201, 255, 0.16);
+  color: #fff;
+}
+
+.canvas-reference-add.is-active {
+  transform: rotate(45deg);
+}
+
+.creator-home__roundTool .el-icon.is-loading,
+.creator-home__submit .el-icon.is-loading {
+  animation: tap-spin 0.9s linear infinite;
+}
+
+@keyframes tap-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.canvas-video-ref-thumb {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0;
+  overflow: hidden;
+  color: #fff;
+}
+
+.tap-prompt-card.tap-mode-image .canvas-video-ref-strip {
+  top: 26px;
+  gap: 10px;
+}
+
+.tap-prompt-card.tap-mode-image .canvas-reference-add {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+}
+
+.tap-prompt-card.tap-mode-image .canvas-video-ref-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
+}
+
+.canvas-video-ref-thumb.is-first_frame,
+.canvas-video-ref-thumb.is-last_frame {
+  border-color: rgba(255, 255, 255, 0.78);
+}
+
+.canvas-video-ref-thumb.is-reference_image {
+  border-color: rgba(84, 201, 255, 0.76);
+  box-shadow:
+    0 0 0 1px rgba(84, 201, 255, 0.14),
+    0 12px 30px rgba(84, 201, 255, 0.08);
+}
+
+.canvas-video-ref-thumb img,
+.canvas-video-ref-thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.canvas-video-ref-thumb.is-reference_video {
+  border-color: rgba(183, 130, 255, 0.82);
+  box-shadow:
+    0 0 0 1px rgba(183, 130, 255, 0.16),
+    0 12px 30px rgba(126, 76, 212, 0.12);
+}
+
+.canvas-video-ref-thumb.is-video::after {
+  content: "▶";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.68);
+  color: #fff;
+  font:
+    700 9px/18px Inter,
+    system-ui,
+    sans-serif;
+  text-align: center;
+  pointer-events: none;
+}

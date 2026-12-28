@@ -1,0 +1,579 @@
+.canvas-asset-manager {
+  position: fixed;
+  z-index: 125;
+  left: 24px;
+  top: 82px;
+  bottom: 88px;
+  width: min(960px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  background: #181a20;
+  color: #e8eaf0;
+  border: 1px solid #363943;
+  border-radius: 16px;
+  box-shadow: 0 24px 80px #0008;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  color-scheme: dark;
+}
+
+.canvas-asset-manager * {
+  box-sizing: border-box;
+}
+.canvas-asset-manager button,
+.canvas-asset-manager input,
+.canvas-asset-manager select {
+  font: inherit;
+}
+.canvas-asset-manager button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  border-radius: 7px;
+  padding: 6px 9px;
+  cursor: pointer;
+}
+.canvas-asset-manager button:hover {
+  background: #ffffff0e;
+}
+.canvas-asset-manager button:focus-visible,
+.canvas-asset-manager input:focus-visible,
+.canvas-asset-manager select:focus-visible {
+  outline: 2px solid #89dcce;
+  outline-offset: 2px;
+}
+.canvas-asset-manager button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.cam-header,
+.cam-header > div,
+.cam-tabs,
+.cam-queue header,
+.cam-title,
+.cam-selection,
+.cam-batch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cam-header {
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #30333b;
+}
+.cam-header strong {
+  font-size: 16px;
+}
+.cam-header small {
+  color: #9398a6;
+}
+.cam-header > button {
+  font-size: 23px;
+  padding: 0 8px;
+}
+.cam-tabs {
+  padding: 10px 16px;
+  border-bottom: 1px solid #30333b;
+}
+.cam-tabs .active,
+.cam-folders .active {
+  color: #a6e9db;
+  background: #80d8c815;
+}
+.cam-tabs span:not(.cam-spacer) {
+  color: #9398a6;
+  margin-left: 6px;
+}
+.cam-spacer {
+  flex: 1;
+}
+.canvas-asset-manager .cam-primary {
+  background: #a1e5d7;
+  color: #152c29;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cam-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.cam-folders {
+  flex: 0 0 166px;
+  border-right: 1px solid #30333b;
+  padding: 16px 10px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cam-folders > button {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cam-folders > button span {
+  display: inline-block;
+  width: 24px;
+  color: #a0a6b3;
+}
+.cam-folder-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #969cab;
+  margin: 20px 6px 5px;
+}
+.cam-folder-hint {
+  color: #6f7788;
+  padding: 10px;
+}
+.cam-folders .cam-trash {
+  margin-top: auto;
+  padding-top: 12px;
+}
+.cam-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 0;
+}
+.cam-title {
+  margin-bottom: 12px;
+}
+.cam-title h3 {
+  font-size: 15px;
+  margin: 0;
+}
+.cam-title span {
+  color: #9299a9;
+  font-size: 12px;
+}
+.cam-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.cam-filters input,
+.cam-filters select,
+.cam-batch select {
+  color: inherit;
+  background: #242730;
+  border: 1px solid #363a45;
+  border-radius: 7px;
+  padding: 7px;
+  min-width: 0;
+}
+.cam-filters input {
+  flex: 1;
+  min-width: 150px;
+}
+.cam-filters select {
+  max-width: 100px;
+  font-size: 12px;
+}
+.cam-dropzone {
+  border: 1px dashed #4f6865;
+  background: #8cdec908;
+  border-radius: 10px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.cam-dropzone > b {
+  font-size: 26px;
+  color: #9de2d4;
+}
+.cam-dropzone small {
+  display: block;
+  color: #8791a1;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.cam-link {
+  color: #a6e9db;
+  margin-left: 4px;
+}
+.cam-selection {
+  font-size: 12px;
+  color: #a0a6b3;
+  margin-bottom: 8px;
+  min-height: 27px;
+}
+.cam-selection label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cam-selection input,
+.cam-checkbox {
+  accent-color: #91dece;
+}
+.cam-content {
+  flex: 1;
+  overflow: auto;
+  min-height: 80px;
+  padding-bottom: 16px;
+}
+.cam-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.cam-grid article {
+  border: 1px solid #333743;
+  background: #20232b;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.cam-grid article.selected {
+  border-color: #96e3d3;
+  box-shadow: 0 0 0 1px #96e3d3;
+}
+.canvas-asset-manager .cam-thumb {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  background: #13161c;
+  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.cam-media-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 35px;
+  color: #667186;
+}
+.cam-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cam-thumb small {
+  position: absolute;
+  bottom: 7px;
+  left: 8px;
+  font-size: 10px;
+  background: #111b;
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: #ddd;
+}
+.cam-checkbox {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+.canvas-asset-manager .cam-star {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  background: #111a;
+  padding: 1px 6px;
+  font-size: 19px;
+}
+.cam-star.starred {
+  color: #f0ce75;
+}
+.cam-info {
+  padding: 9px 11px 5px;
+  min-width: 0;
+}
+.cam-info strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 500;
+}
+.cam-info small {
+  color: #8d97a8;
+  font-size: 10px;
+}
+.cam-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 5px 5px;
+}
+.canvas-asset-manager .cam-add,
+.canvas-asset-manager .cam-rename {
+  color: #939cab;
+  font-size: 10px;
+}
+.canvas-asset-manager .cam-add {
+  color: #b9f0e5;
+  border-color: #42645e;
+  background: #23332f;
+}
+.cam-grid.is-list {
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+.cam-grid.is-list article {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+}
+.cam-grid.is-list .cam-thumb {
+  width: 84px;
+  flex: 0 0 84px;
+  height: 65px;
+}
+.cam-grid.is-list .cam-info {
+  flex: 1;
+  padding-left: 12px;
+}
+.cam-grid.is-list .cam-star {
+  position: static;
+  order: 3;
+  margin-right: 5px;
+}
+.cam-grid.is-list .cam-checkbox {
+  top: 6px;
+  left: 6px;
+}
+.cam-grid.is-list .cam-card-actions {
+  padding: 0;
+  order: 4;
+}
+.cam-empty {
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #909bac;
+  text-align: center;
+  padding: 20px;
+}
+.cam-empty > b {
+  font-size: 40px;
+  color: #60726d;
+}
+.cam-empty > strong {
+  color: #c5cedb;
+}
+.cam-empty button,
+.cam-loadmore button {
+  border-color: #39444d;
+}
+.cam-loadmore {
+  text-align: center;
+  padding: 14px;
+}
+.cam-batch {
+  border-top: 1px solid #363943;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  font-size: 11px;
+}
+.cam-batch select {
+  max-width: 130px;
+}
+.canvas-asset-manager .cam-danger,
+.cam-error {
+  color: #f19898;
+}
+.cam-notice {
+  color: #a2adbc;
+  font-size: 12px;
+  padding: 6px 0;
+  margin: 0 0 10px;
+}
+.cam-queue {
+  border-top: 1px solid #363943;
+  background: #1e2129;
+}
+.cam-queue header {
+  padding: 8px 12px;
+  font-size: 11px;
+}
+.cam-queue progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  border: 0;
+  background: #30353d;
+}
+.cam-queue progress::-webkit-progress-bar {
+  background: #30353d;
+}
+.cam-queue progress::-webkit-progress-value {
+  background: #9de2d4;
+}
+.cam-queue ul {
+  max-height: 125px;
+  overflow: auto;
+  margin: 0;
+  padding: 5px 18px;
+  list-style: none;
+}
+.cam-queue li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 11px;
+  padding: 5px 0;
+}
+.cam-task-name {
+  max-width: 38%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.cam-queue li small {
+  color: #8993a5;
+}
+.cam-queue li > span:nth-of-type(2) {
+  flex: 1;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cam-queue-hint {
+  display: block;
+  color: #8b95a7;
+  padding: 4px 18px 8px;
+  font-size: 10px;
+}
+.cam-drag-overlay {
+  position: absolute;
+  inset: 66px 8px 8px;
+  border: 2px dashed #a1e5d7;
+  display: grid;
+  place-items: center;
+  background: #142d29ed;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 12px;
+  color: #b9f1e5;
+}
+.cam-nodes .cam-info button {
+  color: #9de2d4;
+  font-size: 11px;
+  padding: 5px 0;
+}
+
+@media (max-width: 760px) {
+  .canvas-asset-manager {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    top: 68px;
+    bottom: 76px;
+  }
+  .cam-folders {
+    flex-basis: 128px;
+  }
+  .cam-header small {
+    display: none;
+  }
+  .cam-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cam-main {
+    padding: 12px 10px 0;
+  }
+  .cam-filters select {
+    max-width: 85px;
+  }
+  .cam-dropzone {
+    padding: 10px;
+    font-size: 11px;
+  }
+  .cam-dropzone small {
+    font-size: 9px;
+  }
+  .cam-queue header {
+    gap: 3px;
+  }
+  .cam-header {
+    padding: 12px;
+  }
+  .cam-tabs {
+    padding: 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 700px) {
+  .canvas-asset-manager {
+    top: 72px;
+    bottom: 64px;
+  }
+
+  .cam-header {
+    padding: 9px 16px;
+  }
+
+  .cam-tabs {
+    padding: 6px 12px;
+  }
+
+  .cam-main {
+    padding-top: 10px;
+  }
+
+  .cam-title {
+    margin-bottom: 7px;
+  }
+
+  .cam-filters {
+    margin-bottom: 8px;
+  }
+
+  .cam-dropzone {
+    display: none;
+  }
+
+  .cam-thumb {
+    aspect-ratio: 16/10;
+  }
+
+  .cam-selection {
+    margin-bottom: 5px;
+  }
+
+  .cam-queue ul {
+    max-height: 80px;
+  }
+}
+
+.canvas-asset-manager button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.canvas-asset-manager button:focus-visible,
+.cam-dropzone:focus-visible {
+  outline: 2px solid #8db5ff;
+  outline-offset: 2px;
+}

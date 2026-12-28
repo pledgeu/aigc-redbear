@@ -1,0 +1,43 @@
+{
+  "name": "hispeed-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173",
+    "typecheck": "node node_modules/vue-tsc/bin/vue-tsc.js -b",
+    "build": "npm run typecheck && node node_modules/vite/bin/vite.js build",
+    "format": "prettier --write \"src/**/*.{ts,vue,css}\" \"scripts/**/*.mjs\" \"*.{ts,js,json,md}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,vue,css}\" \"scripts/**/*.mjs\" \"*.{ts,js,json,md}\"",
+    "preview": "node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173",
+    "dev:integration": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --mode integration",
+    "dev:production": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --mode production",
+    "build:staging": "npm run contract:canvas && node node_modules/vue-tsc/bin/vue-tsc.js -b && node node_modules/vite/bin/vite.js build --mode staging",
+    "test:auth": "node --experimental-strip-types --test tests/auth-redirect.test.mjs",
+    "test:projects": "node --experimental-strip-types --test tests/project-library.test.mjs"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "@hidata/frontend-sdk": "file:../packages/frontend-sdk",
+    "@studio-freight/lenis": "^1.0.42",
+    "@types/qrcode": "^1.5.6",
+    "element-plus": "^2.14.2",
+    "gsap": "^3.15.0",
+    "qrcode": "^1.5.4",
+    "split-type": "^0.3.4",
+    "three": "^0.180.0",
+    "vue": "^3.5.39",
+    "vue-router": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.2",
+    "@vitejs/plugin-vue": "^6.0.7",
+    "@vue/tsconfig": "^0.9.1",
+    "autoprefixer": "^10.5.2",
+    "prettier": "^3.6.2",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~6.0.2",
+    "vite": "^8.1.1",
+    "vue-tsc": "^3.3.5"
+  }
+}

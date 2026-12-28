@@ -1,0 +1,80 @@
+{
+  "generator": "Built-in image_gen",
+  "purpose": "Original campaign and skill covers",
+  "reference": "Cinematic campaign hierarchy and lighting; all scene artwork newly generated",
+  "format": "Full-resolution WebP, quality 94, no crop",
+  "assets": [
+    {
+      "file": "hidata-banner-canvas-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 229830
+    },
+    {
+      "file": "hidata-banner-cinema-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 226804
+    },
+    {
+      "file": "hidata-banner-storyboard-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 344750
+    },
+    {
+      "file": "hidata-banner-library-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 290522
+    },
+    {
+      "file": "hidata-skill-cinematic-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 338726
+    },
+    {
+      "file": "hidata-skill-storyboard-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 586118
+    },
+    {
+      "file": "hidata-skill-character-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 148654
+    },
+    {
+      "file": "hidata-skill-camera-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 383382
+    },
+    {
+      "file": "hidata-skill-mockup-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 261306
+    },
+    {
+      "file": "hidata-skill-portrait-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 223258
+    },
+    {
+      "file": "hidata-skill-outpaint-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 729402
+    },
+    {
+      "file": "hidata-skill-product-v1.webp",
+      "width": 1672,
+      "height": 941,
+      "bytes": 311968
+    }
+  ]
+}

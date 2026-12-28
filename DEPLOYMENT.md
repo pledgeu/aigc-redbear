@@ -1,0 +1,119 @@
+# 站点部署与运行
+
+从 [GitHub 主分支](https://github.com/pledgeu/aigc-redbear/tree/main) 选择已验证的提交，记录版本。示例使用 `example.com`、`www.example.com` 和 `admin.example.com`，部署前将根域名统一替换为自己的域名。示例服务目录为 `/srv/app`，Compose 项目名为 `app`。
+
+## 运行布局
+
+| 入口 | 目录或服务 |
+| --- | --- |
+| 主站 `/` | `/srv/app/www/` |
+| 画布 `/canvas/` | `/srv/app/www/canvas/` |
+| 管理端 `https://admin.example.com/` | `/srv/app/admin/` |
+| 公共、画布、管理 API | 分别监听 `127.0.0.1` 的 28001、28002、28005 端口 |
+| AIEND、PostgreSQL、Redis、Celery | Compose 内部网络，数据库和缓存使用专属卷 |
+
+### 前端构建
+
+使用 `.nvmrc` 指定的 Node.js 版本。进入 `applications/hidata_frontend` 下的各应用目录，分别执行 `npm ci`。在构建环境中设置以下变量，示例值对应网关的域名。
+
+| 应用 | 构建变量 | 构建命令 |
+| --- | --- | --- |
+| `hidata_common_frontend` | `VITE_CANVAS_APP_URL=https://example.com`、`VITE_ADMIN_APP_URL=https://admin.example.com` | `npm run build` |
+| `hidata_canvas_frontend` | `VITE_COMMON_APP_URL=https://example.com` | `npm run build -- --base /canvas/` |
+| `hidata_manage_frontend` | `VITE_MAIN_APP_ORIGIN=https://example.com` | `npm run build` |
+
+三个应用都用 `VITE_APP_ENV=production`。需要跨子域共享语言设置时，统一设置 `VITE_LOCALE_COOKIE_DOMAIN=example.com`。按各自的 `.env.example` 关闭 mock、访客预览和集成演示。主站使用 `VITE_PRIVATE_PREVIEW=false`、`VITE_SMS_LOGIN_ENABLED=false` 和 `VITE_MODEL_OFFERS_ENABLED=false`。主站和画布的在线支付入口默认关闭，`VITE_PAYMENTS_ENABLED=false`。
+
+将各应用 `dist` 内的文件放入对应目录，先放置主站，再加入画布。管理端单独存放。为便于回退，可在 `/srv/app/releases/` 下按提交建立独立版本目录，用 `www`、`admin` 和 `source` 软链接指向当前版本。
+
+## 首次安装
+
+1. 准备 Docker、支持可选环境文件的 Docker Compose 2.24 或更新版本、PostgreSQL 16 与 Redis 7 镜像。从仓库根目录构建后端运行镜像。
+
+   ```sh
+   docker build -f deploy/app/Dockerfile -t app-runtime:20261218 .
+   ```
+
+2. 将 `deploy/app/compose.yaml` 和可执行的 `deploy/app/init-db.sh` 放到 `/srv/app/`。在 `/srv/app/source/` 内保留仓库相对路径，包含 `applications/hidata_backend/`、`applications/hidata_aiend/`、`applications/shared/`、`deploy/app/database/` 和 `scripts/check_generation_env.py`。容器以 UID 10001 只读挂载该目录，需有读取权限。可在服务目录的 `.env` 中设置 `APP_IMAGE` 和 `APP_REDIS_IMAGE`。
+
+3. 在新环境的源码根目录执行配置生成器，使用实际根域名。它会在目标主机本地创建数据库、缓存、应用、AIEND 和初始管理员配置，目录权限为 700，文件权限为 600。生成器遇到已存在的凭据会退出。随后按下文配置模型服务和私有存储。
+
+   ```sh
+   python3 deploy/app/configure.py deploy/env/hidata_backend.env.example /srv/app/private --domain example.com
+   ```
+
+4. 切换到 `/srv/app`，启动数据库和缓存并初始化。`init-db.sh` 在首次创建 PostgreSQL 数据卷时创建 `app` 用户和同名数据库。初始管理员凭据只传给一次性初始化容器。
+
+   ```sh
+   docker compose up -d --wait postgres redis
+   gateway=$(docker network inspect app_default --format '{{(index .IPAM.Config 0).Gateway}}')
+   test -n "$gateway" && printf 'FORWARDED_ALLOW_IPS=%s\n' "$gateway" >> private/app.env
+   (
+     set -a
+     . ./private/bootstrap.env
+     docker compose run --rm -T --no-deps -e APP_ADMIN_ACCOUNT -e APP_ADMIN_PASSWORD bootstrap
+   )
+   docker compose up -d
+   docker compose ps
+   ```
+
+5. 检查服务状态、管理员登录、用户权限、模型目录、报价、画布保存和作品广场。确认管理员能够登录后，更换初始密码并移除 `private/bootstrap.env`。静态文件、源码和版本控制均应与私有配置目录分开。
+
+## 数据库初始化与升级
+
+新环境只在独立空库中初始化。脚本创建公共、画布、AI 和管理四个业务 schema，共 52 张表和一个权限兼容视图。初始内容包括免费套餐、默认计价策略、HiSpeed 服务商和可选管理员。详见[数据库说明](deploy/app/database/README.md)。
+
+升级同一应用的 v1 库前，单独备份数据库并用 `pg_restore -l` 核对备份目录。暂停新任务并等待已提交任务结束。切换 `source` 后，在 `/srv/app` 执行 `docker compose run --rm -T --no-deps bootstrap`。脚本在事务内升级至 v2，检查模型列和版本，保留账号、权限及历史任务。检查 `hidata_common.app_schema_version` 和应用功能后再切换流量。
+
+## 网关与证书
+
+按[单站网关说明](deploy/nginx/README.md)配置 Nginx。首次申请证书时先加 `--acme-only` 生成 HTTP 配置，准备 `/var/www/app-acme` 下的验证文件目录。为主域、www 及管理域名[签发证书](deploy/certificates/README.md)后，使用以下命令生成账号密码登录模式的 HTTPS 配置。
+
+```sh
+python3 deploy/nginx/render.py --domain example.com --www --admin --port-prefix 28 --password-only --ipv4-only
+```
+
+生成器将配置写到标准输出。安装后确认 `nginx -t` 通过，再平滑重载，检查 HTTPS、登录回跳、画布资源和 API 分流。管理 API 通过管理域名提供。
+
+Nginx 覆写转发地址，应用根据客户端 IP 限制登录与注册频率。公共服务的 `FORWARDED_ALLOW_IPS` 只填写当前 Compose 网络的网关地址，重建网络后复核该值并重新创建相关应用容器。
+
+## 账号与积分
+
+用户可以在主站 `/login` 注册，也可由管理员在管理端 `/users` 创建。账号长度为 3 至 100 个可见字符，不含空白。注册密码为 6 至 128 个字符。管理权限由账号白名单 `ADMIN_ALLOWED_ACCOUNTS` 和用户角色共同控制。新注册用户默认为普通用户，免费套餐初始为 0 积分。管理员可在开户时设置初始积分，后续调整可查阅积分账单。
+
+生成器默认关闭短信、在线充值、支付宝和微信支付。`SMS_AUTH_ENABLED`、`ALIPAY_ENABLED`、`WECHAT_PAY_ENABLED`、`PAYMENT_GATEWAY_REQUIRED`、`PAYMENT_MOCK_ENABLED` 和 `PAYMENT_SANDBOX_ENABLED` 均为 `false`。启用对应功能时，同步配置[后端参数](deploy/env/README.md)、渠道回调、前端开关和网关规则。
+
+## HiSpeed 模型服务
+
+1. 在 [HiSpeed 控制台](https://hispeed.hidata.art/hispeed/accesskey) 选择本项目专属应用并创建应用密钥。主站通过 AIEND 调用 `https://hispeed.hidata.art/api/open/v1`。独立的 `hispeed/` 服务和前端开发者入口按需部署。作为调用方时，前端可保持 `VITE_HISPEED_ENABLED=false`。
+2. 本机开发在 `applications/hidata_aiend/.env` 设置 `HISPEED_API_KEY`，生产环境只在 `/srv/app/private/aiend.env` 填写该项，保留文件中的内部鉴权配置。更新后在服务目录执行 `docker compose up -d --no-deps --force-recreate aiend`。更换上游应用前，等待该应用已受理的任务结束。
+3. 管理端进入「AI 中心 → 模型管理」，点击「同步 HiSpeed 模型」。对应接口为 `POST /api/admin/aiproviders/hispeed/sync`。Celery beat 每 5 分钟安排一次同步。缺少密钥或认证失败会下架在线模型，网络错误时保留上次成功的目录。本地启停和用户可见性设置在同步后保留。停用服务商将暂停该渠道的新任务。
+
+生成菜单支持原生异步生成的对话、图片、视频和音频模型。已有作品可继续查看，旧节点需选择当前应用已授权的模型。
+
+报价会向 HiSpeed 发送提示词和参数。带参考素材时，服务校验文件归属并上传至当前上游应用。单个 AIEND 进程对同一密钥和相同用户路径下内容未变的素材，可在 5 分钟内复用上游文件编号。报价实时查询，提交任务前再次校验素材。生成按报价设置消费上限，按实际扣费回执结算。默认售价倍率为 1，管理员可在后台调整画布的模型倍率。发布前核对两端账户余额、限额与售价。
+
+## 私有素材存储
+
+为本项目准备独立的阿里云 OSS 私有存储桶。允许主站、www 和管理端的实际 HTTPS 来源发起 GET、PUT、HEAD 请求，开启 `Vary: Origin`，按需设置预检缓存。给应用专用 RAM 用户授予项目路径 `hidata_ai/*` 的 `oss:GetObject`、`oss:PutObject` 和 `oss:DeleteObject` 权限。
+
+在 `/srv/app/private/oss.env` 填写实际密钥、地域、存储桶和 HTTPS 地址，文件权限为 600。
+
+```dotenv
+ALIYUN_OSS_ACCESS_KEY_ID=
+ALIYUN_OSS_ACCESS_KEY_SECRET=
+ALIYUN_OSS_PRIVATE=true
+ALIYUN_OSS_REGION=
+ALIYUN_OSS_BUCKET=
+ALIYUN_OSS_ENDPOINT=
+ALIYUN_OSS_DOMAIN=
+ALIYUN_OSS_PUBLIC_ENDPOINT=
+```
+
+使用区域域名时，`ALIYUN_OSS_ENDPOINT` 设为区域服务地址，`ALIYUN_OSS_DOMAIN` 设为带桶名的 HTTPS 地址。使用已绑定至 OSS 并持有有效证书的独立素材域名时，将 `ALIYUN_OSS_PUBLIC_ENDPOINT` 和 `ALIYUN_OSS_DOMAIN` 设为该域名。素材域应与主站会话 Cookie 隔离。页面保存受鉴权的素材路径，访问时按归属签发临时链接。
+
+只有 `common`、`manage` 和 `worker` 加载 `oss.env`。新环境可先验证登录，上传前需完成存储配置。更新后在服务目录执行 `docker compose up -d --no-deps --force-recreate common manage worker`，验证上传、签名读取、缩略图、分段下载和删除。
+
+## 回退
+
+切换版本前，备份站点配置、私有环境和数据库，记录上一版镜像与软链接目标。回退时暂停新任务并等待已提交任务结束，将静态资源与 `source` 链接切回上一版，恢复匹配的镜像和配置，重新创建应用容器，检查端口、登录和权限，再恢复网关。保留数据库与缓存卷。涉及数据库版本变更时，先保全备份后新增的任务和流水，再按独立备份恢复并核对。

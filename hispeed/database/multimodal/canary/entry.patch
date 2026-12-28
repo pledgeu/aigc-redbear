@@ -1,0 +1,18 @@
+--- a/applications/hidata_backend/hidata_common_backend/src/service/open_platform_service.py
++++ b/applications/hidata_backend/hidata_common_backend/src/service/open_platform_service.py
+@@ -415,6 +415,14 @@
+ @measure("admission", "submit")
+-@transaction.atomic
+ def create(caller: Caller, body: GenerationRequest, idempotency_key: str | None, *, request_fingerprint=None, require_chat=False):
++    import os
++    if os.environ.get("HISPEED_MM_ACCOUNT") == str(caller.user_id):
++        from database.multimodal.canary.entry import create as internal_create
++        return internal_create(caller, body, idempotency_key, request_fingerprint=request_fingerprint, require_chat=require_chat)
++    return _legacy_create(caller, body, idempotency_key, request_fingerprint=request_fingerprint, require_chat=require_chat)
++
++
++@transaction.atomic
++def _legacy_create(caller, body, idempotency_key, *, request_fingerprint=None, require_chat=False):
+     request_received_at = REQUEST_STARTED_AT.get() or timezone.now()
+     # The v1 fingerprint predates input_files. An omitted/empty list still replays the original image task.
+     payload = body.model_dump(exclude={"input_files"} if not body.input_files else set())

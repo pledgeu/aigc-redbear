@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="一站式 AI 图片、视频与多模态创作平台" />
+    <title>一站式 AI 视觉创作平台</title>
+    <script>
+      if (window.location.pathname === '/') {
+        document.documentElement.setAttribute('data-landing-entry', 'true')
+      }
+    </script>
+    <style>
+      #initial-rose-loading {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.1), transparent 26%),
+          #050505;
+        color: #fff;
+      }
+
+      html[data-landing-entry='true'] #initial-rose-loading {
+        background:
+          radial-gradient(circle at 60% 42%, rgba(0, 255, 255, 0.09), transparent 24%),
+          radial-gradient(circle at 72% 50%, rgba(255, 0, 255, 0.08), transparent 30%),
+          #050505;
+      }
+
+      html[data-landing-entry='true'] #initial-rose-loading svg {
+        width: min(42vw, 420px);
+        height: min(42vw, 420px);
+        opacity: 0.16;
+      }
+
+      #initial-rose-loading svg {
+        width: 176px;
+        height: 176px;
+        overflow: visible;
+        animation: initial-rose-spin 28s linear infinite;
+      }
+
+      #initial-rose-loading path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 4.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.36;
+        stroke-dasharray: 38 22;
+        animation: initial-rose-dash 1.5s ease-in-out infinite;
+      }
+
+      @keyframes initial-rose-spin {
+        to {
+          transform: rotate(-360deg);
+        }
+      }
+
+      @keyframes initial-rose-dash {
+        50% {
+          stroke-dashoffset: -60;
+          opacity: 0.9;
+        }
+        100% {
+          stroke-dashoffset: -120;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="initial-rose-loading" aria-label="页面加载中">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M 79.04 50.00 L 78.31 55.61 L 76.14 60.88 L 72.63 65.50 L 67.98 69.18 L 62.51 71.65 L 56.62 72.73 L 50.70 72.34 L 45.14 70.53 L 40.31 67.45 L 36.43 63.35 L 33.72 58.58 L 32.28 53.54 L 32.08 48.66 L 33.00 44.32 L 34.89 40.86 L 37.47 38.52 L 40.37 37.45 L 43.19 37.67 L 45.52 39.08 L 47.03 41.45 L 47.42 44.44 L 46.58 47.62 L 44.58 50.51 L 41.63 52.64 L 38.07 53.59 L 34.34 53.09 L 30.93 51.03 L 28.34 47.47 L 27.01 42.67 L 27.25 37.02 L 29.23 31.11 L 32.98 25.59 L 38.34 21.15 L 44.91 18.41 L 52.05 17.87 L 59.00 19.78 L 64.94 24.13 L 69.14 30.62 L 71.03 38.66 L 70.23 47.39 L 66.53 55.78 L 60.22 62.69 L 51.89 67.06 L 42.41 67.94 L 32.87 64.90 L 24.50 58.02 L 18.54 47.90 L 16.08 35.47 L 17.85 22.07 L 24.10 9.37 L 34.52 -0.84 L 48.22 -6.99 L 63.76 -7.99 L 79.22 -3.31 L 92.35 6.98 L 100.98 21.81 L 103.33 39.53 L 98.44 58.00 L 86.20 74.79 L 68.37 87.33 L 47.23 93.43 L 25.45 91.55 L 5.76 81.33 L -9.19 63.63 L -16.95 40.08 L -16.07 13.41 L -6.00 -13.02 L 12.85 -35.57 L 38.15 -50.75 L 66.56 -55.96 L 94.08 -50.02 L 116.56 -32.58 L 130.26 -5.95 L 132.64 26.29 L 122.02 59.50 L 98.90 88.66 L 66.22 109.08 L 28.27 116.54 L -9.87 109.01 L -42.80 86.42 L -65.36 51.78 L -73.14 10.39 L -63.65 -31.81 L -37.56 -68.00 L 1.46 -92.11 L 47.03 -99.49 L 92.29 -88.16 L 129.69 -57.55 L 153.80 -13.02 L 160.07 37.53 L 146.25 86.67 L 111.60 126.18 L 62.61 150.22 L 8.37 155.18 L -43.14 139.01 L -83.12 100.12 L -105.94 46.71 L -108.30 -11.25 L -88.37 -65.23 L -44.51 -105.69 L 14.21 -126.84 L 76.68 -126.32 L 133.45 -101.17 L 174.18 -51.32 L 193.04 13.73 L 188.16 81.86 L 156.95 142.40 L 98.83 183.98 L 24.58 200.95" />
+      </svg>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

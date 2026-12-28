@@ -1,0 +1,11 @@
+[Unit]
+Description=Check application TLS renewal and loaded certificates every hour
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=600
+Persistent=true
+Unit=app-tls-renew.service
+
+[Install]
+WantedBy=timers.target

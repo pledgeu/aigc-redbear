@@ -1,0 +1,258 @@
+from applications.hidata_aiend.src.config.env import get_env
+
+
+def _get_bool(key: str, default: bool) -> bool:
+    raw_value = get_env(key)
+    if raw_value is None:
+        return default
+
+    normalized_value = raw_value.strip().lower()
+    if normalized_value in {"1", "true", "yes", "on"}:
+        return True
+    if normalized_value in {"0", "false", "no", "off"}:
+        return False
+
+    raise ValueError(f"{key}必须是布尔值")
+
+
+class Settings:
+    """
+    AI Engine 配置
+    """
+
+    APP_ENV = get_env("APP_ENV", "production")
+    INTEGRATION_MOCK_ENABLED = _get_bool("INTEGRATION_MOCK_ENABLED", False)
+
+    # ---阿里百炼---
+    ALIBAILIAN_ENDPOINT = get_env("ALIBAILIAN_ENDPOINT")
+    ALIBAILIAN_API_KEY = get_env("ALIBAILIAN_API_KEY")
+    # Happyhorse 1.0
+    ALIBAILIAN_HAPPYHORSE_1_0_T2V_MODEL = get_env("ALIBAILIAN_HAPPYHORSE_1_0_T2V_MODEL")
+    ALIBAILIAN_HAPPYHORSE_1_0_I2V_MODEL = get_env("ALIBAILIAN_HAPPYHORSE_1_0_I2V_MODEL")
+    ALIBAILIAN_HAPPYHORSE_1_0_R2V_MODEL = get_env("ALIBAILIAN_HAPPYHORSE_1_0_R2V_MODEL")
+    ALIBAILIAN_HAPPYHORSE_1_0_VIDEO_EDIT_MODEL = get_env(
+        "ALIBAILIAN_HAPPYHORSE_1_0_VIDEO_EDIT_MODEL"
+    )
+    # Happyhorse 1.1
+    ALIBAILIAN_HAPPYHORSE_1_1_T2V_MODEL = get_env("ALIBAILIAN_HAPPYHORSE_1_1_T2V_MODEL")
+    ALIBAILIAN_HAPPYHORSE_1_1_I2V_MODEL = get_env("ALIBAILIAN_HAPPYHORSE_1_1_I2V_MODEL")
+    ALIBAILIAN_HAPPYHORSE_1_1_R2V_MODEL = get_env("ALIBAILIAN_HAPPYHORSE_1_1_R2V_MODEL")
+    # Qwen Image 3.0
+    ALIBAILIAN_QWEN_IMAGE_3_0_MODEL = get_env("ALIBAILIAN_QWEN_IMAGE_3_0_MODEL")
+    # Qwen Image 3.0 Pro
+    ALIBAILIAN_QWEN_IMAGE_3_0_PRO_MODEL = get_env("ALIBAILIAN_QWEN_IMAGE_3_0_PRO_MODEL")
+    # Z-image-turbo
+    ALIBAILIAN_Z_IMAGE_TURBO_MODEL = get_env("ALIBAILIAN_Z_IMAGE_TURBO_MODEL")
+    # 可灵AI V3.0 Omni
+    ALIBAILIAN_KELING_OMNI_3_0_MODEL = get_env("ALIBAILIAN_KELING_OMNI_3_0_MODEL")
+    # 可灵AI V3
+    ALIBAILIAN_KELING_VIDEO_3_0_MODEL = get_env("ALIBAILIAN_KELING_VIDEO_3_0_MODEL")
+    # Vidu
+    ALIBAILIAN_VIDU_MODEL = get_env("ALIBAILIAN_VIDU_MODEL")
+    # Vidu2 fast
+    ALIBAILIAN_VIDU2_FAST_MODEL = get_env("ALIBAILIAN_VIDU2_FAST_MODEL")
+    # Vidu2 pro
+    ALIBAILIAN_VIDU2_PRO_MODEL = get_env("ALIBAILIAN_VIDU2_PRO_MODEL")
+    # Vidu3 fast
+    ALIBAILIAN_VIDU3_FAST_MODEL = get_env("ALIBAILIAN_VIDU3_FAST_MODEL")
+    # Wan2.2-animate-mix
+    ALIBAILIAN_WAN2_2_ANIMATE_MIX_MODEL = get_env("ALIBAILIAN_WAN2_2_ANIMATE_MIX_MODEL")
+
+    # ---字节跳动---
+    # 火山引擎
+    HUOSHANYINQING_ACCESS_KEY_ID = get_env("HUOSHANYINQING_ACCESS_KEY_ID")
+    HUOSHANYINQING_SECRET_ACCESS_KEY = get_env("HUOSHANYINQING_SECRET_ACCESS_KEY")
+    HUOSHANYINQING_API_KEY_ID = get_env("HUOSHANYINQING_API_KEY_ID")
+    HUOSHANYINQING_API_KEY_SECRET = get_env("HUOSHANYINQING_API_KEY_SECRET")
+
+    # 火山方舟
+    HUOSHANFANGZHOU_ENDPOINT = get_env("HUOSHANFANGZHOU_ENDPOINT")
+    HUOSHANFANGZHOU_API_KEY = get_env("HUOSHANFANGZHOU_API_KEY")
+    HUOSHANFANGZHOU_ASSET_ENDPOINT = get_env("HUOSHANFANGZHOU_ASSET_ENDPOINT")
+    HUOSHANFANGZHOU_ASSET_REGION = get_env("HUOSHANFANGZHOU_ASSET_REGION")
+    HUOSHANFANGZHOU_ASSET_PROJECT_NAME = get_env("HUOSHANFANGZHOU_ASSET_PROJECT_NAME")
+    HUOSHANFANGZHOU_ASSET_TIMEOUT_SECONDS = get_env(
+        "HUOSHANFANGZHOU_ASSET_TIMEOUT_SECONDS"
+    )
+    HUOSHANFANGZHOU_VOICE_API_KEY = get_env("HUOSHANFANGZHOU_VOICE_API_KEY")
+    # Doubao-Seed-2.1-pro
+    HUOSHANFANGZHOU_DOUBAO_SEED_2_1_PRO_MODEL = get_env(
+        "HUOSHANFANGZHOU_DOUBAO_SEED_2_1_PRO_MODEL"
+    )
+    HUOSHANFANGZHOU_DOUBAO_SEEDREAM_5_5_MODEL = get_env(
+        "HUOSHANFANGZHOU_DOUBAO_SEEDREAM_5_5_MODEL", "doubao-seedream-5-5-261028"
+    )
+    # Doubao-Seedream 5.0 Lite
+    HUOSHANFANGZHOU_DOUBAO_SEEDREAM_5_0_LITE_MODEL = get_env(
+        "HUOSHANFANGZHOU_DOUBAO_SEEDREAM_5_0_LITE_MODEL"
+    )
+    # Doubao-Seedance-2-0-260128
+    HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_0_MODEL = get_env(
+        "HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_0_MODEL"
+    )
+    # Doubao-Seedance-2-0-fast-260128
+    HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_0_FAST_MODEL = get_env(
+        "HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_0_FAST_MODEL"
+    )
+    # Doubao-Seedance-2-0-mini-260615
+    HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_0_MINI_MODEL = get_env(
+        "HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_0_MINI_MODEL"
+    )
+    # Doubao-seed-tts-2.0
+    HUOSHANFANGZHOU_DOUBAO_SEED_TTS_2_0_MODEL = get_env(
+        "HUOSHANFANGZHOU_DOUBAO_SEED_TTS_2_0_MODEL"
+    )
+    # Doubao-Seed-2.1-icl-2.0
+    HUOSHANFANGZHOU_DOUBAO_SEED_ICL_2_0_MODEL = get_env(
+        "HUOSHANFANGZHOU_DOUBAO_SEED_ICL_2_0_MODEL"
+    )
+    # Doubao-Seedance-2-5-260628
+    HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_5_MODEL = get_env(
+        "HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_5_MODEL"
+    )
+
+    # ---可灵---
+    KELING_ENDPOINT = get_env("KELING_ENDPOINT")
+    KELING_API_KEY = get_env("KELING_API_KEY")
+    # Kling 3.0
+    KELING_VIDEO_3_0_MODEL = get_env("KELING_VIDEO_3_0_MODEL")
+    # Kling 3.0 Image
+    KELING_IMAGE_3_0_MODEL = get_env("KELING_IMAGE_3_0_MODEL")
+    KELING_POLL_TIMEOUT_SECONDS = get_env("KELING_POLL_TIMEOUT_SECONDS")
+
+    # ---MiniMax---
+    MINIMAX_ENDPOINT = get_env("MINIMAX_ENDPOINT")
+    MINIMAX_API_KEY = get_env("MINIMAX_API_KEY")
+    MINIMAX_TOKEN_PLAN_KEY = get_env("MINIMAX_TOKEN_PLAN_KEY")
+    MINIMAX_H3_MODEL = get_env("MINIMAX_H3_MODEL", "MiniMax-H3")
+    MINIMAX_POLL_TIMEOUT_SECONDS = get_env("MINIMAX_POLL_TIMEOUT_SECONDS")
+
+    # ---枭毅 API---
+    OSPREY_ENDPOINT = get_env("OSPREY_ENDPOINT", "https://open.ospreyai.cn")
+    OSPREY_API_KEY = get_env("OSPREY_API_KEY")
+    OSPREY_MINIMAX_H3_MODEL = get_env("OSPREY_MINIMAX_H3_MODEL", "MiniMax-H3")
+    OSPREY_POLL_TIMEOUT_SECONDS = get_env("OSPREY_POLL_TIMEOUT_SECONDS", "1800")
+
+    # ---中国移动---
+    # 移动云
+    ECLOUD_ACCESS_KEY_ID = get_env("ECLOUD_ACCESS_KEY_ID")
+    ECLOUD_SECRET_KEY = get_env("ECLOUD_SECRET_KEY")
+    ECLOUD_POOL_ID = get_env("ECLOUD_POOL_ID")
+    # MOMA
+    MOMA_ENDPOINT = get_env("MOMA_ENDPOINT")
+    MOMA_API_KEY = get_env("MOMA_API_KEY")
+    # MOMA Doubao-Seedance 2.0
+    MOMA_DOUBAO_SEEDANCE_2_0_MODEL = get_env("MOMA_DOUBAO_SEEDANCE_2_0_MODEL")
+    MOMA_POLL_TIMEOUT_SECONDS = get_env("MOMA_POLL_TIMEOUT_SECONDS")
+
+    # ---Moonshot---
+    MOONSHOT_ENDPOINT = get_env("MOONSHOT_ENDPOINT")
+    MOONSHOT_API_KEY = get_env("MOONSHOT_API_KEY")
+    # Kimi K3
+    MOONSHOT_KIMI_K3_MODEL = get_env("MOONSHOT_KIMI_K3_MODEL")
+
+    # ---Oasis---
+    OASIS_ENDPOINT = get_env("OASIS_ENDPOINT")
+    OASIS_API_KEY = get_env("OASIS_API_KEY")
+    OASIS_DOUBAO_SEEDANCE_2_0_MODEL = get_env("OASIS_DOUBAO_SEEDANCE_2_0_MODEL")
+    OASIS_POLL_TIMEOUT_SECONDS = get_env("OASIS_POLL_TIMEOUT_SECONDS")
+
+    # ---OpenAI---
+    OPENAI_ENDPOINT = get_env("OPENAI_ENDPOINT")
+    OPENAI_API_KEY = get_env("OPENAI_API_KEY")
+
+    # ---SpaceX AI---
+    SPACEXAI_ENDPOINT = get_env("SPACEXAI_ENDPOINT")
+    SPACEXAI_API_KEY = get_env("SPACEXAI_API_KEY")
+    SPACEXAI_PROXY = get_env("SPACEXAI_PROXY")
+    SPACEXAI_GROK_IMAGE_MODEL = get_env("SPACEXAI_GROK_IMAGE_MODEL")
+    SPACEXAI_GROK_IMAGE_QUALITY_MODEL = get_env("SPACEXAI_GROK_IMAGE_QUALITY_MODEL")
+    SPACEXAI_GROK_VIDEO_MODEL = get_env("SPACEXAI_GROK_VIDEO_MODEL")
+    SPACEXAI_POLL_TIMEOUT_SECONDS = get_env("SPACEXAI_POLL_TIMEOUT_SECONDS")
+
+    # ---Wavespeed---
+    WAVESPEED_ENDPOINT = get_env("WAVESPEED_ENDPOINT")
+    WAVESPEED_API_KEY = get_env("WAVESPEED_API_KEY")
+    # GPT Image 2
+    WAVESPEED_GPT_TEXT_TO_IMAGE_MODEL = get_env("WAVESPEED_GPT_TEXT_TO_IMAGE_MODEL")
+    WAVESPEED_GPT_IMAGE_EDIT_MODEL = get_env("WAVESPEED_GPT_IMAGE_EDIT_MODEL")
+    # Nano Banana
+    WAVESPEED_NANO_BANANA_TEXT_TO_IMAGE_MODEL = get_env(
+        "WAVESPEED_NANO_BANANA_TEXT_TO_IMAGE_MODEL"
+    )
+    WAVESPEED_NANO_BANANA_IMAGE_EDIT_MODEL = get_env(
+        "WAVESPEED_NANO_BANANA_IMAGE_EDIT_MODEL"
+    )
+    WAVESPEED_NANO_BANANA_TWO_TEXT_TO_IMAGE_MODEL = get_env(
+        "WAVESPEED_NANO_BANANA_TWO_TEXT_TO_IMAGE_MODEL"
+    )
+    WAVESPEED_NANO_BANANA_TWO_IMAGE_EDIT_MODEL = get_env(
+        "WAVESPEED_NANO_BANANA_TWO_IMAGE_EDIT_MODEL"
+    )
+    WAVESPEED_NANO_BANANA_PRO_TEXT_TO_IMAGE_MODEL = get_env(
+        "WAVESPEED_NANO_BANANA_PRO_TEXT_TO_IMAGE_MODEL"
+    )
+    WAVESPEED_NANO_BANANA_PRO_IMAGE_EDIT_MODEL = get_env(
+        "WAVESPEED_NANO_BANANA_PRO_IMAGE_EDIT_MODEL"
+    )
+    # Grok 2 Image
+    WAVESPEED_GROK_2_IMAGE_MODEL = get_env("WAVESPEED_GROK_2_IMAGE_MODEL")
+
+    # ---Dify---
+    DIFY_ENDPOINT = get_env("DIFY_ENDPOINT")
+    DIFY_API_KEY = get_env("DIFY_API_KEY")
+
+    HIDATA_RELEASE = get_env("HIDATA_RELEASE", "unknown").strip()
+    HUOSHANFANGZHOU_ACCESS_KEY_ID = get_env(
+            "HUOSHANFANGZHOU_ACCESS_KEY_ID",
+            "",
+        )
+    HUOSHANFANGZHOU_SECRET_ACCESS_KEY = get_env(
+            "HUOSHANFANGZHOU_SECRET_ACCESS_KEY",
+            "",
+        )
+    HUOSHANFANGZHOU_REGION = get_env(
+            "HUOSHANFANGZHOU_REGION",
+            "cn-beijing",
+        )
+    ECLOUD_HTTPS_PROXY = get_env("ECLOUD_HTTPS_PROXY", "")
+    HUOSHANFANGZHOU_DOUBAO_SEEDREAM_5_0_PRO_MODEL = get_env(
+            "HUOSHANFANGZHOU_DOUBAO_SEEDREAM_5_0_PRO_MODEL",
+            "doubao-seedream-5-0-pro-260628",
+        )
+    WAVESPEED_GPT_IMAGE_2_5_TEXT_TO_IMAGE_MODEL = get_env(
+            "WAVESPEED_GPT_IMAGE_2_5_TEXT_TO_IMAGE_MODEL"
+        )
+    WAVESPEED_GPT_IMAGE_2_5_IMAGE_EDIT_MODEL = get_env(
+            "WAVESPEED_GPT_IMAGE_2_5_IMAGE_EDIT_MODEL"
+        )
+    ECLOUD_HTTPS_PROXY = get_env("ECLOUD_HTTPS_PROXY", "")
+    KELING_VIDEO_4_0_MODEL = get_env("KELING_VIDEO_4_0_MODEL", "kling-4.0")
+    MINIMAX_H3_API_KEY = get_env("MINIMAX_H3_API_KEY", "")
+    MOONSHOT_KIMI_K31_PRO_MODEL = get_env("MOONSHOT_KIMI_K31_PRO_MODEL", "kimi-k3.1-pro")
+    RAYIX_ENDPOINT = get_env("RAYIX_ENDPOINT", "https://open-api.ruiyiqx.com/rxai/open")
+    RAYIX_API_KEY = get_env("RAYIX_API_KEY", "")
+    RAYIX_MINIMAX_H3_API_KEY = get_env("RAYIX_MINIMAX_H3_API_KEY", "")
+    RAYIX_POLL_TIMEOUT_SECONDS = get_env("RAYIX_POLL_TIMEOUT_SECONDS", "1800")
+
+
+settings = Settings()
+
+
+def validate_runtime_settings() -> None:
+    environment = str(settings.APP_ENV or "production").strip().lower()
+    if environment not in {
+        "development",
+        "integration",
+        "test",
+        "staging",
+        "production",
+    }:
+        raise RuntimeError(
+            "APP_ENV must be development, integration, test, staging, or production"
+        )
+    if (
+        environment in {"integration", "staging", "production"}
+        and settings.INTEGRATION_MOCK_ENABLED
+    ):
+        raise RuntimeError(f"INTEGRATION_MOCK_ENABLED must be false in {environment}")

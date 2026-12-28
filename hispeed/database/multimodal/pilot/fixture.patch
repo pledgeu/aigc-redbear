@@ -1,0 +1,16 @@
+--- a/applications/hidata_backend/hidata_common_backend/tests/test_generation_poll_schedule.py
++++ b/applications/hidata_backend/hidata_common_backend/tests/test_generation_poll_schedule.py
+@@ -18,4 +18,5 @@
+     dispatch_status = models.CharField(max_length=32, default="pending")
+     progress = models.IntegerField(default=5)
++    pricing_snapshot = models.JSONField(default=dict)
+     result_summary = models.JSONField(default=dict)
+     provider_task_id = models.CharField(max_length=255, null=True)
+--- a/applications/hidata_backend/hidata_common_backend/tests/test_provider_failover_lease.py
++++ b/applications/hidata_backend/hidata_common_backend/tests/test_provider_failover_lease.py
+@@ -29,4 +29,5 @@
+ 
+     task_manager.filter.assert_called_once_with(
++        service.GenerationMapper.LEGACY,
+         id=execution.task.id, status='processing', started_at=execution.task.started_at,
+     )

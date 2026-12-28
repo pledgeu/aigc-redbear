@@ -1,0 +1,641 @@
+# Provider-qualified registry with explicit production defaults and opt-in routing.
+schema_version: 2
+models:
+  text:
+    azure_openai:
+      gpt-6-astra:
+        model_env: AZURE_OPENAI_GPT_6_ASTRA_DEPLOYMENT
+    huoshanfangzhou:
+      doubao-seed-2-1-pro:
+        model_env: HUOSHANFANGZHOU_DOUBAO_SEED_2_1_PRO_MODEL
+    moonshot:
+      kimi-k3:
+        model_env: MOONSHOT_KIMI_K3_MODEL
+      kimi-k3.1-pro:
+        model_env: MOONSHOT_KIMI_K31_PRO_MODEL
+        model_default: kimi-k3.1-pro
+  image:
+    apiyi:
+      grok-image:
+        model_env: APIYI_GROK_IMAGINE_IMAGE_MODEL
+        model_default: grok-imagine-image
+      grok-image-quality:
+        model_env: APIYI_GROK_IMAGINE_IMAGE_QUALITY_MODEL
+        model_default: grok-imagine-image-quality
+      grok-image-2-0:
+        model_env: APIYI_GROK_IMAGINE_IMAGE_2_0_MODEL
+        model_default: grok-imagine-image-2.0
+      gpt-image-2-6-text-to-image:
+        model_env: APIYI_GPT_IMAGE_2_6_MODEL
+        model_default: gpt-image-2.6-flare
+      gpt-image-2-6-image-edit:
+        model_env: APIYI_GPT_IMAGE_2_6_MODEL
+        model_default: gpt-image-2.6-flare
+      gpt-image-2-text-to-image:
+        model_env: APIYI_GPT_IMAGE_2_MODEL
+        model_default: gpt-image-2
+      gpt-image-2-image-edit:
+        model_env: APIYI_GPT_IMAGE_2_MODEL
+        model_default: gpt-image-2
+      gpt-image-2-5-text-to-image:
+        model_env: APIYI_GPT_IMAGE_2_5_MODEL
+        model_default: gpt-image-2.5-flare
+      gpt-image-2-5-image-edit:
+        model_env: APIYI_GPT_IMAGE_2_5_MODEL
+        model_default: gpt-image-2.5-flare
+      nano-banana-2-text-to-image:
+        model_env: APIYI_NANO_BANANA_2_MODEL
+        model_default: gemini-3.1-flash-image-preview
+      nano-banana-2-image-edit:
+        model_env: APIYI_NANO_BANANA_2_MODEL
+        model_default: gemini-3.1-flash-image-preview
+      nano-banana-pro-text-to-image:
+        model_env: APIYI_NANO_BANANA_PRO_MODEL
+        model_default: gemini-3-pro-image-preview
+      nano-banana-pro-image-edit:
+        model_env: APIYI_NANO_BANANA_PRO_MODEL
+        model_default: gemini-3-pro-image-preview
+      nano-banana-2-1-text-to-image:
+        model_env: APIYI_NANO_BANANA_2_1_MODEL
+        model_default: gemini-nano-banana-2.1
+      nano-banana-2-1-image-edit:
+        model_env: APIYI_NANO_BANANA_2_1_MODEL
+        model_default: gemini-nano-banana-2.1
+    azure_openai:
+      azure-gpt-image-2-text-to-image:
+        model_env: AZURE_OPENAI_GPT_IMAGE_2_DEPLOYMENT
+      azure-gpt-image-2-image-edit:
+        model_env: AZURE_OPENAI_GPT_IMAGE_2_DEPLOYMENT
+      azure-gpt-image-2-5-text-to-image:
+        model_env: AZURE_OPENAI_GPT_IMAGE_2_5_DEPLOYMENT
+      azure-gpt-image-2-5-image-edit:
+        model_env: AZURE_OPENAI_GPT_IMAGE_2_5_DEPLOYMENT
+      gpt-image-2-text-to-image:
+        model_env: AZURE_OPENAI_IMAGE_2_DEPLOYMENT
+        model_default: gpt-image-2
+      gpt-image-2-image-edit:
+        model_env: AZURE_OPENAI_IMAGE_2_DEPLOYMENT
+        model_default: gpt-image-2
+      gpt-image-2-5-text-to-image:
+        model_env: AZURE_OPENAI_IMAGE_2_5_DEPLOYMENT
+        model_default: gpt-image-2.5-flare
+      gpt-image-2-5-image-edit:
+        model_env: AZURE_OPENAI_IMAGE_2_5_DEPLOYMENT
+        model_default: gpt-image-2.5-flare
+    tencent_tokenhub:
+      hy-image-3-0:
+        model_env: TENCENT_TOKENHUB_HY_IMAGE_3_0_MODEL
+      hy-image-3-5-preview:
+        model_env: TENCENT_TOKENHUB_HY_IMAGE_3_5_MODEL
+    keling:
+      kling-image-3-0:
+        model_env: KELING_IMAGE_3_0_MODEL
+    huoshanfangzhou:
+      doubao-seedream-5-5:
+        model_env: HUOSHANFANGZHOU_DOUBAO_SEEDREAM_5_5_MODEL
+        model_default: doubao-seedream-5-5-261028
+      doubao-seedream-5-0-lite:
+        model_env: HUOSHANFANGZHOU_DOUBAO_SEEDREAM_5_0_LITE_MODEL
+      doubao-seedream-5-0-pro:
+        model_env: HUOSHANFANGZHOU_DOUBAO_SEEDREAM_5_0_PRO_MODEL
+    wavespeed:
+      ws-image-upscale-crisp:
+        model_env: WAVESPEED_IMAGE_UPSCALE_CRISP_MODEL
+      ws-image-edit-qwen:
+        model_env: WAVESPEED_IMAGE_EDIT_QWEN_MODEL
+      ws-image-erase:
+        model_env: WAVESPEED_IMAGE_ERASE_MODEL
+      ws-image-outpaint:
+        model_env: WAVESPEED_IMAGE_OUTPAINT_MODEL
+      ws-image-layered:
+        model_env: WAVESPEED_IMAGE_LAYERED_MODEL
+      ws-image-remove-background:
+        model_env: WAVESPEED_IMAGE_REMOVE_BACKGROUND_MODEL
+      gpt-image-2-text-to-image:
+        model_env: WAVESPEED_GPT_TEXT_TO_IMAGE_MODEL
+      gpt-image-2-image-edit:
+        model_env: WAVESPEED_GPT_IMAGE_EDIT_MODEL
+      gpt-image-2-5-text-to-image:
+        model_env: WAVESPEED_GPT_IMAGE_2_5_TEXT_TO_IMAGE_MODEL
+      gpt-image-2-5-image-edit:
+        model_env: WAVESPEED_GPT_IMAGE_2_5_IMAGE_EDIT_MODEL
+      nano-banana-text-to-image:
+        model_env: WAVESPEED_NANO_BANANA_TEXT_TO_IMAGE_MODEL
+      nano-banana-image-edit:
+        model_env: WAVESPEED_NANO_BANANA_IMAGE_EDIT_MODEL
+      nano-banana-2-text-to-image:
+        model_env: WAVESPEED_NANO_BANANA_TWO_TEXT_TO_IMAGE_MODEL
+      nano-banana-2-image-edit:
+        model_env: WAVESPEED_NANO_BANANA_TWO_IMAGE_EDIT_MODEL
+      nano-banana-pro-text-to-image:
+        model_env: WAVESPEED_NANO_BANANA_PRO_TEXT_TO_IMAGE_MODEL
+      nano-banana-pro-image-edit:
+        model_env: WAVESPEED_NANO_BANANA_PRO_IMAGE_EDIT_MODEL
+      grok-2-image:
+        model_env: WAVESPEED_GROK_2_IMAGE_MODEL
+      ws-grok-image-2-0-edit:
+        model_env: WAVESPEED_GROK_IMAGINE_IMAGE_V2_0_MODEL
+        model_default: x-ai/grok-imagine-image-v2.0
+      ws-grok-image-2-0:
+        model_env: WAVESPEED_GROK_IMAGINE_IMAGE_V2_0_MODEL
+        model_default: x-ai/grok-imagine-image-v2.0
+      ws-grok-image:
+        model_env: WAVESPEED_GROK_IMAGINE_IMAGE_MODEL
+        model_default: x-ai/grok-imagine-image
+      ws-grok-image-quality:
+        model_env: WAVESPEED_GROK_IMAGINE_IMAGE_QUALITY_MODEL
+        model_default: x-ai/grok-imagine-image-quality
+      midjourney-text-to-image:
+        model_env: WAVESPEED_MIDJOURNEY_MODEL
+        model_default: midjourney/text-to-image
+      midjourney-image-edit:
+        model_env: WAVESPEED_MIDJOURNEY_MODEL
+        model_default: midjourney/text-to-image
+      nano-banana-2-1-text-to-image:
+        model_env: WAVESPEED_NANO_BANANA_21_TEXT_TO_IMAGE_MODEL
+        model_default: google/nano-banana-2.1/text-to-image
+      nano-banana-2-1-image-edit:
+        model_env: WAVESPEED_NANO_BANANA_21_IMAGE_EDIT_MODEL
+        model_default: google/nano-banana-2.1/edit
+      muse-image-text-to-image:
+        model_env: WAVESPEED_MUSE_IMAGE_TEXT_TO_IMAGE_MODEL
+        model_default: meta/muse-image/text-to-image
+      muse-image-image-edit:
+        model_env: WAVESPEED_MUSE_IMAGE_IMAGE_EDIT_MODEL
+        model_default: meta/muse-image/edit
+      ws-image-upscale:
+        model_env: WAVESPEED_IMAGE_UPSCALE_MODEL
+        model_default: wavespeed-ai/image-upscaler
+    alibailian:
+      qwen-image-3-0:
+        model_env: ALIBAILIAN_QWEN_IMAGE_3_0_MODEL
+      qwen-image-3-0-pro:
+        model_env: ALIBAILIAN_QWEN_IMAGE_3_0_PRO_MODEL
+      z-image-turbo:
+        model_env: ALIBAILIAN_Z_IMAGE_TURBO_MODEL
+      vidu-image:
+        model_env: ALIBAILIAN_VIDU_MODEL
+      vidu2-fast:
+        model_env: ALIBAILIAN_VIDU2_FAST_MODEL
+      vidu2-pro:
+        model_env: ALIBAILIAN_VIDU2_PRO_MODEL
+      vidu3-fast:
+        model_env: ALIBAILIAN_VIDU3_FAST_MODEL
+    tencent_vod:
+      hy-image-3-0:
+        model_env: TENCENT_VOD_HY_IMAGE_3_0_MODEL
+        model_default: Hunyuan:3.0
+      hy-image-3-5-preview:
+        model_env: TENCENT_VOD_HY_IMAGE_3_5_MODEL
+        model_default: Hunyuan:3.5-preview
+      wand-vega-image-lite:
+        model_env: TENCENT_VOD_WAND_IMAGE_LITE_MODEL
+        model_default: wand-vega-image:1.0-lite
+      wand-vega-image-flash:
+        model_env: TENCENT_VOD_WAND_IMAGE_FLASH_MODEL
+        model_default: wand-vega-image:1.0-flash
+      wand-vega-image-pro:
+        model_env: TENCENT_VOD_WAND_IMAGE_PRO_MODEL
+        model_default: wand-vega-image:1.0-pro
+  video:
+    dreamkey:
+      dreamkey-seedance-2-5:
+        model_env: DREAMKEY_SEEDANCE_25_MODEL
+        model_default: doubao-seedance-2-5-260628
+    token6688_video_stable:
+      token6688-stable-happywan:
+        model_env: TOKEN6688_STABLE_HAPPYWAN_MODEL
+        model_default: happywan
+      token6688-stable-seedance-2-0:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_0_MODEL
+        model_default: seedance-2-0-official
+      token6688-stable-seedance-2-0-fast:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_0_FAST_MODEL
+        model_default: seedance-2-0-official
+      token6688-stable-seedance-2-0-mini:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_0_MINI_MODEL
+        model_default: seedance-2-0-official
+      token6688-stable-seedance-2-0-promo-fast:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_0_PROMO_FAST_MODEL
+        model_default: seedance-2-0-promo
+      token6688-stable-seedance-2-0-promo-mini:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_0_PROMO_MINI_MODEL
+        model_default: seedance-2-0-promo
+      token6688-stable-seedance-2-0-special-full:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_0_SPECIAL_FULL_MODEL
+        model_default: seedance-2-0-special
+      token6688-stable-seedance-2-0-special-fast:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_0_SPECIAL_FAST_MODEL
+        model_default: seedance-2-0-special
+      token6688-stable-seedance-2-0-special-mini:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_0_SPECIAL_MINI_MODEL
+        model_default: seedance-2-0-special
+      token6688-stable-seedance-2-0-manju-special:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_0_MANJU_SPECIAL_MODEL
+        model_default: seedance-2-0-manju-special
+      token6688-stable-seedance-2-5-special:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_5_SPECIAL_MODEL
+        model_default: seedance-2-5-special
+      token6688-stable-seedance-2-5-special-flash:
+        model_env: TOKEN6688_STABLE_SEEDANCE_2_5_SPECIAL_FLASH_MODEL
+        model_default: seedance-2-5-special
+    token6688_video:
+      token6688-kling-v4:
+        model_env: TOKEN6688_KLING_V4_MODEL
+        model_default: kling-v4
+      token6688-mu-video:
+        model_env: TOKEN6688_MU_VIDEO_MODEL
+        model_default: mu-video
+      token6688-seedance-2-0-manju-special:
+        model_env: TOKEN6688_SEEDANCE_2_0_MANJU_SPECIAL_MODEL
+        model_default: seedance-2-0-manju-special
+      token6688-seedance-2-5-promo:
+        model_env: TOKEN6688_SEEDANCE_2_5_PROMO_MODEL
+        model_default: seedance-2-5-promo
+      token6688-seedance-2-5-special:
+        model_env: TOKEN6688_SEEDANCE_2_5_SPECIAL_MODEL
+        model_default: seedance-2-5-special
+      token6688-viduq4:
+        model_env: TOKEN6688_VIDUQ4_MODEL
+        model_default: viduq4
+      token6688-wan-3-0:
+        model_env: TOKEN6688_WAN_3_0_MODEL
+        model_default: wan-3-0
+    token6688:
+      magi-2:
+        model_env: TOKEN6688_MAGI_2_MODEL
+        model_default: magi-2
+      magi-2-special:
+        model_env: TOKEN6688_MAGI_2_SPECIAL_MODEL
+        model_default: magi-2-special
+    xiaojuzi:
+      xiaojuzi-seedance-2-5-stable:
+        model_env: XIAOJUZI_SEEDANCE_2_5_STABLE_MODEL
+        model_default: 稳定seedance-2.5
+      xiaojuzi-seedance-2-5-480p-a1:
+        model_env: XIAOJUZI_SEEDANCE_2_5_A1_MODEL
+        model_default: 特价seedance-2.5-480p-A1
+      xiaojuzi-seedance-2-5-c3:
+        model_env: XIAOJUZI_SEEDANCE_2_5_C3_MODEL
+        model_default: vip-seedance-2.5-c3
+      xiaojuzi-seedance-2-5-full:
+        model_env: XIAOJUZI_SEEDANCE_2_5_FULL_MODEL
+        model_default: 新上-seedance-2.5-全参
+    apiyi:
+      grok-video:
+        model_env: APIYI_GROK_IMAGINE_VIDEO_MODEL
+        model_default: grok-imagine-video
+      grok-video-1-5:
+        model_env: APIYI_GROK_IMAGINE_VIDEO_1_5_MODEL
+        model_default: grok-imagine-video-1.5
+      grok-video-1-5-lite:
+        model_env: APIYI_GROK_IMAGINE_VIDEO_1_5_LITE_MODEL
+        model_default: grok-imagine-video-1.5-lite
+    jinchuan:
+      jinchuan-seedance-2-0:
+        model_env: JINCHUAN_SEEDANCE_2_0_MODEL
+        model_default: "Sd-2.0"
+      jinchuan-seedance-2-0-fast:
+        model_env: JINCHUAN_SEEDANCE_2_0_FAST_MODEL
+        model_default: "Sd-2.0fast"
+      jinchuan-seedance-2-0-mini:
+        model_env: JINCHUAN_SEEDANCE_2_0_MINI_MODEL
+        model_default: "Sd2.0 mini"
+      jinchuan-wan-3-0:
+        model_env: JINCHUAN_WAN_3_0_MODEL
+        model_default: "37"
+      jinchuan-kling-4:
+        model_env: JINCHUAN_KLING_4_MODEL
+        model_default: "43"
+      jinchuan-minimax-h3:
+        model_env: JINCHUAN_MINIMAX_H3_MODEL
+        model_default: "49"
+      jinchuan-seedance-2-5:
+        model_env: JINCHUAN_SEEDANCE_2_5_MODEL
+        model_default: Sd-2.5
+    rayix:
+      rayix-seedance-2-0:
+        model_env: RAYIX_SEEDANCE_2_0_MODEL
+      rayix-minimax-h3:
+        model_env: RAYIX_MINIMAX_H3_MODEL
+    tencent_tokenhub:
+      tencent-minimax-h3:
+        model_env: TENCENT_TOKENHUB_MINIMAX_H3_MODEL
+        model_default: minimax-video-h3
+      tencent-minimax-h3-max:
+        model_env: TENCENT_TOKENHUB_MINIMAX_H3_MAX_MODEL
+      hy-video-1-5:
+        model_env: TENCENT_TOKENHUB_HY_VIDEO_1_5_MODEL
+    wavespeed:
+      video-subtitle-erase:
+        model_env: WAVESPEED_VIDEO_SUBTITLE_ERASE_MODEL
+      ws-grok-video-1-5-reference:
+        model_env: WAVESPEED_GROK_IMAGINE_VIDEO_V1_5_MODEL
+        model_default: x-ai/grok-imagine-video-v1.5
+      ws-grok-video-1-5:
+        model_env: WAVESPEED_GROK_IMAGINE_VIDEO_V1_5_MODEL
+        model_default: x-ai/grok-imagine-video-v1.5
+      ws-grok-video-edit:
+        model_env: WAVESPEED_GROK_IMAGINE_VIDEO_MODEL
+        model_default: x-ai/grok-imagine-video
+      ws-grok-video-extend:
+        model_env: WAVESPEED_GROK_IMAGINE_VIDEO_MODEL
+        model_default: x-ai/grok-imagine-video
+      ws-grok-video-reference:
+        model_env: WAVESPEED_GROK_IMAGINE_VIDEO_MODEL
+        model_default: x-ai/grok-imagine-video
+      ws-grok-video:
+        model_env: WAVESPEED_GROK_IMAGINE_VIDEO_MODEL
+        model_default: x-ai/grok-imagine-video
+    keling:
+      kling-3-0:
+        model_env: KELING_VIDEO_3_0_MODEL
+      kling-4-0:
+        model_env: KELING_VIDEO_4_0_MODEL
+        model_default: kling-4.0
+    huoshanfangzhou:
+      doubao-seedance-2-0:
+        model_env: HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_0_MODEL
+      doubao-seedance-2-0-fast:
+        model_env: HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_0_FAST_MODEL
+      doubao-seedance-2-0-mini:
+        model_env: HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_0_MINI_MODEL
+      doubao-seedance-2-5:
+        model_env: HUOSHANFANGZHOU_DOUBAO_SEEDANCE_2_5_MODEL
+    alibailian:
+      happyhorse-1-0-t2v:
+        model_env: ALIBAILIAN_HAPPYHORSE_1_0_T2V_MODEL
+      happyhorse-1-0-i2v:
+        model_env: ALIBAILIAN_HAPPYHORSE_1_0_I2V_MODEL
+      happyhorse-1-0-r2v:
+        model_env: ALIBAILIAN_HAPPYHORSE_1_0_R2V_MODEL
+      happyhorse-1-0-video-edit:
+        model_env: ALIBAILIAN_HAPPYHORSE_1_0_VIDEO_EDIT_MODEL
+      happyhorse-1-1-t2v:
+        model_env: ALIBAILIAN_HAPPYHORSE_1_1_T2V_MODEL
+      happyhorse-1-1-i2v:
+        model_env: ALIBAILIAN_HAPPYHORSE_1_1_I2V_MODEL
+      happyhorse-1-1-r2v:
+        model_env: ALIBAILIAN_HAPPYHORSE_1_1_R2V_MODEL
+      vidu-q3-pro-t2v:
+        model_env: ALIBAILIAN_VIDU_Q3_PRO_T2V_MODEL
+        model_default: vidu/viduq3-pro_text2video
+      vidu-q3-pro-i2v:
+        model_env: ALIBAILIAN_VIDU_Q3_PRO_I2V_MODEL
+        model_default: vidu/viduq3-pro_img2video
+      vidu-q3-pro-first-last:
+        model_env: ALIBAILIAN_VIDU_Q3_PRO_FIRST_LAST_MODEL
+        model_default: vidu/viduq3-pro_start-end2video
+      vidu-q3-turbo-t2v:
+        model_env: ALIBAILIAN_VIDU_Q3_TURBO_T2V_MODEL
+        model_default: vidu/viduq3-turbo_text2video
+      vidu-q3-turbo-i2v:
+        model_env: ALIBAILIAN_VIDU_Q3_TURBO_I2V_MODEL
+        model_default: vidu/viduq3-turbo_img2video
+      vidu-q3-turbo-first-last:
+        model_env: ALIBAILIAN_VIDU_Q3_TURBO_FIRST_LAST_MODEL
+        model_default: vidu/viduq3-turbo_start-end2video
+      kling-v3:
+        model_env: ALIBAILIAN_KELING_VIDEO_3_0_MODEL
+      kling-v3-omni:
+        model_env: ALIBAILIAN_KELING_OMNI_3_0_MODEL
+      wan2-2-animate-mix:
+        model_env: ALIBAILIAN_WAN2_2_ANIMATE_MIX_MODEL
+      wan3-0-video:
+        model_env: ALIBAILIAN_WAN3_0_VIDEO_MODEL
+    moma:
+      moma-seedance-2-0:
+        model_env: MOMA_DOUBAO_SEEDANCE_2_0_MODEL
+    minimax:
+      minimax-h3:
+        model_env: MINIMAX_H3_MODEL
+    osprey:
+      osprey-minimax-h3:
+        model_env: OSPREY_MINIMAX_H3_MODEL
+        model_default: MiniMax-H3
+    oasis:
+      oasis-seedance-2-0:
+        model_env: OASIS_DOUBAO_SEEDANCE_2_0_MODEL
+    tencent_vod:
+      wand-vega-video-1-0-pro:
+        model_env: TENCENT_VOD_VEGA_VIDEO_1_0_PRO_MODEL
+        model_default: wand-vega-video:1.0-pro
+      wand-vega-video-1-5-pro:
+        model_env: TENCENT_VOD_VEGA_VIDEO_1_5_PRO_MODEL
+        model_default: wand-vega-video:1.5-pro
+      tencent-minimax-h3:
+        model_env: TENCENT_VOD_MINIMAX_H3_MODEL
+        model_default: Hailuo:H3
+      hy-video-1-5:
+        model_env: TENCENT_VOD_HY_VIDEO_1_5_MODEL
+        model_default: Hunyuan:1.5
+      tencent-minimax-h3-max:
+        model_env: TENCENT_VOD_MINIMAX_H3_MAX_MODEL
+        model_default: Hailuo:H3-Max
+  audio:
+    token6688_audio:
+      suno-music:
+        model_env: TOKEN6688_SUNO_MODEL
+        model_default: sn-music
+    huoshanfangzhou:
+      doubao-seed-tts-2-0:
+        model_env: HUOSHANFANGZHOU_DOUBAO_SEED_TTS_2_0_MODEL
+      doubao-seed-icl-2-0:
+        model_env: HUOSHANFANGZHOU_DOUBAO_SEED_ICL_2_0_MODEL
+agents:
+  dify:
+    provider: dify
+    endpoint_env: DIFY_ENDPOINT
+    api_key_env: DIFY_API_KEY
+defaults:
+  text:
+    gpt-6-astra: azure_openai
+    doubao-seed-2-1-pro: huoshanfangzhou
+    kimi-k3.1-pro: moonshot
+    kimi-k3: moonshot
+  image:
+    midjourney-text-to-image: wavespeed
+    midjourney-image-edit: wavespeed
+    hy-image-3-0: tencent_tokenhub
+    hy-image-3-5-preview: tencent_tokenhub
+    wand-vega-image-lite: tencent_vod
+    wand-vega-image-flash: tencent_vod
+    wand-vega-image-pro: tencent_vod
+    azure-gpt-image-2-5-image-edit: azure_openai
+    azure-gpt-image-2-5-text-to-image: azure_openai
+    azure-gpt-image-2-image-edit: azure_openai
+    azure-gpt-image-2-text-to-image: azure_openai
+    doubao-seedream-5-5: huoshanfangzhou
+    doubao-seedream-5-0-lite: huoshanfangzhou
+    doubao-seedream-5-0-pro: huoshanfangzhou
+    gpt-image-2-text-to-image: wavespeed
+    gpt-image-2-image-edit: wavespeed
+    gpt-image-2-5-text-to-image: wavespeed
+    gpt-image-2-5-image-edit: wavespeed
+    nano-banana-text-to-image: wavespeed
+    nano-banana-image-edit: wavespeed
+    nano-banana-2-text-to-image: wavespeed
+    nano-banana-2-image-edit: wavespeed
+    nano-banana-2-1-text-to-image: wavespeed
+    nano-banana-2-1-image-edit: wavespeed
+    muse-image-text-to-image: wavespeed
+    muse-image-image-edit: wavespeed
+    nano-banana-pro-text-to-image: wavespeed
+    nano-banana-pro-image-edit: wavespeed
+    grok-2-image: wavespeed
+    grok-image-2-0: apiyi
+    ws-grok-image-2-0-edit: wavespeed
+    ws-grok-image-2-0: wavespeed
+    ws-grok-image: wavespeed
+    ws-grok-image-quality: wavespeed
+    kling-image-3-0: keling
+    grok-image: apiyi
+    grok-image-quality: apiyi
+    qwen-image-3-0: alibailian
+    qwen-image-3-0-pro: alibailian
+    z-image-turbo: alibailian
+    vidu-image: alibailian
+    vidu2-fast: alibailian
+    vidu2-pro: alibailian
+    vidu3-fast: alibailian
+  video:
+    rayix-minimax-h3: rayix
+    video-subtitle-erase: wavespeed
+    grok-video-1-5: apiyi
+    grok-video-1-5-lite: apiyi
+    ws-grok-video-1-5-reference: wavespeed
+    ws-grok-video-1-5: wavespeed
+    ws-grok-video-edit: wavespeed
+    ws-grok-video-extend: wavespeed
+    ws-grok-video-reference: wavespeed
+    ws-grok-video: wavespeed
+    doubao-seedance-2-0: huoshanfangzhou
+    doubao-seedance-2-0-fast: huoshanfangzhou
+    doubao-seedance-2-0-mini: huoshanfangzhou
+    doubao-seedance-2-5: huoshanfangzhou
+    happyhorse-1-0-t2v: alibailian
+    happyhorse-1-0-i2v: alibailian
+    happyhorse-1-0-r2v: alibailian
+    happyhorse-1-0-video-edit: alibailian
+    happyhorse-1-1-t2v: alibailian
+    happyhorse-1-1-i2v: alibailian
+    happyhorse-1-1-r2v: alibailian
+    kling-v3-omni: alibailian
+    kling-v3: alibailian
+    wan3-0-video: alibailian
+    wan2-2-animate-mix: alibailian
+    moma-seedance-2-0: moma
+    kling-3-0: keling
+    kling-4-0: keling
+    grok-video: apiyi
+    tencent-minimax-h3: tencent_vod
+    wand-vega-video-1-0-pro: tencent_vod
+    wand-vega-video-1-5-pro: tencent_vod
+    hy-video-1-5: tencent_tokenhub
+    tencent-minimax-h3-max: tencent_tokenhub
+    minimax-h3: minimax
+    osprey-minimax-h3: osprey
+    rayix-seedance-2-0: rayix
+    oasis-seedance-2-0: oasis
+  audio:
+    doubao-seed-tts-2-0: huoshanfangzhou
+    doubao-seed-icl-2-0: huoshanfangzhou
+routing:
+  text: {}
+  image:
+    hy-image-3-0:
+      environment: TENCENT_MEDIA_PROVIDER
+      default: tencent_tokenhub
+      providers:
+      - tencent_tokenhub
+      - tencent_vod
+    hy-image-3-5-preview:
+      environment: TENCENT_MEDIA_PROVIDER
+      default: tencent_tokenhub
+      providers:
+      - tencent_tokenhub
+      - tencent_vod
+    gpt-image-2-text-to-image:
+      environment: GPT_IMAGE_2_PROVIDER
+      default: wavespeed
+      providers:
+      - wavespeed
+      - azure_openai
+      - apiyi
+    gpt-image-2-image-edit:
+      environment: GPT_IMAGE_2_PROVIDER
+      default: wavespeed
+      providers:
+      - wavespeed
+      - azure_openai
+      - apiyi
+    gpt-image-2-5-text-to-image:
+      environment: GPT_IMAGE_2_5_PROVIDER
+      default: wavespeed
+      providers:
+      - wavespeed
+      - azure_openai
+      - apiyi
+    gpt-image-2-5-image-edit:
+      environment: GPT_IMAGE_2_5_PROVIDER
+      default: wavespeed
+      providers:
+      - wavespeed
+      - azure_openai
+      - apiyi
+    nano-banana-2-text-to-image:
+      environment: NANO_BANANA_2_PROVIDER
+      default: wavespeed
+      providers:
+      - wavespeed
+      - apiyi
+    nano-banana-2-image-edit:
+      environment: NANO_BANANA_2_PROVIDER
+      default: wavespeed
+      providers:
+      - wavespeed
+      - apiyi
+    nano-banana-pro-text-to-image:
+      environment: NANO_BANANA_PRO_PROVIDER
+      default: wavespeed
+      providers:
+      - wavespeed
+      - apiyi
+    nano-banana-pro-image-edit:
+      environment: NANO_BANANA_PRO_PROVIDER
+      default: wavespeed
+      providers:
+      - wavespeed
+      - apiyi
+    nano-banana-2-1-text-to-image:
+      environment: NANO_BANANA_2_1_PROVIDER
+      default: wavespeed
+      providers:
+      - wavespeed
+      - apiyi
+    nano-banana-2-1-image-edit:
+      environment: NANO_BANANA_2_1_PROVIDER
+      default: wavespeed
+      providers:
+      - wavespeed
+      - apiyi
+  video:
+    tencent-minimax-h3:
+      environment: TENCENT_MINIMAX_H3_PROVIDER
+      default: tencent_vod
+      providers:
+      - tencent_vod
+      - tencent_tokenhub
+    hy-video-1-5:
+      environment: TENCENT_MEDIA_PROVIDER
+      default: tencent_tokenhub
+      providers:
+      - tencent_tokenhub
+      - tencent_vod
+    tencent-minimax-h3-max:
+      environment: TENCENT_MEDIA_PROVIDER
+      default: tencent_tokenhub
+      providers:
+      - tencent_tokenhub
+      - tencent_vod
+  audio: {}

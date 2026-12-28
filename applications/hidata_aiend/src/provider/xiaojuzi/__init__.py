@@ -1,0 +1,1 @@
+"""Xiaojuzi media contract adapters."""

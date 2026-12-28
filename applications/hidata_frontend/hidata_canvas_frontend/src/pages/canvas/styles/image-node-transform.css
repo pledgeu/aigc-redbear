@@ -1,0 +1,7 @@
+.tap-node-image .tap-image-empty.has-local-asset {
+    background-color: var(--canvas-image-background, transparent);
+}
+
+.tap-node-image .tap-image-empty [data-local-asset] {
+    object-fit: contain;
+}

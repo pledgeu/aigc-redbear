@@ -1,0 +1,224 @@
+--- a/applications/hidata_backend/hidata_common_backend/src/mapper/generation_mapper.py
++++ b/applications/hidata_backend/hidata_common_backend/src/mapper/generation_mapper.py
+@@ -5,4 +5,5 @@
+ from django.db.models import (
+     Case,
++    JSONField,
+     F,
+     Q,
+@@ -40,5 +41,7 @@
+         "processing",
+     )
+-    AUTOMATIC_EXECUTION_ALLOWED = (
++    # Ownership is pinned at admission, including when the pilot is later disabled.
++    LEGACY = ~Q(pricing_snapshot__has_key="hs_mm")
++    AUTOMATIC_EXECUTION_ALLOWED = LEGACY & (
+         Q(result_summary___provider_job__reconciliation_manual_required__isnull=True)
+         | Q(result_summary___provider_job__reconciliation_manual_required=False)
+@@ -254,5 +257,9 @@
+             "id", "status", "started_at", "updated_at", "dispatch_attempts", "last_dispatch_at",
+         ).annotate(
+-            manual_review=F("result_summary___provider_job__reconciliation_manual_required"),
++            manual_review=Case(
++                When(pricing_snapshot__has_key="hs_mm", then=Value(True, output_field=JSONField())),
++                default=F("result_summary___provider_job__reconciliation_manual_required"),
++                output_field=JSONField(),
++            ),
+             next_poll_at=F("result_summary___provider_job__next_poll_at"),
+         ).filter(pk=task_pk).first()
+@@ -263,4 +270,5 @@
+         # the new pending state written when a worker defers the next poll.
+         target = GenerateTask.objects.filter(
++            GenerationMapper.LEGACY,
+             pk=task.pk, dispatch_attempts=task.dispatch_attempts, last_dispatch_at=task.last_dispatch_at,
+         ).filter(
+@@ -385,5 +393,5 @@
+         # With only one slot, always taking the stale queue first could
+         # starve an unpublished request indefinitely. Compare just two rows.
+-        return list(GenerateTask.objects.filter(pk__in=(pending, stale))
++        return list(GenerateTask.objects.filter(GenerationMapper.LEGACY, pk__in=(pending, stale))
+                     .order_by(Coalesce("last_dispatch_at", "submitted_at"), "id")
+                     .values_list("id", flat=True)[:1])
+@@ -484,4 +492,5 @@
+         )
+         affected = GenerateTask.objects.filter(
++            GenerationMapper.LEGACY,
+             id=task_pk, status="processing", **claim
+         ).update(**values)
+@@ -494,5 +503,5 @@
+         """Fence stale workers before any settlement/refund transaction."""
+         return (
+-            GenerateTask.objects.select_for_update()
++            GenerateTask.objects.filter(GenerationMapper.LEGACY).select_for_update()
+             .filter(id=task_pk, status="processing", started_at=started_at)
+             .exists()
+@@ -507,4 +516,5 @@
+         """
+         return GenerateTask.objects.filter(
++            GenerationMapper.LEGACY,
+             id=task_pk,
+             status__in=[
+@@ -521,5 +531,5 @@
+         progress应由服务层限制在1到99之间。
+         """
+-        return GenerateTask.objects.filter(id=task_pk, status="processing").update(
++        return GenerateTask.objects.filter(GenerationMapper.LEGACY, id=task_pk, status="processing").update(
+             progress=progress, updated_at=timezone.now()
+         )
+@@ -540,4 +550,5 @@
+         claim = {"started_at": expected_started_at} if expected_started_at is not None else {}
+         affected = GenerateTask.objects.filter(
++            GenerationMapper.LEGACY,
+             id=task_pk,
+             status="processing",
+@@ -568,4 +579,5 @@
+ 
+         return GenerateTask.objects.filter(
++            GenerationMapper.LEGACY,
+             id=task_pk,
+             status__in=[
+@@ -590,5 +602,5 @@
+         now = timezone.now()
+ 
+-        task = GenerateTask.objects.select_for_update().filter(
++        task = GenerateTask.objects.filter(GenerationMapper.LEGACY).select_for_update().filter(
+             id=task_pk, user_id=user_id, status="pending"
+         ).first()
+@@ -607,4 +619,5 @@
+             return 0
+         return GenerateTask.objects.filter(
++            GenerationMapper.LEGACY,
+             id=task_pk, user_id=user_id, status="pending"
+         ).update(status="cancelled", finished_at=now, updated_at=now)
+@@ -639,5 +652,5 @@
+         """
+         deleted_count, _ = GenerateTaskOutput.objects.filter(
+-            task_id=task_pk, user_id=user_id
++            ~Q(task__pricing_snapshot__has_key="hs_mm"), task_id=task_pk, user_id=user_id
+         ).delete()
+ 
+--- a/applications/hidata_backend/hidata_common_backend/src/service/generation_points.py
++++ b/applications/hidata_backend/hidata_common_backend/src/service/generation_points.py
+@@ -36,4 +36,10 @@
+     return state
+ 
++def _require_legacy(task):
++    snapshot = getattr(task, "pricing_snapshot", None)
++    if isinstance(snapshot, dict) and "hs_mm" in snapshot:
++        raise RuntimeError("Task belongs to the multimodal wallet")
++
++
+ def freeze_points(task: GenerateTask):
+     """
+@@ -42,4 +48,5 @@
+     必须在transaction.atomic()内调用。
+     """
++    _require_legacy(task)
+     validate_point_amount(task.quoted_point, "任务报价积分")
+     if task.quoted_point == 0:
+@@ -96,4 +103,5 @@
+     必须在transaction.atomic()内调用。
+     """
++    _require_legacy(task)
+     validate_point_amount(calculated_point, "任务结算积分")
+     quoted_point = validate_point_amount(task.quoted_point, "任务报价积分")
+@@ -225,4 +233,5 @@
+     必须在transaction.atomic()内调用。
+     """
++    _require_legacy(task)
+     validate_point_amount(task.quoted_point, "任务报价积分")
+     if task.quoted_point == 0:
+--- a/applications/hidata_backend/hidata_common_backend/src/service/generation_billing_audit.py
++++ b/applications/hidata_backend/hidata_common_backend/src/service/generation_billing_audit.py
+@@ -153,4 +153,25 @@
+                 )
+ 
++        elif (status == "failed" and error_code == "DELIVERY_REVERSED"
++              and isinstance(getattr(task, "pricing_snapshot", None), dict)
++              and "hs_mm" in task.pricing_snapshot):
++            # Post-capture reversal returns only the net paid amount. The price
++            # adjustment has already returned the unused part of the hold.
++            receipt = task.pricing_snapshot.get("settlement_result")
++            paid = receipt.get("charged_point") if isinstance(receipt, dict) else None
++            held = cost_transactions[0].metadata if len(cost_transactions) == 1 else None
++            if not (
++                cost_point == 0 and type(paid) is int and 0 < paid <= quoted_point
++                and receipt.get("quoted_point") == quoted_point
++                and isinstance(held, dict) and held.get("status") == "refunded"
++                and held.get("charged_point") == paid and held.get("quoted_point") == quoted_point
++                and [r.change_amount for r in refund_transactions] == [paid]
++                and [r.change_amount for r in adjustment_transactions]
++                == ([quoted_point - paid] if quoted_point > paid else [])
++            ):
++                issues.append(GenerationBillingAuditService._issue(
++                    task, "invalid_delivery_reversal", "交付失败退款与原扣费或退差不一致"
++                ))
++
+         elif status in GenerationBillingAuditService.REFUNDED_STATUSES:
+             expected_refund_count = 1 if quoted_point > 0 else 0
+--- a/applications/hidata_backend/hidata_common_backend/src/service/hispeed_reconciliation.py
++++ b/applications/hidata_backend/hidata_common_backend/src/service/hispeed_reconciliation.py
+@@ -154,5 +154,5 @@
+ 
+ 
+-def _cost(report, row, done_today):
++def _cost(report, row, done_today, *, reversal=False):
+     task = row.task
+     snapshot = _object(task.pricing_snapshot)
+@@ -162,5 +162,9 @@
+     unit = _amount(price.get("point_value_cny"))
+     source = settlement.get("cost_source")
+-    if (settlement.get("charged_point") != task.cost_point
++    paid = task.cost_point if not reversal else settlement.get("charged_point")
++    if type(paid) is not int or paid < 0:
++        report.flag("settlement_snapshot_conflict", "task", task.pk)
++        return
++    if (settlement.get("charged_point") != paid
+             or settlement.get("quoted_point") != task.quoted_point):
+         report.flag("settlement_snapshot_conflict", "task", task.pk)
+@@ -170,7 +174,7 @@
+         report.flag("charge_exceeds_quote", "task", task.pk)
+     if done_today:
+-        report.totals["charged_points_day"] += task.cost_point
++        report.totals["charged_points_day"] += paid
+         if unit:
+-            report.totals["customer_charge_cny_day"] += unit * task.cost_point
++            report.totals["customer_charge_cny_day"] += unit * paid
+     receipt = _object(settlement.get("usage"))
+     nested = _object(receipt.get("usage"))
+@@ -179,5 +183,5 @@
+     required = contract.get("require_cost_receipt") is True
+     manual = source == "manual_supplier_receipt" and bool(settlement.get("reconciliation_receipt_id"))
+-    if task.status == "failed" and (not manual or (
++    if task.status == "failed" and not reversal and (not manual or (
+             task.error_code == "CHAT_INTERRUPTED_BILLED") != (task.cost_point > 0)):
+         report.flag("invalid_chat_settlement", "task", task.pk)
+@@ -201,5 +205,5 @@
+             if price.get("settlement_overage_policy") == "charge_balance_if_available":
+                 allowed.add(expected)
+-            if expected != settlement.get("calculated_point") or task.cost_point not in allowed:
++            if expected != settlement.get("calculated_point") or paid not in allowed:
+                 report.flag("locked_price_conflict", "task", task.pk)
+ 
+@@ -251,4 +255,21 @@
+     if settled:
+         _cost(report, row, report.on_day(task.finished_at))
++    elif (task.status == "failed" and task.error_code == "DELIVERY_REVERSED"
++          and "hs_mm" in _object(task.pricing_snapshot)):
++        # finished_at remains the original delivery timestamp. Date the credit
++        # from the actual refund entry, including reversals in a later month.
++        refunds = [e for e in entries if e.transaction_type == "task_refund"]
++        paid = _object(task.pricing_snapshot.get("settlement_result")).get("charged_point")
++        unit = _amount(_object(task.pricing_snapshot.get("policy")).get("point_value_cny"))
++        if (type(paid) is not int or not 0 < paid <= task.quoted_point or not unit
++                or len(refunds) != 1 or refunds[0].change_amount != paid
++                or not task.finished_at or refunds[0].created_at < task.finished_at):
++            report.flag("invalid_delivery_reversal", "task", task.pk)
++        else:
++            _cost(report, row, report.on_day(task.finished_at), reversal=True)
++            if report.on_day(refunds[0].created_at):
++                report.totals["reversed_delivery_points_day"] += paid
++                report.totals["charged_points_day"] -= paid
++                report.totals["customer_charge_cny_day"] -= unit * paid
+     if task.status == "success":
+         if not outputs:

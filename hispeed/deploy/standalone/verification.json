@@ -1,0 +1,20 @@
+{
+  "assets": 112,
+  "payment_channels": [
+    "alipay",
+    "wechat_pay"
+  ],
+  "schema_digest": "30132fe9a9aa33aed95cc4369f6d633cde0011f5ec5110eafbc526291a707d08",
+  "paths": 18,
+  "models": {
+    "image": 31,
+    "video": 46,
+    "text": 80,
+    "audio": 6
+  },
+  "seedance_points": 308,
+  "sms_configured": true,
+  "roles": true,
+  "key_revoked": true,
+  "session_isolation": true
+}

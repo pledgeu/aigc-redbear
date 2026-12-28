@@ -1,0 +1,35 @@
+{
+  "format": "hidata.scene3d.v1",
+  "title": "Kimi 奶油白无线耳机交互案例",
+  "product": {
+    "type": "wireless-earbuds.v1",
+    "colorway": "cream",
+    "lidOpen": true,
+    "budsOut": true,
+    "animate": true
+  },
+  "objects": [],
+  "camera": {
+    "position": [
+      5.1,
+      3.2,
+      6.5
+    ],
+    "target": [
+      0,
+      1.35,
+      0
+    ],
+    "fov": 34
+  },
+  "environment": {
+    "background": "#eef0eb",
+    "ground": true,
+    "fog": 0,
+    "exposure": 0.88
+  },
+  "animation": {
+    "duration": 8,
+    "orbit": 12
+  }
+}

@@ -1,0 +1,5 @@
+# Preserve these archived unified diffs byte-for-byte, including empty context lines.
+database/multimodal/pilot/legacy.patch -whitespace
+database/multimodal/pilot/fixture.patch -whitespace
+database/multimodal/compatibility/media-only.patch -whitespace
+database/multimodal/canary/entry.patch -whitespace

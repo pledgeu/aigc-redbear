@@ -1,0 +1,20 @@
+fastapi==0.139.0
+-r ../hidata_backend/shared/media/requirements.txt
+uvicorn==0.51.0
+pydantic==2.13.4
+python-dotenv==1.2.2
+PyYAML==6.0.3
+loguru==0.7.3
+requests==2.34.2
+httpx==0.28.1
+python-multipart==0.0.32
+cryptography==50.0.0
+websocket-client==1.9.0
+websockets==15.0.1
+openai==2.11.0
+volcengine-python-sdk[ark]==5.0.52
+dashscope==1.26.1
+ecloudsdkcore @ https://ecloud.10086.cn/api/query/developer/nexus/repository/pypi-sdk/packages/ecloudsdkcore/1.0.6/ecloudsdkcore-1.0.6.tar.gz
+ecloudsdkmaas @ https://ecloud.10086.cn/api/query/developer/nexus/repository/python-sdk/packages/ecloudsdkmaas/1.0.4/ecloudsdkmaas-1.0.4.tar.gz
+
+tencentcloud-sdk-python==3.1.120

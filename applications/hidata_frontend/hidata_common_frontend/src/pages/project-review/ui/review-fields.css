@@ -1,0 +1,62 @@
+.review-fields {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.review-fields details {
+  border-left: 2px solid #e1e3f0;
+  padding: 8px 0 8px 16px;
+}
+.review-fields summary {
+  cursor: pointer;
+  color: #4d5170;
+  font-size: 13px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.review-fields input,
+.review-fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e2e5ef;
+  border-radius: 8px;
+  background: #f8f9fc;
+  color: #252a41;
+  font: 13px/1.6 system-ui;
+  resize: vertical;
+}
+.review-fields img,
+.review-fields video {
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: 10px;
+}
+.review-fields small {
+  color: #8b90a7;
+}
+.review-fields .record-card {
+  border: 1px solid #e1e3f0;
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+.record-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-size: 15px;
+}
+.record-card[open] > summary {
+  margin-bottom: 18px;
+}
+.review-field {
+  display: grid;
+  gap: 6px;
+  color: #70758b;
+  font-size: 12px;
+}
+.empty-field {
+  color: #9297a9;
+  font-size: 13px;
+}

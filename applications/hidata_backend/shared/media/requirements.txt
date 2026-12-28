@@ -1,0 +1,2 @@
+# Shared local image/mask processing; version used by the source implementation.
+Pillow==11.3.0

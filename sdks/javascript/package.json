@@ -1,0 +1,11 @@
+{
+  "name": "@hidata/sdk",
+  "version": "0.1.0",
+  "description": "Image, audio and video API client for Node.js",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "exports": { ".": { "types": "./index.d.ts", "import": "./index.mjs" } },
+  "files": ["index.mjs", "index.d.ts", "README.md"],
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "license": "UNLICENSED"
+}

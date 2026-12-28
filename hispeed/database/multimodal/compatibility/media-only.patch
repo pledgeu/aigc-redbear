@@ -1,0 +1,127 @@
+--- a/applications/hidata_backend/hidata_common_backend/src/service/open_platform_service.py
++++ b/applications/hidata_backend/hidata_common_backend/src/service/open_platform_service.py
+@@ -2,6 +2,8 @@
+
+ import hashlib
+ import json
++import os
++import re
+ import secrets
+ from contextlib import contextmanager
+ from dataclasses import dataclass, field
+@@ -271,12 +273,81 @@
+     return info
+
+
++def _parse_media_pilot(raw):
++    if raw is None or raw == "":
++        return frozenset()
++    if raw == "all":
++        return "all"
++    items = [value.strip() for value in raw.split(",")]
++    if (any(not re.fullmatch(r"0|[1-9][0-9]{0,18}", value) or int(value) > 2**63 - 1 for value in items)
++            or len(set(items)) != len(items)):
++        raise ValueError("Invalid HISPEED_MEDIA_PILOT_UIDS")
++    return frozenset(map(int, items))
++
++
++# Parse once on process startup. Only authenticated server identities participate.
++_MEDIA_PILOT_UIDS = _parse_media_pilot(os.getenv("HISPEED_MEDIA_PILOT_UIDS"))
++
++
++def _media_pilot(user_id):
++    if not _MEDIA_PILOT_UIDS:
++        return False
++    if type(user_id) is not int or not 0 <= user_id <= 2**63 - 1:
++        raise ValueError("Invalid authenticated account ID")
++    return _MEDIA_PILOT_UIDS == "all" or user_id in _MEDIA_PILOT_UIDS
++
++
++def _media_publication(row, runtime):
++    """Only expose media outputs or text results backed by real media inputs."""
++    card = runtime.catalog if runtime else {}
++    kind = row.model.model_type
++    category = card.get("category")
++    if kind != "text":
++        return kind in {"image", "audio", "video"} and (not runtime or category == kind)
++    if category not in {"audio", "chat"}:
++        return False
++    return bool(_media_roles(card))
++
++
++def _media_roles(card):
++    allowed = {"audio"} if card["category"] == "audio" else {"audio", "image", "video"}
++    files = card.get("file_inputs") or {}
++    return {r["role"] for r in files.get("roles", []) if files.get("max_files", 0) > 0
++            and r.get("type") in allowed and r.get("field") and r.get("max_count", 0) > 0}
++
++
++def _customer_info(row, *, runtime):
++    # Leave the release manifest used for pinned quotas and receipts untouched.
++    info = _model_info(row, runtime=runtime)
++    if info["modality"] == "text" and runtime:
++        fields = info["file_inputs"]
++        info["file_inputs"] = {**fields, "min_files": max(1, fields["min_files"])}
++        info["protocols"]["openai_chat"].update(available=False, stream=False)
++        if runtime.catalog.get("category") == "chat":
++            # Only expose the supplier's media parameters, never text streaming fields.
++            info["input_schema"] = row.input_schema
++            info["parameters"] = row.input_schema.get("properties", row.parameters)
++    return info
++
++
+ def models(user_id):
++    if _media_pilot(user_id):
++        return {"items": [_customer_info(row, runtime=runtime) for row, runtime in open_publications.visible(user_id)
++                          if _media_publication(row, runtime)]}
+     return {"items": [_model_info(row, runtime=runtime) for row, runtime in open_publications.visible(user_id)]}
+
+
+ def model(user_id, public_id):
+-    return _model_info(_publication(user_id, public_id))
++    from .open_runtime_service import runtime_connection
++    row = _publication(user_id, public_id)
++    if not _media_pilot(user_id):
++        return _model_info(row)
++    runtime = runtime_connection(row.open_media_connection_id)
++    # Legacy external model descriptions remain readable by exact ID. All
++    # protocols on those descriptions are unavailable; new submissions fail.
++    if not _media_publication(row, runtime) and (runtime or row.model.model_type != "text"):
++        raise OpenError(404, "model_not_found", "模型未开放或当前账号无权使用")
++    return _customer_info(row, runtime=runtime)
+
+
+ def caller_models(caller):
+@@ -324,13 +395,22 @@
+     # Protocol eligibility must come from the very publication locked for billing.
+     if require_chat and not chat_enabled(runtime):
+         raise OpenError(422, "chat_model_required", "请选择已发布的聊天模型", details={"param": "model"})
+-    if chat_enabled(runtime):
++    media_only = _media_pilot(caller.user_id)
++    if media_only and require_chat:
++        # Already accepted requests replay in create() before new admission.
++        raise OpenError(422, "media_required", "请通过原生接口提供多模态素材")
++    if not media_only and chat_enabled(runtime):
+         # This freshly loaded publication is never saved by the request path.
+         row.input_schema = chat_schema(row.input_schema)
+     # Only configured chat and audio runtimes have a supported paid execution path.
+     if row.model.model_type == "text" and not (runtime and runtime.catalog.get("category") in {"audio", "chat"}):
+         raise OpenError(422, "text_models_external", "文本模型请前往 https://openhirouter.com 使用；HiSpeed 仅提供图片、视频与音频模型接入",
+                         details={"url": "https://openhirouter.com"})
++    if media_only and not _media_publication(row, runtime):
++        raise OpenError(404, "model_not_found", "模型未开放或当前账号无权使用")
++    text_result = media_only and row.model.model_type == "text"
++    if text_result and not _media_roles(runtime.catalog).intersection(f.role for f in body.input_files):
++        raise OpenError(422, "media_required", "此模型需要已授权的媒体素材")
+     try:
+         if row.model.code == "dreamkey-seedance-2-5":
+             from applications.hidata_backend.shared.providers.dreamkey import prompt_options
+@@ -345,6 +425,8 @@
+             from applications.hidata_backend.shared.providers.open_runtime_protocol import media_parameters
+             supplied = media_parameters(runtime.catalog, supplied, body.input_files, row.defaults)
+         params = resolve_publication_parameters(row, supplied)
++        if text_result and ("messages" in params or (row.model.default_params or {}).get("messages")):
++            raise ValueError("请通过 prompt 和 input_files 提交多模态输入")
+         if row.open_image_connection_id:
+             if params.keys() - {"size", "quality"}:
+                 raise ValueError("此模型仅支持 size 和 quality")

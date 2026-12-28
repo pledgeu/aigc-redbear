@@ -1,0 +1,1731 @@
+{
+  "captured_at": "2026-12-03",
+  "source": "https://wxs.token6688.com/zh-CN/console/keys",
+  "key_name": "视频",
+  "models": {
+    "token6688-kling-v4": {
+      "model": "kling-v4",
+      "name": "Kling 4.0（AI工坊）",
+      "defaults": {
+        "resolution": "720p",
+        "ratio": "16:9",
+        "duration": 5
+      },
+      "params": {
+        "aspect_ratio": {
+          "available_when": {
+            "mode": [
+              "text-to-video",
+              "first-frame",
+              "first-last",
+              "reference"
+            ]
+          },
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9",
+            "adaptive"
+          ]
+        },
+        "audios": {
+          "max_combined_items": 15,
+          "max_items": 3,
+          "max_items_by_mode": {
+            "edit": 0,
+            "extend": 0,
+            "first-frame": 0,
+            "first-last": 0,
+            "keyframes": 0,
+            "reference": 3,
+            "text-to-video": 0
+          },
+          "max_items_by_quality": {
+            "flash": 0,
+            "standard": 3
+          },
+          "min_duration_sec": 5
+        },
+        "count": {},
+        "duration": {
+          "available_when": {
+            "mode": [
+              "text-to-video",
+              "first-frame",
+              "first-last",
+              "reference",
+              "keyframes",
+              "extend"
+            ]
+          },
+          "enum": [
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "3"
+          ]
+        },
+        "dynamic_range": {
+          "available_when": {
+            "mode": [
+              "text-to-video",
+              "first-frame",
+              "first-last",
+              "reference"
+            ]
+          },
+          "enum": [
+            "sdr",
+            "hdr"
+          ]
+        },
+        "images": {
+          "max_combined_items": 15,
+          "max_items": 10,
+          "max_items_by_mode": {
+            "edit": 10,
+            "extend": 0,
+            "first-frame": 10,
+            "first-last": 2,
+            "keyframes": 10,
+            "reference": 10,
+            "text-to-video": 0
+          }
+        },
+        "keep_original_audio": {
+          "available_when": {
+            "mode": [
+              "reference"
+            ]
+          }
+        },
+        "mode": {
+          "enum": [
+            "text-to-video",
+            "first-frame",
+            "first-last",
+            "keyframes",
+            "reference",
+            "edit",
+            "extend"
+          ]
+        },
+        "quality": {
+          "enum": [
+            "standard",
+            "flash"
+          ]
+        },
+        "resolution": {
+          "enum": [
+            "720p",
+            "1080p",
+            "4k"
+          ]
+        },
+        "videos": {
+          "max_combined_items": 15,
+          "max_items": 5,
+          "max_items_by_mode": {
+            "edit": 5,
+            "extend": 1,
+            "first-frame": 0,
+            "first-last": 0,
+            "keyframes": 0,
+            "reference": 5,
+            "text-to-video": 0
+          },
+          "min_duration_sec_by_mode": {
+            "edit": 3,
+            "first-frame": 3,
+            "first-last": 3,
+            "reference": 3
+          }
+        }
+      },
+      "channels": {
+        "kling-v4@TIA:default": {
+          "aspect_ratio": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "21:9"
+          ],
+          "duration": [
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ],
+          "keep_original_audio": [
+            "false"
+          ],
+          "max_audios": [
+            "1"
+          ],
+          "max_images": [
+            "10"
+          ],
+          "max_videos": [
+            "1"
+          ],
+          "mode": [
+            "text-to-video",
+            "reference"
+          ],
+          "quality": [
+            "standard"
+          ],
+          "ref_video_over_output_sec": [
+            "0"
+          ],
+          "resolution": [
+            "720p",
+            "1080p"
+          ]
+        }
+      },
+      "price_samples": [
+        {
+          "lane": "kling-v4@TIA:default",
+          "resolution": "720p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": "standard",
+          "cost_cny": "2.5302374999999997"
+        },
+        {
+          "lane": "kling-v4@TIA:default",
+          "resolution": "1080p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": "standard",
+          "cost_cny": "3.47004"
+        }
+      ]
+    },
+    "token6688-mu-video": {
+      "model": "mu-video",
+      "name": "MU Video（AI工坊）",
+      "defaults": {
+        "resolution": "720p",
+        "ratio": "16:9",
+        "duration": 10
+      },
+      "params": {
+        "aspect_ratio": {
+          "available_when": {
+            "mode": [
+              "text-to-video",
+              "first-frame",
+              "first-last",
+              "reference",
+              "director"
+            ]
+          },
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3"
+          ]
+        },
+        "count": {},
+        "duration": {
+          "available_when": {
+            "mode": [
+              "text-to-video",
+              "first-frame",
+              "first-last",
+              "reference",
+              "director"
+            ]
+          },
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "20",
+            "30",
+            "40",
+            "50",
+            "60"
+          ]
+        },
+        "images": {
+          "max_items": 9,
+          "max_items_by_mode": {
+            "director": 6,
+            "extend": 1,
+            "first-frame": 1,
+            "first-last": 2,
+            "reference": 9,
+            "text-to-video": 0
+          }
+        },
+        "mode": {
+          "enum": [
+            "text-to-video",
+            "first-frame",
+            "first-last",
+            "reference",
+            "director",
+            "extend"
+          ]
+        },
+        "mute_voice": {
+          "available_when": {
+            "mode": [
+              "text-to-video",
+              "first-frame",
+              "first-last",
+              "reference"
+            ]
+          }
+        },
+        "resolution": {
+          "available_when": {
+            "mode": [
+              "text-to-video",
+              "first-frame",
+              "first-last",
+              "reference",
+              "director"
+            ]
+          },
+          "enum": [
+            "720p"
+          ]
+        },
+        "skill_preset": {
+          "available_when": {
+            "mode": [
+              "text-to-video",
+              "first-frame",
+              "first-last",
+              "reference"
+            ]
+          },
+          "enum": [
+            "none",
+            "occlusion_wipe",
+            "cut_on_action",
+            "match_cut",
+            "whip_pan",
+            "dolly_zoom_oner",
+            "over_shoulder_axis",
+            "rack_focus_mood",
+            "action_choreography",
+            "manju_director",
+            "dutch_angle_thriller",
+            "micro_drama_hook",
+            "emotion_micro_acting",
+            "xianxia_speed_ramp",
+            "tvc_product_hero",
+            "auteur_wong_kar_wai",
+            "spatial_blocking_continuity"
+          ],
+          "exclusive_options": [
+            "none"
+          ],
+          "max_items": 16
+        },
+        "style_preset": {
+          "available_when": {
+            "mode": [
+              "text-to-video",
+              "first-frame",
+              "first-last",
+              "reference"
+            ]
+          },
+          "enum": [
+            "none",
+            "cinematic_realistic",
+            "2d_anime",
+            "3d_xianxia",
+            "american_comic",
+            "cyberpunk_neon",
+            "cyberpunk_noir",
+            "dark_ink_wuxia",
+            "ecommerce_ugc"
+          ]
+        },
+        "videos": {
+          "max_items": 1,
+          "max_items_by_mode": {
+            "director": 0,
+            "extend": 1,
+            "first-frame": 0,
+            "first-last": 0,
+            "reference": 0,
+            "text-to-video": 0
+          },
+          "max_total_duration_sec": 10
+        }
+      },
+      "channels": {
+        "muse-video@APM:default": {
+          "aspect_ratio": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3"
+          ],
+          "duration": [
+            "10",
+            "20",
+            "30",
+            "40",
+            "50",
+            "60"
+          ],
+          "max_images": [
+            "9"
+          ],
+          "max_videos": [
+            "0"
+          ],
+          "mode": [
+            "text-to-video",
+            "reference"
+          ],
+          "mute_voice": [
+            "false"
+          ],
+          "resolution": [
+            "720p"
+          ],
+          "skill_preset": [
+            "none"
+          ],
+          "style_preset": [
+            "none"
+          ]
+        },
+        "muse-video@ORB:muse-fast": {
+          "aspect_ratio": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4"
+          ],
+          "duration": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "20",
+            "30",
+            "40",
+            "50",
+            "60"
+          ],
+          "max_images": [
+            "9",
+            "6",
+            "1",
+            "2"
+          ],
+          "max_videos": [
+            "0",
+            "1"
+          ],
+          "mode": [
+            "text-to-video",
+            "first-frame",
+            "first-last",
+            "reference",
+            "extend",
+            "director"
+          ],
+          "mute_voice": [
+            "true",
+            "false"
+          ],
+          "resolution": [
+            "720p"
+          ],
+          "skill_preset": [
+            "none",
+            "occlusion_wipe",
+            "cut_on_action",
+            "match_cut",
+            "whip_pan",
+            "dolly_zoom_oner",
+            "over_shoulder_axis",
+            "rack_focus_mood",
+            "action_choreography",
+            "manju_director",
+            "dutch_angle_thriller",
+            "micro_drama_hook",
+            "emotion_micro_acting",
+            "xianxia_speed_ramp",
+            "tvc_product_hero",
+            "auteur_wong_kar_wai",
+            "spatial_blocking_continuity"
+          ],
+          "style_preset": [
+            "none",
+            "cinematic_realistic",
+            "2d_anime",
+            "3d_xianxia",
+            "american_comic",
+            "cyberpunk_neon",
+            "ecommerce_ugc",
+            "cyberpunk_noir",
+            "dark_ink_wuxia"
+          ]
+        },
+        "muse-video@ZQI:noface": {
+          "aspect_ratio": [
+            "16:9",
+            "9:16"
+          ],
+          "duration": [
+            "5",
+            "10"
+          ],
+          "max_images": [
+            "4"
+          ],
+          "max_videos": [
+            "0"
+          ],
+          "mode": [
+            "text-to-video",
+            "reference"
+          ],
+          "mute_voice": [
+            "false"
+          ],
+          "resolution": [
+            "720p"
+          ],
+          "skill_preset": [
+            "none"
+          ],
+          "style_preset": [
+            "none"
+          ]
+        }
+      },
+      "price_samples": [
+        {
+          "lane": "muse-video@APM:default",
+          "resolution": "720p",
+          "duration": 10,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "0.2563974"
+        },
+        {
+          "lane": "muse-video@ORB:muse-fast",
+          "resolution": "720p",
+          "duration": 10,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "0.48194999999999993"
+        },
+        {
+          "lane": "muse-video@ZQI:noface",
+          "resolution": "720p",
+          "duration": 10,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "0.5787968885999999"
+        }
+      ]
+    },
+    "token6688-seedance-2-0-manju-special": {
+      "model": "seedance-2-0-manju-special",
+      "name": "Seedance 2.0 · 漫剧特价（AI工坊）",
+      "defaults": {
+        "resolution": "720p",
+        "ratio": "16:9",
+        "duration": 15
+      },
+      "params": {
+        "aspect_ratio": {
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4"
+          ]
+        },
+        "count": {},
+        "duration": {
+          "enum": [
+            "5",
+            "10",
+            "15"
+          ]
+        },
+        "images": {
+          "max_items": 9,
+          "max_items_by_mode": {
+            "first-frame": 9,
+            "first-last": 9,
+            "reference": 9,
+            "text-to-video": 0
+          }
+        },
+        "mode": {
+          "enum": [
+            "text-to-video",
+            "first-frame",
+            "first-last",
+            "reference"
+          ]
+        },
+        "resolution": {
+          "enum": [
+            "720p"
+          ]
+        }
+      },
+      "channels": {
+        "seedance-2-0-manju-special@AZ2:default": {
+          "aspect_ratio": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4"
+          ],
+          "duration": [
+            "5",
+            "10",
+            "15"
+          ],
+          "max_audios": [
+            "0"
+          ],
+          "max_images": [
+            "9"
+          ],
+          "max_videos": [
+            "0"
+          ],
+          "mode": [
+            "text-to-video",
+            "first-frame",
+            "reference"
+          ],
+          "resolution": [
+            "720p"
+          ]
+        },
+        "seedance-2-0-manju-special@P244:default": {
+          "aspect_ratio": [
+            "9:16",
+            "16:9",
+            "1:1"
+          ],
+          "duration": [
+            "15"
+          ],
+          "max_audios": [
+            "0"
+          ],
+          "max_images": [
+            "9"
+          ],
+          "max_videos": [
+            "0"
+          ],
+          "mode": [
+            "reference",
+            "first-frame",
+            "text-to-video"
+          ],
+          "resolution": [
+            "720p"
+          ]
+        }
+      },
+      "price_samples": [
+        {
+          "lane": "seedance-2-0-manju-special@AZ2:default",
+          "resolution": "720p",
+          "duration": 15,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "1.6064999999999998"
+        },
+        {
+          "lane": "seedance-2-0-manju-special@P244:default",
+          "resolution": "720p",
+          "duration": 15,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "3.6949499999999995"
+        }
+      ]
+    },
+    "token6688-seedance-2-5-promo": {
+      "model": "seedance-2-5-promo",
+      "name": "Seedance 2.5 · 特价按秒（AI工坊）",
+      "defaults": {
+        "resolution": "480p",
+        "ratio": "16:9",
+        "duration": 5
+      },
+      "params": {
+        "aspect_ratio": {
+          "enum": [
+            "16:9",
+            "9:16",
+            "21:9",
+            "3:4",
+            "1:1",
+            "4:3"
+          ]
+        },
+        "audios": {
+          "max_combined_items": 50,
+          "max_items": 10,
+          "max_items_by_mode": {
+            "first-frame": 0,
+            "reference": 10,
+            "text-to-video": 0
+          },
+          "max_items_by_quality": {
+            "flash": 5,
+            "标准": 10
+          },
+          "max_total_duration_sec": 15,
+          "min_duration_sec": 2
+        },
+        "count": {},
+        "duration": {
+          "enum": [
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30",
+            "12",
+            "4"
+          ]
+        },
+        "images": {
+          "max_combined_items": 50,
+          "max_items": 30,
+          "max_items_by_mode": {
+            "first-frame": 30,
+            "reference": 30,
+            "text-to-video": 0
+          },
+          "max_items_by_quality": {
+            "flash": 10,
+            "标准": 30
+          }
+        },
+        "mode": {
+          "enum": [
+            "text-to-video",
+            "first-frame",
+            "reference"
+          ]
+        },
+        "quality": {
+          "enum": [
+            "标准",
+            "flash"
+          ]
+        },
+        "resolution": {
+          "enum": [
+            "480p",
+            "720p",
+            "1080p",
+            "4k"
+          ]
+        },
+        "videos": {
+          "max_combined_items": 50,
+          "max_items": 10,
+          "max_items_by_mode": {
+            "first-frame": 0,
+            "reference": 10,
+            "text-to-video": 0
+          },
+          "max_items_by_quality": {
+            "flash": 5,
+            "标准": 10
+          },
+          "max_total_duration_sec": 15,
+          "min_duration_sec": 2
+        }
+      },
+      "channels": {
+        "seedance-2-5-promo@PS25:default": {
+          "aspect_ratio": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9"
+          ],
+          "duration": [
+            "4",
+            "5",
+            "6",
+            "8",
+            "10",
+            "12",
+            "15",
+            "20",
+            "25",
+            "29",
+            "30"
+          ],
+          "max_audios": [
+            "10"
+          ],
+          "max_images": [
+            "30"
+          ],
+          "max_videos": [
+            "10"
+          ],
+          "mode": [
+            "first-frame",
+            "text-to-video",
+            "reference"
+          ],
+          "quality": [
+            "标准"
+          ],
+          "resolution": [
+            "480p",
+            "720p",
+            "1080p"
+          ]
+        },
+        "seedance-2-5-promo@PS39:default": {
+          "aspect_ratio": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "21:9",
+            "3:4",
+            "4:3"
+          ],
+          "draft": [
+            "false"
+          ],
+          "duration": [
+            "4",
+            "5",
+            "6",
+            "8",
+            "10",
+            "12",
+            "15",
+            "20",
+            "25",
+            "29",
+            "30"
+          ],
+          "max_audios": [
+            "10"
+          ],
+          "max_images": [
+            "30"
+          ],
+          "max_videos": [
+            "0"
+          ],
+          "mode": [
+            "first-frame",
+            "text-to-video",
+            "reference"
+          ],
+          "quality": [
+            "标准"
+          ],
+          "resolution": [
+            "480p",
+            "720p"
+          ]
+        },
+        "seedance-2-5-promo@PID:seedance": {
+          "aspect_ratio": [
+            "9:16",
+            "16:9",
+            "1:1",
+            "4:3",
+            "21:9",
+            "3:4"
+          ],
+          "draft": [
+            "false"
+          ],
+          "duration": [
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ],
+          "max_audios": [
+            "10"
+          ],
+          "max_images": [
+            "30"
+          ],
+          "max_videos": [
+            "0"
+          ],
+          "mode": [
+            "reference",
+            "text-to-video"
+          ],
+          "quality": [
+            "标准"
+          ],
+          "resolution": [
+            "480p",
+            "720p"
+          ]
+        },
+        "seedance-2-5-promo@ALGB:default": {
+          "aspect_ratio": [
+            "16:9",
+            "9:16",
+            "3:4",
+            "4:3",
+            "1:1",
+            "21:9"
+          ],
+          "draft": [
+            "true",
+            "false"
+          ],
+          "duration": [
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ],
+          "max_audios": [
+            "10"
+          ],
+          "max_images": [
+            "30"
+          ],
+          "max_videos": [
+            "10"
+          ],
+          "mode": [
+            "text-to-video",
+            "reference"
+          ],
+          "quality": [
+            "标准"
+          ],
+          "resolution": [
+            "720p",
+            "480p",
+            "1080p",
+            "4k"
+          ]
+        }
+      },
+      "price_samples": [
+        {
+          "lane": "seedance-2-5-promo@PS25:default",
+          "resolution": "480p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": "标准",
+          "cost_cny": "2.5389000000000004"
+        },
+        {
+          "lane": "seedance-2-5-promo@PS25:default",
+          "resolution": "720p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": "标准",
+          "cost_cny": "3.906"
+        },
+        {
+          "lane": "seedance-2-5-promo@PS25:default",
+          "resolution": "1080p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": "标准",
+          "cost_cny": "5.37075"
+        }
+      ]
+    },
+    "token6688-seedance-2-5-special": {
+      "model": "seedance-2-5-special",
+      "name": "Seedance 2.5 · 特价按次（AI工坊）",
+      "defaults": {
+        "resolution": "720p",
+        "ratio": "16:9",
+        "duration": 30
+      },
+      "params": {
+        "aspect_ratio": {
+          "enum": [
+            "9:16",
+            "16:9",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9"
+          ]
+        },
+        "audios": {
+          "max_combined_items": 50,
+          "max_items": 10,
+          "max_items_by_mode": {
+            "first-frame": 0,
+            "reference": 10,
+            "text-to-video": 0
+          },
+          "max_items_by_quality": {
+            "flash": 5,
+            "标准": 10
+          },
+          "max_total_duration_sec": 15,
+          "min_duration_sec": 2,
+          "requires_visual_reference": true
+        },
+        "count": {},
+        "duration": {
+          "enum": [
+            "30"
+          ]
+        },
+        "images": {
+          "max_combined_items": 50,
+          "max_items": 30,
+          "max_items_by_mode": {
+            "first-frame": 20,
+            "reference": 30,
+            "text-to-video": 0
+          },
+          "max_items_by_quality": {
+            "flash": 10,
+            "标准": 30
+          }
+        },
+        "mode": {
+          "enum": [
+            "reference",
+            "first-frame",
+            "text-to-video"
+          ]
+        },
+        "quality": {
+          "enum": [
+            "标准",
+            "flash"
+          ]
+        },
+        "resolution": {
+          "enum": [
+            "480p",
+            "720p",
+            "1080p"
+          ]
+        },
+        "videos": {
+          "max_combined_items": 50,
+          "max_items": 10,
+          "max_items_by_mode": {
+            "first-frame": 0,
+            "reference": 10,
+            "text-to-video": 0
+          },
+          "max_items_by_quality": {
+            "flash": 5,
+            "标准": 10
+          },
+          "max_total_duration_sec": 30,
+          "min_duration_sec": 2
+        }
+      },
+      "channels": {
+        "seedance-2-5-special@MGIP:default": {
+          "aspect_ratio": [
+            "9:16",
+            "16:9",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9"
+          ],
+          "duration": [
+            "30"
+          ],
+          "max_audios": [
+            "10"
+          ],
+          "max_images": [
+            "30"
+          ],
+          "max_videos": [
+            "10"
+          ],
+          "mode": [
+            "reference",
+            "text-to-video"
+          ],
+          "quality": [
+            "标准"
+          ],
+          "ref_media_total_duration_sec": [
+            "30"
+          ],
+          "resolution": [
+            "720p"
+          ],
+          "video_total_duration_sec": [
+            "30"
+          ]
+        },
+        "seedance-2-5-special@TYWG:default": {
+          "aspect_ratio": [
+            "9:16",
+            "16:9",
+            "4:3",
+            "3:4",
+            "1:1",
+            "21:9"
+          ],
+          "duration": [
+            "30"
+          ],
+          "max_audios": [
+            "5"
+          ],
+          "max_images": [
+            "10"
+          ],
+          "max_videos": [
+            "0"
+          ],
+          "mode": [
+            "reference",
+            "text-to-video"
+          ],
+          "quality": [
+            "flash"
+          ],
+          "resolution": [
+            "480p"
+          ],
+          "video_total_duration_sec": [
+            "0"
+          ]
+        }
+      },
+      "price_samples": [
+        {
+          "lane": "seedance-2-5-special@MGIP:default",
+          "resolution": "720p",
+          "duration": 30,
+          "mode": "text-to-video",
+          "quality": "标准",
+          "cost_cny": "7.2292499999999995"
+        },
+        {
+          "lane": "seedance-2-5-special@TYWG:default",
+          "resolution": "480p",
+          "duration": 30,
+          "mode": "text-to-video",
+          "quality": "flash",
+          "cost_cny": "5.609897999999999"
+        }
+      ]
+    },
+    "token6688-viduq4": {
+      "model": "viduq4",
+      "name": "Vidu Q4（AI工坊）",
+      "defaults": {
+        "resolution": "540p",
+        "ratio": "16:9",
+        "duration": 3
+      },
+      "params": {
+        "aspect_ratio": {
+          "enum": [
+            "9:16",
+            "16:9"
+          ]
+        },
+        "count": {},
+        "duration": {
+          "enum": [
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ]
+        },
+        "images": {
+          "max_items": 2
+        },
+        "mode": {
+          "enum": [
+            "first-frame",
+            "reference"
+          ]
+        },
+        "resolution": {
+          "enum": [
+            "540p",
+            "720p",
+            "1080p",
+            "2k",
+            "4k"
+          ]
+        }
+      },
+      "channels": {
+        "viduq4@BB6:default": {
+          "aspect_ratio": [
+            "9:16",
+            "16:9"
+          ],
+          "duration": [
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "max_images": [
+            "2"
+          ],
+          "mode": [
+            "first-frame",
+            "reference"
+          ],
+          "resolution": [
+            "540p",
+            "720p",
+            "1080p",
+            "2k",
+            "4k"
+          ]
+        }
+      },
+      "price_samples": [
+        {
+          "lane": "viduq4@BB6:default",
+          "resolution": "540p",
+          "duration": 3,
+          "mode": "first-frame",
+          "quality": null,
+          "cost_cny": "0.809676"
+        },
+        {
+          "lane": "viduq4@BB6:default",
+          "resolution": "720p",
+          "duration": 3,
+          "mode": "first-frame",
+          "quality": null,
+          "cost_cny": "1.7350547003999999"
+        },
+        {
+          "lane": "viduq4@BB6:default",
+          "resolution": "1080p",
+          "duration": 3,
+          "mode": "first-frame",
+          "quality": null,
+          "cost_cny": "2.1977035668000005"
+        },
+        {
+          "lane": "viduq4@BB6:default",
+          "resolution": "2k",
+          "duration": 3,
+          "mode": "first-frame",
+          "quality": null,
+          "cost_cny": "3.4700284332"
+        },
+        {
+          "lane": "viduq4@BB6:default",
+          "resolution": "4k",
+          "duration": 3,
+          "mode": "first-frame",
+          "quality": null,
+          "cost_cny": "7.0557595668"
+        }
+      ],
+      "verified_receipts": [
+        {
+          "lane": "viduq4@BB6:default",
+          "task_id": "sample-vidu-540p",
+          "resolution": "540p",
+          "duration": 3,
+          "mode": "first-frame",
+          "quality": "",
+          "reference_images": 1,
+          "estimated_cost_cny": "0.809676",
+          "reserved_cost_cny": "0.9525600000000001",
+          "actual_cost_cny": "0.894499",
+          "cost_source": "billing.actual_cost_credits; /v1/skills/usage",
+          "receipt_currency": "CREDIT",
+          "credits_per_usd": "7.2"
+        },
+        {
+          "lane": "viduq4@BB6:default",
+          "task_id": "sample-vidu-720p",
+          "resolution": "720p",
+          "duration": 3,
+          "mode": "first-frame",
+          "quality": "",
+          "reference_images": 1,
+          "estimated_cost_cny": "1.7350547003999999",
+          "reserved_cost_cny": "2.0412504",
+          "actual_cost_cny": "1.888279",
+          "cost_source": "billing.actual_cost_credits; /v1/skills/usage",
+          "receipt_currency": "CREDIT",
+          "credits_per_usd": "7.2"
+        }
+      ]
+    },
+    "token6688-wan-3-0": {
+      "model": "wan-3-0",
+      "name": "Wan 3.0（AI工坊）",
+      "defaults": {
+        "resolution": "720p",
+        "ratio": "16:9",
+        "duration": 5
+      },
+      "params": {
+        "aspect_ratio": {
+          "enum": [
+            "16:9",
+            "9:16",
+            "3:4",
+            "4:3",
+            "1:1"
+          ]
+        },
+        "audios": {
+          "max_items": 5,
+          "max_items_by_mode": {
+            "first-frame": 0,
+            "first-last": 0,
+            "reference": 5,
+            "text-to-video": 0
+          },
+          "max_total_duration_sec": 15,
+          "min_duration_sec": 1
+        },
+        "count": {},
+        "duration": {
+          "enum": [
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ]
+        },
+        "images": {
+          "max_items": 10,
+          "max_items_by_mode": {
+            "first-frame": 10,
+            "first-last": 10,
+            "reference": 10,
+            "text-to-video": 0
+          }
+        },
+        "mode": {
+          "enum": [
+            "text-to-video",
+            "first-frame",
+            "first-last",
+            "reference"
+          ]
+        },
+        "resolution": {
+          "enum": [
+            "480p",
+            "720p",
+            "1080p"
+          ]
+        },
+        "videos": {
+          "max_items": 5,
+          "max_items_by_mode": {
+            "first-frame": 0,
+            "first-last": 0,
+            "reference": 5,
+            "text-to-video": 0
+          },
+          "max_ref_plus_output_sec": 30,
+          "max_total_duration_sec": 15,
+          "min_duration_sec": 1
+        }
+      },
+      "channels": {
+        "wan-3-0@VYL:default": {
+          "aspect_ratio": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4"
+          ],
+          "audio_clip_min_sec": [
+            "1"
+          ],
+          "duration": [
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ],
+          "max_audios": [
+            "5"
+          ],
+          "max_images": [
+            "10"
+          ],
+          "max_videos": [
+            "5"
+          ],
+          "mode": [
+            "text-to-video",
+            "first-frame",
+            "reference",
+            "first-last"
+          ],
+          "resolution": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "video_clip_min_sec": [
+            "1"
+          ]
+        },
+        "wan-3-0@MTK:g43": {
+          "aspect_ratio": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4"
+          ],
+          "audio_clip_min_sec": [
+            "1"
+          ],
+          "duration": [
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "30"
+          ],
+          "max_audios": [
+            "5"
+          ],
+          "max_images": [
+            "10"
+          ],
+          "max_videos": [
+            "5"
+          ],
+          "mode": [
+            "text-to-video",
+            "first-frame",
+            "reference",
+            "first-last"
+          ],
+          "resolution": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "video_clip_min_sec": [
+            "1"
+          ]
+        }
+      },
+      "price_samples": [
+        {
+          "lane": "wan-3-0@VYL:default",
+          "resolution": "480p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "0.9638999999999999"
+        },
+        {
+          "lane": "wan-3-0@MTK:g43",
+          "resolution": "480p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "1.0361924999999998"
+        },
+        {
+          "lane": "wan-3-0@VYL:default",
+          "resolution": "720p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "1.9277999999999997"
+        },
+        {
+          "lane": "wan-3-0@MTK:g43",
+          "resolution": "720p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "2.0723849999999997"
+        },
+        {
+          "lane": "wan-3-0@VYL:default",
+          "resolution": "1080p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "3.8555999999999995"
+        },
+        {
+          "lane": "wan-3-0@MTK:g43",
+          "resolution": "1080p",
+          "duration": 5,
+          "mode": "text-to-video",
+          "quality": null,
+          "cost_cny": "4.144769999999999"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Optional automatic subtitle localization, installed only on the OCR worker.
+-r ../hidata_backend/shared/media/requirements.txt
+rapidocr-onnxruntime==1.4.4

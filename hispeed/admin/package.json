@@ -1,0 +1,35 @@
+{
+  "name": "hidata-admin-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5177",
+    "typecheck": "node node_modules/vue-tsc/bin/vue-tsc.js -b",
+    "build": "node node_modules/vue-tsc/bin/vue-tsc.js -b && node node_modules/vite/bin/vite.js build",
+    "format": "prettier --write \"src/**/*.{ts,vue,css}\" \"*.{ts,js,json,md}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,vue,css}\" \"*.{ts,js,json,md}\"",
+    "preview": "node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4177",
+    "dev:integration": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5177 --mode integration",
+    "dev:production": "node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5177 --mode production",
+    "build:staging": "node node_modules/vue-tsc/bin/vue-tsc.js -b && node node_modules/vite/bin/vite.js build --mode staging"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "@hidata/frontend-sdk": "file:../packages/frontend-sdk",
+    "element-plus": "^2.14.2",
+    "qrcode": "1.5.4",
+    "vue": "^3.5.39",
+    "vue-router": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.2",
+    "@types/qrcode": "1.5.6",
+    "@vitejs/plugin-vue": "^6.0.7",
+    "@vue/tsconfig": "^0.9.1",
+    "prettier": "^3.6.2",
+    "typescript": "~6.0.2",
+    "vite": "^8.1.1",
+    "vue-tsc": "^3.3.5"
+  }
+}

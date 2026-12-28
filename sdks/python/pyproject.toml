@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hidata-sdk"
+version = "0.1.0"
+description = "Image, audio and video generation client"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.28,<0.29", "anyio>=4,<5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,28 @@
+/* Geometry and mode choices only. Composer surfaces, references and actions
+   share the same rules as the existing text and image composers. */
+.tap-node > .tap-prompt-card.tap-mode-scene3d.creator-home__promptCard {
+  width: 1260px;
+  min-height: 300px;
+}
+.canvas-scene3d-mode { display: flex; align-items: center; gap: 6px; }
+.canvas-scene3d-mode button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #888;
+  font: inherit;
+  font-size: 21px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.canvas-scene3d-mode button.active { background: #ffffff0a; color: #eee; }
+.canvas-scene3d-mode button:hover { background: #ffffff0a; }
+.canvas-scene3d-mode button .el-icon { font-size: 25px; }
+.canvas-scene3d-mode button:disabled { opacity: .45; cursor: not-allowed; }
+.canvas-minimap__node.is-scene3d { background: #929298; }

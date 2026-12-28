@@ -1,0 +1,59 @@
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS base
+ENV PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /app
+
+# Resolve the hashed Python environment in parallel with the Debian snapshot.
+# Both stages use the same interpreter and install path. No build cache is shipped.
+FROM base AS packages
+COPY requirements.lock requirements-build.lock ./
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python -m venv .venv && \
+    .venv/bin/pip install --timeout 60 --require-hashes -r requirements-build.lock && \
+    .venv/bin/pip install --timeout 60 --require-hashes --no-build-isolation -r requirements.lock && \
+    .venv/bin/pip check
+
+FROM base AS dependencies
+# The pinned Python image is Debian trixie. Keep signature checks enabled
+# while allowing this fixed historical snapshot's Valid-Until to expire.
+RUN rm /etc/apt/sources.list.d/debian.sources && \
+    printf '%s\n' \
+      'deb [check-valid-until=no signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://snapshot.debian.org/archive/debian/20261210T000000Z/ trixie main' \
+      'deb [check-valid-until=no signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://snapshot.debian.org/archive/debian-security/20261210T000000Z/ trixie-security main' \
+      > /etc/apt/sources.list && \
+    apt-get update --error-on=any && apt-get install -y --no-install-recommends ffmpeg ca-certificates libgomp1 && \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=packages /app/.venv ./.venv
+ARG HISPEED_CONTAINER_UID=10001
+RUN case "$HISPEED_CONTAINER_UID" in ''|0*|*[!0-9]*) exit 1;; esac && \
+    groupadd --gid 10001 hispeed && \
+    useradd --no-log-init --no-create-home --uid "$HISPEED_CONTAINER_UID" --gid hispeed --home-dir /tmp --shell /usr/sbin/nologin hispeed && \
+    install -d -o hispeed -g hispeed -m 0700 /app/.runtime && mkdir env database
+
+# Edits to the application must not invalidate apt or pip installation.
+FROM base AS source
+COPY applications ./applications
+COPY backend.py ./
+COPY scripts ./scripts
+
+FROM dependencies AS test
+# Only the test image needs an isolated redis-server on a Unix socket.
+RUN apt-get update --error-on=any && \
+    apt-get install -y --no-install-recommends redis-server && \
+    rm -rf /var/lib/apt/lists/* && redis-server --version
+COPY requirements-dev.lock ./
+RUN --mount=type=cache,target=/root/.cache/pip \
+    .venv/bin/pip install --timeout 60 --require-hashes -r requirements-dev.lock && .venv/bin/pip check
+COPY --from=source /app/ ./
+COPY pytest.ini conftest.py ./
+COPY env/offline.env env/aiend.env.example env/backend.env.example ./env/
+COPY sdks/python ./sdks/python
+COPY lab/postgresql/manual ./lab/postgresql/manual
+ENV PYTEST_ADDOPTS="-o cache_dir=/tmp/pytest-cache"
+USER hispeed:hispeed
+ENTRYPOINT ["/app/.venv/bin/python", "/app/scripts/test.py"]
+
+FROM dependencies AS runtime
+COPY --from=source /app/ ./
+USER hispeed:hispeed
+ENTRYPOINT ["/app/.venv/bin/python", "/app/scripts/hispeed.py", "serve"]
+CMD ["backend", "--docker"]

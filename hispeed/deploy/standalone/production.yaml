@@ -1,0 +1,71 @@
+# Overlay for compose.yaml. Nginx on the host serves both built SPAs and terminates TLS.
+# Start with --no-build --pull never after loading the checked Linux images.
+x-api: &api
+  image: ${HISPEED_IMAGE:?supply the checked HiSpeed image}
+  pull_policy: never
+  logging:
+    driver: json-file
+    options: {max-size: 25m, max-file: '4'}
+  volumes:
+    - ./private/worker.env:/app/.env:ro
+    - ./defaults:/app/env:ro
+    - runtime:/app/.runtime
+services:
+  frontend:
+    profiles: [unused-static]
+  admin:
+    profiles: [unused-static]
+  postgres:
+    image: ${HISPEED_PG_IMAGE:?supply the checked PostgreSQL image}
+    pull_policy: never
+  redis:
+    image: ${HISPEED_REDIS_IMAGE:?supply the checked Redis image}
+    pull_policy: never
+  bootstrap:
+    <<: *api
+    volumes:
+      - ./private/bootstrap.env:/app/.env:ro
+      - ./defaults:/app/env:ro
+      - ./private/database:/app/database:ro
+      - runtime:/app/.runtime
+  backend:
+    <<: *api
+    ports: ['127.0.0.1:18541:8001']
+    volumes:
+      - ./private/backend.env:/app/.env:ro
+      - ./defaults:/app/env:ro
+      - runtime:/app/.runtime
+  admin-api:
+    <<: *api
+    ports: ['127.0.0.1:18542:8002']
+    volumes:
+      - ./private/admin.env:/app/.env:ro
+      - ./defaults:/app/env:ro
+      - runtime:/app/.runtime
+  aiend:
+    <<: *api
+    volumes:
+      - ./private/aiend.env:/app/.env:ro
+      - ./defaults:/app/env:ro
+      - runtime:/app/.runtime
+  worker:
+    <<: *api
+    # Keep the generation worker independently deployable from API and AIEND.
+    image: ${HISPEED_WORKER_IMAGE:-${HISPEED_IMAGE}}
+    command: ['worker', '--docker', '--concurrency', '${HISPEED_GENERATION_CONCURRENCY:-20}']
+    # Yield CPU to the API and database under contention, use idle cores freely.
+    cpu_shares: 512
+    depends_on:
+      aiend: {condition: service_healthy}
+  maintenance:
+    <<: *api
+  webhook:
+    <<: *api
+  beat:
+    <<: *api
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.247.0/24
+          gateway: 172.30.247.1

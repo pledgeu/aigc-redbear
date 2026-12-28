@@ -1,0 +1,290 @@
+.tap-node-text .tap-document-shell {
+  padding: 22px 24px 44px;
+  position: relative;
+  overflow: hidden;
+  color: #e5e7eb;
+  font-weight: 400;
+  font-size: var(--document-font-size, 18px);
+  border-radius: 16px;
+  background: #202124;
+}
+.canvas-markdown {
+  font-weight: 400;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.canvas-markdown :first-child {
+  margin-top: 0;
+}
+.canvas-markdown h1,
+.canvas-markdown h2,
+.canvas-markdown h3 {
+  line-height: 1.45;
+  margin: 1.2em 0 0.5em;
+  color: #f3f4f6;
+}
+.canvas-markdown h1 {
+  font-size: 1.65em;
+}
+.canvas-markdown h2 {
+  font-size: 1.35em;
+}
+.canvas-markdown h3 {
+  font-size: 1.15em;
+}
+.canvas-markdown p {
+  margin: 0.6em 0;
+}
+.canvas-markdown ul,
+.canvas-markdown ol {
+  padding-left: 1.5em;
+}
+.canvas-markdown pre {
+  padding: 14px;
+  background: #111318;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+.canvas-markdown code {
+  font-family: ui-monospace, monospace;
+  background: #16191f;
+  padding: 0.12em 0.3em;
+  border-radius: 4px;
+}
+.canvas-markdown blockquote {
+  margin: 12px 0;
+  border-left: 3px solid #6a8ae8;
+  padding-left: 16px;
+  color: #b9c1d1;
+}
+.canvas-markdown table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.canvas-markdown th,
+.canvas-markdown td {
+  border: 1px solid #454952;
+  padding: 8px 12px;
+}
+.canvas-markdown a {
+  color: #8db5ff;
+}
+.canvas-markdown img {
+  max-width: 100%;
+}
+.tap-document-preview {
+  height: 100%;
+  overflow: hidden;
+  width: 100%;
+}
+.tap-document-shell footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #202124;
+  padding: 10px 20px;
+  border-top: 1px solid #ffffff0d;
+  font-size: 13px;
+}
+.tap-node-text .tap-document-shell footer span {
+  width: auto;
+  color: #959ba7;
+  line-height: 1;
+}
+.tap-document-shell footer button {
+  background: none;
+  color: #becdf3;
+  border: 0;
+  cursor: pointer;
+}
+.tap-document-empty strong {
+  display: block;
+  margin: 36px 0 12px;
+  font-size: 24px;
+  color: #e3e6ef;
+}
+.tap-document-empty p {
+  font-size: 17px;
+  color: #9298a5;
+  line-height: 1.8;
+}
+.canvas-document-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+  padding: 32px;
+  display: grid;
+  place-items: center;
+  background: #080a10b8;
+  backdrop-filter: blur(8px);
+}
+.canvas-document-dialog {
+  width: min(980px, 96vw);
+  height: min(840px, 92vh);
+  background: #1d1f24;
+  color: #dce0e9;
+  border: 1px solid #414651;
+  border-radius: 20px;
+  box-shadow: 0 30px 100px #0008;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.canvas-document-dialog.is-fullscreen {
+  width: 100%;
+  height: 100%;
+}
+.canvas-document-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  border-bottom: 1px solid #ffffff12;
+}
+.canvas-document-dialog h2 {
+  font-size: 18px;
+  margin: 5px 0 0;
+}
+.canvas-document-dialog small {
+  color: #9299a9;
+}
+.canvas-document-dialog nav,
+.canvas-document-dialog footer div {
+  display: flex;
+  gap: 8px;
+}
+.canvas-document-dialog button {
+  background: #2a2d35;
+  border: 1px solid #424753;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #e6eaf3;
+  cursor: pointer;
+}
+.canvas-document-dialog button:hover {
+  background: #3a4150;
+}
+.canvas-document-format {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 24px;
+  border-bottom: 1px solid #ffffff12;
+}
+.canvas-document-input {
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #e1e6f0;
+  padding: 28px 36px;
+  font:
+    16px/1.9 ui-monospace,
+    "PingFang SC",
+    monospace;
+  flex: 1;
+  min-height: 0;
+}
+.canvas-document-reading {
+  flex: 1;
+  overflow: auto;
+  padding: 28px 40px;
+  font-size: 17px;
+  user-select: text;
+  min-height: 0;
+}
+.canvas-document-dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 28px;
+  border-top: 1px solid #ffffff12;
+  font-size: 13px;
+  color: #9299a9;
+}
+.canvas-document-dialog button.is-primary {
+  background: #4778eb;
+  border-color: #4778eb;
+  color: white;
+}
+.tap-node-image-tools {
+  width: max-content;
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+.tap-node-image-tools > button {
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .canvas-document-backdrop {
+    padding: 8px;
+  }
+  .canvas-document-dialog header,
+  .canvas-document-dialog footer {
+    padding: 14px;
+  }
+  .canvas-document-input,
+  .canvas-document-reading {
+    padding: 18px;
+  }
+}
+
+.canvas-document-dialog {
+  box-sizing: border-box;
+}
+.canvas-document-dialog button:focus-visible,
+.canvas-document-input:focus-visible {
+  outline: 2px solid #8db5ff;
+  outline-offset: -2px;
+}
+.canvas-document-dialog h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .canvas-document-dialog header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .canvas-document-dialog nav {
+    flex-wrap: wrap;
+  }
+  .canvas-document-dialog footer {
+    flex-wrap: wrap;
+  }
+}
+.canvas-load-error {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: #0c0e12f5;
+  color: #eee;
+  text-align: center;
+}
+.canvas-load-error h1,
+.canvas-load-error p {
+  margin: 0;
+}
+.canvas-load-error div {
+  display: flex;
+  gap: 12px;
+}
+.canvas-load-error button {
+  padding: 10px 20px;
+  border: 1px solid #4778eb;
+  border-radius: 8px;
+  color: #fff;
+  background: #3478f6;
+  cursor: pointer;
+}

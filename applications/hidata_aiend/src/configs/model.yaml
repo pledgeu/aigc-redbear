@@ -1,0 +1,8 @@
+# 按应用密钥同步 HiSpeed 的公开目录。所有任务通过内部报价和异步任务接口提交。
+# 不注册静态默认模型，避免同步生成入口绕过报价或回退到其他服务商。
+schema_version: 2
+models:
+  text: {}
+  image: {}
+  audio: {}
+  video: {}

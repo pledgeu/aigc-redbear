@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="100" viewBox="0 0 150 100" fill="none">
+  <defs>
+    <linearGradient id="stage" x1="80" y1="42" x2="80" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#9A907C"/><stop offset="1" stop-color="#554D43"/></linearGradient>
+    <linearGradient id="figure" x1="78" y1="15" x2="100" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#F5E2BB"/><stop offset="1" stop-color="#B79B70"/></linearGradient>
+    <linearGradient id="camera" x1="12" y1="39" x2="48" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#B4C1CA"/><stop offset="1" stop-color="#687682"/></linearGradient>
+  </defs>
+  <ellipse cx="80" cy="88" rx="61" ry="8" fill="#171C21" opacity=".22"/>
+  <path d="m23 66 63-31 57 28v8L81 97 23 74v-8Z" fill="#504A42"/>
+  <path d="m23 66 63-31 57 28-62 27-58-24Z" fill="url(#stage)" stroke="#D4C4A6" stroke-linejoin="round"/>
+  <path d="m43 74 62-30m-42 39 61-30M44 56l58 25M64 46l58 26" stroke="#E9DABE" stroke-opacity=".22"/>
+  <path d="m46 52 43-23v46L46 60v-8Z" fill="#B9D9EA" fill-opacity=".12" stroke="#BED7E4" stroke-opacity=".5" stroke-dasharray="3 3"/>
+  <ellipse cx="93" cy="74" rx="15" ry="5" fill="#302B26" opacity=".4"/>
+  <circle cx="92" cy="22" r="8" fill="url(#figure)"/>
+  <path d="M83 38c0-9 18-9 18 0l-2 17H85l-2-17Z" fill="url(#figure)"/>
+  <path d="m85 54-4 18m17-18 6 17M83 37l-9 17m27-17 9 14" stroke="url(#figure)" stroke-width="6" stroke-linecap="round"/>
+  <path d="m30 65-11 22m11-22 12 22m-12-22v24" stroke="#A6B5C0" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="24" cy="38" r="7" fill="#7F8C97" stroke="#D4DFE6"/>
+  <circle cx="39" cy="37" r="8" fill="#8C99A4" stroke="#D4DFE6"/>
+  <rect x="13" y="43" width="34" height="23" rx="5" fill="url(#camera)" stroke="#DFE8EB"/>
+  <path d="m47 49 10-5v22l-10-6V49Z" fill="#8094A0" stroke="#D3E4EB" stroke-linejoin="round"/>
+  <rect x="20" y="49" width="17" height="10" rx="2" fill="#3B4B58"/>
+  <circle cx="42" cy="49" r="2" fill="#F2D5A4"/>
+  <path d="M111 18c10 3 17 10 20 20m-8-4 8 5 4-8" stroke="#DACBAC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

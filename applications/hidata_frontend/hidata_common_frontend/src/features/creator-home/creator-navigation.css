@@ -1,0 +1,83 @@
+/* Equal side tracks keep the desktop navigation centered on the viewport.
+ * Flatten the optional controls wrapper so both deployed header versions fit. */
+body .creator-home .creator-header {
+  --creator-side: 500px;
+  display: grid;
+  grid-template-columns: minmax(var(--creator-side), 1fr) minmax(0, max-content) minmax(var(--creator-side), 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px clamp(16px, 2vw, 48px);
+}
+body .creator-home .creator-header-controls { display: contents; }
+body .creator-home .creator-nav {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  width: max-content;
+  max-width: 100%;
+  transform: none;
+  justify-content: center;
+  gap: clamp(12px, 1.2vw, 20px);
+  padding: 0;
+}
+body .creator-home .creator-language-nav { grid-column: 1; grid-row: 1; justify-self: start; border-left: 0; padding-left: 0; }
+body .creator-home .creator-account { grid-column: 3; grid-row: 1; justify-self: end; }
+body .creator-home .creator-skills { scroll-margin-top: 90px; }
+
+@media (max-width: 2200px) {
+  body .creator-home .creator-header { --creator-side: 400px; }
+  body .creator-home .creator-language-nav .hidata-language-switcher__trigger { min-width: 40px; width: 40px; padding: 8px; justify-content: center; }
+  body .creator-home .creator-language-nav .hidata-language-switcher__value,
+  body .creator-home .creator-language-nav .hidata-language-switcher__chevron { display: none; }
+}
+@media (max-width: 1799px) {
+  body .creator-home .creator-header { --creator-side: 270px; }
+  body .creator-home .creator-language-nav { padding-left: 0; border-left: 0; }
+  body .creator-home .creator-language-nav .hidata-language-switcher__trigger { min-width: 36px; width: 36px; padding: 6px; }
+  body .creator-home .creator-account { gap: 8px; }
+  body .creator-home .creator-account-pill { gap: 6px; padding-inline: 9px; font-size: 12px; }
+  body .creator-home .creator-account-pill > .creator-membership-entry,
+  body .creator-home .creator-account-pill > .creator-membership-divider { display: none; }
+}
+@media (min-width: 1280px) and (max-width: 1399px) {
+  body .creator-home .creator-nav { gap: 12px; }
+  body .creator-home .creator-nav button { gap: 5px; font-size: 13px; }
+  body .creator-home .creator-nav button .el-icon { font-size: 16px; }
+}
+@media (max-width: 1279px) {
+  body .creator-home .creator-header { --creator-side: 232px; }
+  body .creator-home .creator-nav { gap: 12px; }
+  body .creator-home .creator-nav button { font-size: 12px; }
+  body .creator-home .creator-nav button .el-icon { display: none; }
+  body .creator-home .creator-account { gap: 6px; }
+  body .creator-home .creator-account > .creator-icon-button { width: 20px; }
+  body .creator-home .creator-account-pill { font-size: 11px; padding-inline: 8px; }
+  body .creator-home .creator-language-nav .hidata-language-switcher__trigger { min-width: 32px; width: 32px; }
+}
+@media (max-width: 1023px) {
+  body .creator-home .creator-header { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; padding-block: 8px; }
+  body .creator-home .creator-language-nav { grid-column: 1; }
+  body .creator-home .creator-account { grid-column: 3; }
+  body .creator-home .creator-nav { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: safe center; gap: 20px; }
+  body .creator-home .creator-nav button .el-icon { display: inline-flex; font-size: 16px; }
+  body .creator-home .creator-skills { scroll-margin-top: 120px; }
+}
+@media (max-width: 600px) {
+  body .creator-home .creator-header { padding-inline: 12px; gap: 4px 8px; }
+  body .creator-home .creator-nav { justify-content: flex-start; padding-block: 4px; }
+}
+@media (max-width: 360px) {
+  body .creator-home .creator-header { column-gap: 6px; }
+  body .creator-home .creator-theme { display: none; }
+}
+/* Longer translations keep every desktop destination visible. */
+@media (min-width: 1024px) and (max-width: 1599px) {
+  html[lang]:not([lang='zh-CN']) body .creator-home .creator-nav { gap: 12px; }
+  html[lang]:not([lang='zh-CN']) body .creator-home .creator-nav button { font-size: 12px; }
+  html[lang]:not([lang='zh-CN']) body .creator-home .creator-nav button .el-icon { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1100px) {
+  html[lang]:not([lang='zh-CN']) body .creator-home .creator-nav { gap: 8px; }
+  html[lang]:not([lang='zh-CN']) body .creator-home .creator-nav button { font-size: 11px; }
+}

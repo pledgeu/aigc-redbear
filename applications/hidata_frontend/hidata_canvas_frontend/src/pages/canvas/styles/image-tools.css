@@ -1,0 +1,1500 @@
+/* Canvas production node layout overrides */
+.tapflow-canvas {
+    cursor: grab;
+    touch-action: none;
+}
+
+.tapflow-canvas:active {
+    cursor: grabbing;
+}
+
+.tapflow-board {
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+}
+
+.canvas-edges.tapflow-lines {
+    width: 1px !important;
+    height: 1px !important;
+    z-index: 0;
+    overflow: visible !important;
+}
+
+.tap-node {
+    position: absolute;
+    z-index: 10;
+    isolation: isolate;
+    cursor: grab;
+    left: 0;
+    top: 0;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    overflow: visible;
+}
+
+.tap-node:active {
+    cursor: grabbing;
+}
+
+.tap-node.is-dragging {
+    z-index: 220;
+    transition: none;
+}
+
+.tap-node.is-selected {
+    z-index: 210;
+}
+
+.tap-node-label {
+    position: absolute;
+    left: 10px;
+    top: -42px;
+    z-index: 9;
+    margin: 0;
+    height: 32px;
+    color: rgba(255,255,255,.66);
+    font-size: 25px;
+    line-height: 32px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.tap-empty-shell {
+    width: 390px;
+    height: 390px;
+    border-radius: 26px;
+    border: 3px solid rgba(255,255,255,.42);
+    background: #202020;
+    padding: 42px 34px;
+    box-shadow: none;
+    contain: paint;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+.tap-node-text .tap-empty-shell,
+.tap-text-empty {
+    width: 390px;
+    height: 390px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    color: rgba(255,255,255,.42);
+    font-size: 24px;
+    line-height: 1.45;
+    font-weight: 800;
+}
+
+.tap-node-text .tap-empty-shell.has-text-content span {
+    color: rgba(255,255,255,.76);
+}
+
+.tap-image-empty {
+    width: 390px;
+    height: 390px;
+}
+
+.tap-video-empty {
+    width: 690px;
+    height: 390px;
+    border-radius: 26px;
+}
+
+.tap-media-empty i,
+.tap-media-empty > .el-icon,
+.tap-video-empty > i,
+.tap-video-empty > .el-icon {
+    font-size: 66px;
+    color: rgba(255,255,255,.24);
+}
+
+.tap-node-hd.floating,
+.tap-video-ref-badge {
+    display: none;
+}
+
+.tap-node-upload-pill {
+    position: absolute;
+    left: 50%;
+    top: -112px;
+    z-index: 8;
+    height: 74px;
+    transform: translateX(-50%);
+    border: 2px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    background: rgba(35,35,36,.96);
+    color: rgba(255,255,255,.9);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 30px;
+    font: 900 29px/1 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    box-shadow: 0 18px 48px rgba(0,0,0,.32);
+    cursor: pointer;
+}
+
+.tap-node-upload-pill i {
+    font-size: 29px;
+}
+
+.tap-node-source-actions {
+    position: absolute;
+    left: 50%;
+    top: -136px;
+    z-index: 8;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    border: 2px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    background: rgba(35,35,36,.96);
+    box-shadow: 0 18px 48px rgba(0,0,0,.32);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.tap-node-source-actions .tap-node-upload-pill,
+.tap-node-source-actions .tap-node-asset-pill {
+    position: static;
+    transform: none;
+    height: 74px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: rgba(255,255,255,.9);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 25px;
+    font: 850 23px/1 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.tap-node-source-actions .tap-node-asset-pill {
+    border-left: 1px solid rgba(255,255,255,.12);
+}
+
+.tap-node-source-actions button:hover {
+    background: rgba(255,255,255,.08);
+}
+
+.tap-node-source-actions .el-icon {
+    font-size: 25px;
+}
+
+.tap-node-source-actions.is-docked-inside {
+    top: 18px;
+    z-index: 27;
+    background: rgba(18,18,20,.96);
+}
+
+.tap-node-image-tools {
+    position: absolute;
+    left: 50%;
+    top: -96px;
+    z-index: 26;
+    transform: translateX(-50%) scale(var(--image-feature-ui-scale, 1));
+    transform-origin: top center;
+    min-height: 56px;
+    padding: 5px 6px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 999px;
+    background: rgba(25,25,27,.96);
+    box-shadow: 0 20px 54px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter: blur(22px) saturate(150%);
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.tap-node-image-tools .tap-image-feature-panel,
+.tap-node-image-tools .tap-image-grid-panel {
+    max-height: var(--image-feature-panel-max-height, 520px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.tap-node-image-tools > button {
+    height: 44px;
+    width: 44px;
+    border: 0;
+    border-left: 1px solid rgba(255,255,255,.1);
+    border-radius: 0;
+    background: transparent;
+    color: rgba(255,255,255,.84);
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    font: 800 16px/1 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    cursor: pointer;
+    transition: color .16s ease, background .16s ease, border-radius .16s ease;
+    position: relative;
+}
+
+.tap-node-image-tools > button.tap-image-tool-labeled {
+    width: auto;
+    min-width: 76px;
+    padding: 0 14px;
+    gap: 8px;
+}
+
+.tap-node-image-tools > button.tap-image-tool-labeled > span:not(.tap-image-tool-icon):not(.tap-image-tool-grid-icon) {
+    color: rgba(255,255,255,.9);
+    font-size: 15px;
+    font-weight: 780;
+}
+
+.tap-node-image-tools > button.tap-image-tool-labeled > b {
+    margin-left: -3px;
+    color: rgba(255,255,255,.58);
+    font-size: 14px;
+}
+
+.tap-node-image-tools > button.tap-image-download-all {
+    min-width: 108px;
+}
+
+.tap-node-image-tools > button[data-tooltip]::before,
+.tap-node-image-tools > button[data-tooltip]::after {
+    position: absolute;
+    left: 50%;
+    z-index: 8;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .14s ease, transform .14s ease, visibility 0s linear .14s;
+}
+
+.tap-node-image-tools > button[data-tooltip]::after {
+    content: attr(data-tooltip);
+    bottom: calc(100% + 11px);
+    transform: translate(-50%, 4px);
+    min-width: max-content;
+    max-width: 180px;
+    padding: 8px 11px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 9px;
+    background: rgba(29,29,31,.98);
+    box-shadow: 0 8px 24px rgba(0,0,0,.28);
+    color: #fff;
+    font: 650 16px/1.15 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+
+.tap-node-image-tools > button[data-tooltip]::before {
+    content: '';
+    bottom: calc(100% + 6px);
+    transform: translate(-50%, 4px) rotate(45deg);
+    width: 9px;
+    height: 9px;
+    border-right: 1px solid rgba(255,255,255,.08);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    background: rgba(29,29,31,.98);
+}
+
+.tap-node-image-tools > button[data-tooltip]:hover::before,
+.tap-node-image-tools > button[data-tooltip]:hover::after,
+.tap-node-image-tools > button[data-tooltip]:focus-visible::before,
+.tap-node-image-tools > button[data-tooltip]:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: .18s;
+}
+
+.tap-node-image-tools > button[data-tooltip]:hover::after,
+.tap-node-image-tools > button[data-tooltip]:focus-visible::after {
+    transform: translate(-50%, 0);
+}
+
+.tap-node-image-tools > button[data-tooltip]:hover::before,
+.tap-node-image-tools > button[data-tooltip]:focus-visible::before {
+    transform: translate(-50%, 0) rotate(45deg);
+}
+
+.tap-node-image-tools > button:first-child {
+    border-left: 0;
+}
+
+.tap-node-image-tools > button:hover,
+.tap-node-image-tools > button.is-active {
+    border-radius: 999px;
+    background: rgba(255,255,255,.1);
+    color: #fff;
+}
+
+.tap-node-image-tools > button.is-icon-only {
+    width: 44px;
+    padding: 0;
+}
+
+.tap-node-image-tools > button.is-icon-only .el-icon {
+    font-size: 20px;
+}
+
+.tap-image-tool-icon {
+    min-width: 20px;
+    font-size: 20px;
+    line-height: 1;
+    text-align: center;
+}
+
+.tap-image-tool-icon.el-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.tap-image-tool-icon.el-icon svg,
+.tap-image-tool-icon > svg {
+    width: 20px;
+    height: 20px;
+}
+
+.tap-node-image-tools > button:disabled {
+    cursor: wait;
+    opacity: .42;
+}
+
+.tap-image-cutout-icon > svg,
+.tap-image-region-icon > svg {
+    overflow: visible;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tap-image-cutout-icon .cutout-frame {
+    stroke-dasharray: 2.4 2.2;
+}
+
+.tap-image-grid-trigger b {
+    color: rgba(255,255,255,.52);
+    font: 900 16px/1 inherit;
+}
+
+.tap-node-image-tools > button > b {
+    color: rgba(255,255,255,.48);
+    font: 900 15px/1 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+.tap-image-tool-grid-icon {
+    width: 21px;
+    height: 21px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3px;
+}
+
+.tap-image-tool-grid-icon i {
+    display: block;
+    border: 2px solid currentColor;
+    border-radius: 2px;
+}
+
+.tap-image-feature-panel {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 12px);
+    z-index: 42;
+    width: 390px;
+    transform: translateX(calc(-50% + var(--image-feature-panel-shift-x, 0px)));
+    padding: 18px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 24px;
+    background: rgba(29,29,31,.99);
+    color: rgba(255,255,255,.9);
+    box-shadow: 0 30px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter: blur(26px) saturate(150%);
+    white-space: normal;
+}
+
+.tap-image-feature-panel > header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.tap-image-feature-panel > header span {
+    display: grid;
+    gap: 5px;
+    text-align: left;
+}
+
+.tap-image-feature-panel > header b {
+    color: #fff;
+    font-size: 18px;
+}
+
+.tap-image-feature-panel > header small {
+    color: rgba(255,255,255,.46);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.tap-image-feature-panel > header > button {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(255,255,255,.08);
+    color: rgba(255,255,255,.72);
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.tap-image-upscale-preview {
+    position: relative;
+    height: 170px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 17px;
+    background: #111;
+}
+
+.tap-image-upscale-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tap-image-upscale-preview span {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    min-width: 43px;
+    height: 31px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(47,128,255,.94);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 900;
+}
+
+.tap-image-upscale-model {
+    min-height: 64px;
+    margin-top: 13px;
+    padding: 10px 12px;
+    border: 1px solid rgba(47,128,255,.4);
+    border-radius: 15px;
+    background: rgba(47,128,255,.1);
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+
+
+.tap-image-upscale-model > span:nth-child(2) {
+    display: grid;
+    gap: 4px;
+}
+
+.tap-image-upscale-model b {
+    color: #fff;
+    font-size: 14px;
+}
+
+.tap-image-upscale-model small {
+    color: rgba(255,255,255,.46);
+    font-size: 11px;
+}
+
+.tap-image-upscale-model em {
+    color: #8ebaff;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 900;
+}
+
+.tap-image-feature-panel > h3 {
+    margin: 18px 0 10px;
+    color: rgba(255,255,255,.52);
+    font-size: 13px;
+    text-align: left;
+}
+
+.tap-image-feature-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.tap-image-feature-options button {
+    height: 45px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 12px;
+    background: rgba(255,255,255,.04);
+    color: rgba(255,255,255,.78);
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.tap-image-feature-options button.is-selected {
+    border-color: rgba(47,128,255,.84);
+    background: rgba(47,128,255,.18);
+    color: #fff;
+}
+
+.tap-image-feature-panel > p {
+    margin: 14px 0;
+    color: rgba(255,255,255,.45);
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.tap-image-feature-confirm {
+    width: 100%;
+    height: 47px;
+    border: 0;
+    border-radius: 13px;
+    background: #f4f5f7;
+    color: #111;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.tap-image-feature-confirm:disabled {
+    opacity: .48;
+    cursor: wait;
+}
+
+.tap-image-upscale-local {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.tap-image-upscale-local > span {
+    color: rgba(255,255,255,.36);
+    font-size: 11px;
+    text-align: left;
+}
+
+.tap-image-upscale-local > button {
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px;
+    background: rgba(255,255,255,.045);
+    color: rgba(255,255,255,.66);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.tap-image-upscale-local > button:hover {
+    color: #fff;
+    background: rgba(255,255,255,.09);
+}
+
+.tap-image-upscale-local > button:disabled {
+    opacity: .4;
+    cursor: wait;
+}
+
+.tap-image-quick-edit-panel {
+    width: 440px;
+}
+
+.tap-image-quick-edit-panel > textarea {
+    width: 100%;
+    min-height: 108px;
+    resize: vertical;
+    padding: 14px 15px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 15px;
+    outline: none;
+    background: rgba(0,0,0,.22);
+    color: #fff;
+    font: 500 14px/1.65 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    box-sizing: border-box;
+}
+
+.tap-image-quick-edit-panel > textarea:focus {
+    border-color: rgba(47,128,255,.75);
+    box-shadow: 0 0 0 3px rgba(47,128,255,.12);
+}
+
+.tap-image-quick-edit-panel > textarea::placeholder {
+    color: rgba(255,255,255,.3);
+}
+
+.tap-image-quick-edit-suggestions {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.tap-image-quick-edit-suggestions > button {
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 999px;
+    background: rgba(255,255,255,.045);
+    color: rgba(255,255,255,.62);
+    font-size: 11px;
+    line-height: 1.35;
+    cursor: pointer;
+}
+
+.tap-image-quick-edit-suggestions > button:hover {
+    border-color: rgba(47,128,255,.55);
+    background: rgba(47,128,255,.12);
+    color: #fff;
+}
+
+.tap-image-quick-edit-panel > .tap-image-feature-confirm {
+    margin-top: 13px;
+}
+
+.tap-image-background-preview {
+    background-color: #ececec;
+    background-image:
+        linear-gradient(45deg, #d7d7d7 25%, transparent 25%),
+        linear-gradient(-45deg, #d7d7d7 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d7d7d7 75%),
+        linear-gradient(-45deg, transparent 75%, #d7d7d7 75%);
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-size: 16px 16px;
+}
+
+.tap-image-background-preview img {
+    object-fit: contain;
+}
+
+.tap-image-action-menu {
+    width: 330px;
+    padding: 10px;
+}
+
+.tap-image-more-menu {
+    width: 330px;
+}
+
+.tap-image-more-menu > header {
+    margin: 2px 4px 7px;
+    padding: 4px 4px 10px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.tap-image-action-menu > button {
+    width: 100%;
+    min-height: 50px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: rgba(255,255,255,.86);
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) 18px;
+    align-items: center;
+    column-gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+
+.tap-image-action-menu > button:hover {
+    background: rgba(255,255,255,.085);
+    color: #fff;
+}
+
+.tap-image-action-menu > button:disabled {
+    cursor: wait;
+    opacity: .42;
+}
+
+.tap-image-action-menu > button > span {
+    width: 26px;
+    height: 26px;
+    border-radius: 0;
+    background: transparent;
+    color: currentColor;
+    display: grid;
+    place-items: center;
+}
+
+.tap-image-more-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+}
+
+.tap-image-action-menu > button > b {
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.tap-image-action-menu > button > em {
+    grid-column: 3;
+    color: rgba(255,255,255,.28);
+    font-size: 20px;
+    font-style: normal;
+}
+
+.tap-node-image-tools .tap-image-multi-grid-panel {
+    box-sizing: border-box;
+    width: min(440px, calc(100vw - 52px));
+    height: auto;
+    min-height: 0;
+    padding: 8px;
+    overflow: hidden !important;
+    display: grid;
+    grid-template-columns: 132px minmax(0, 282px);
+    gap: 8px;
+    border-color: rgba(255,255,255,.1);
+    border-radius: 16px;
+    background: rgba(23,23,23,.94);
+    box-shadow: 0 22px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.035);
+    backdrop-filter: blur(24px) saturate(140%);
+}
+
+.tap-node-image-tools .tap-image-multi-grid-panel.is-compact {
+    width: 150px;
+    grid-template-columns: 132px;
+}
+
+.tap-image-multi-grid-nav {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 8px 0 0;
+    border-right: 1px solid rgba(255,255,255,.1);
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tap-image-multi-grid-panel.is-compact .tap-image-multi-grid-nav {
+    border-right: 0;
+}
+
+.tap-image-multi-grid-nav > button {
+    width: 100%;
+    min-height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    padding: 0 9px;
+    color: rgba(255,255,255,.9);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tap-image-multi-grid-nav > button:hover {
+    background: rgba(255,255,255,.06);
+}
+
+.tap-image-multi-grid-nav > button.is-selected {
+    background: rgba(255,255,255,.1);
+    color: #fff;
+}
+
+.tap-image-multi-grid-nav > button b {
+    color: rgba(255,255,255,.72);
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.tap-image-multi-grid-config {
+    width: 282px;
+    min-width: 0;
+    max-height: calc(var(--image-feature-panel-max-height, 520px) - 18px);
+    overflow-y: auto;
+    padding: 0 0 0 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,.16) transparent;
+}
+
+.tap-image-multi-grid-heading {
+    display: grid;
+    gap: 0;
+    padding: 0 2px;
+}
+
+.tap-image-multi-grid-heading h3 {
+    margin: 0;
+    color: #fff;
+    font-size: 12px;
+    line-height: 24px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.tap-image-multi-grid-heading p {
+    margin: -2px 0 0;
+    color: rgba(255,255,255,.42);
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.tap-image-multi-grid-demo {
+    width: 280px;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    display: grid;
+    gap: 1px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 8px;
+    background: rgba(255,255,255,.05);
+    box-sizing: border-box;
+}
+
+.tap-image-multi-grid-demo img {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: block;
+    object-fit: cover;
+}
+
+.tap-image-multi-grid-demo.is-character-three-view {
+    grid-template-columns: repeat(3, 1fr) 1.05fr;
+    grid-template-rows: repeat(2, 1fr);
+}
+.tap-image-multi-grid-demo.is-character-three-view img:nth-child(1),
+.tap-image-multi-grid-demo.is-character-three-view img:nth-child(2),
+.tap-image-multi-grid-demo.is-character-three-view img:nth-child(3) { grid-row: 1 / 3; }
+.tap-image-multi-grid-demo.is-character-three-view img:nth-child(4) { grid-column: 4; grid-row: 1; }
+.tap-image-multi-grid-demo.is-character-three-view img:nth-child(5) { grid-column: 4; grid-row: 2; }
+.tap-image-multi-grid-demo.is-multi-camera-nine-grid,
+.tap-image-multi-grid-demo.is-storyboard-nine-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.tap-image-multi-grid-demo.is-super-storyboard { grid-template-columns: 1.25fr 1fr 1fr 1.25fr; grid-template-rows: repeat(2, 1fr); }
+
+.tap-image-multi-grid-config > label {
+    color: rgba(255,255,255,.42);
+    font-size: 11px;
+    font-weight: 650;
+    text-align: left;
+}
+
+.tap-image-multi-grid-template {
+    width: fit-content;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 8px;
+    background: rgba(255,255,255,.05);
+}
+
+.tap-image-multi-grid-template select {
+    height: 28px;
+    padding: 0 26px 0 9px;
+    border: 0;
+    border-radius: 8px;
+    outline: none;
+    appearance: auto;
+    background: transparent;
+    color: rgba(255,255,255,.68);
+    font: 650 11px/1 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.tap-image-multi-grid-choice-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.tap-image-multi-grid-choice-row > button {
+    height: 32px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: rgba(255,255,255,.055);
+    color: rgba(255,255,255,.9);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.tap-image-multi-grid-choice-row > button:hover {
+    background: rgba(255,255,255,.09);
+}
+
+.tap-image-multi-grid-choice-row > button.is-selected {
+    border-color: rgba(255,255,255,.08);
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+}
+
+.tap-image-multi-grid-camera-modes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.tap-image-multi-grid-camera-modes > button {
+    min-width: 0;
+    height: 82px;
+    padding: 8px 5px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: rgba(255,255,255,.05);
+    color: rgba(255,255,255,.88);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.tap-image-multi-grid-camera-modes > button:hover { background: rgba(255,255,255,.08); }
+.tap-image-multi-grid-camera-modes > button.is-selected { border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.11); }
+.tap-image-multi-grid-camera-modes strong { font-size: 12px; }
+.tap-image-multi-grid-camera-modes small { color: rgba(255,255,255,.42); font-size: 8px; line-height: 1.35; font-weight: 550; }
+
+.tap-image-multi-grid-config textarea {
+    width: 100%;
+    min-height: 70px;
+    resize: vertical;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px;
+    outline: none;
+    background: rgba(255,255,255,.035);
+    padding: 10px;
+    color: #fff;
+    font: 550 11px/1.5 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    box-sizing: border-box;
+}
+
+.tap-image-multi-grid-config textarea::placeholder {
+    color: rgba(255,255,255,.26);
+}
+
+.tap-image-multi-grid-config textarea:focus {
+    border-color: rgba(76,142,255,.78);
+    box-shadow: 0 0 0 3px rgba(47,128,255,.12);
+}
+
+.tap-image-multi-grid-generate {
+    width: 100%;
+    min-height: 34px;
+    margin-top: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #fafafa;
+    color: #0a0a0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.tap-image-multi-grid-generate span {
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.tap-image-multi-grid-generate b {
+    font-size: 12px;
+}
+
+.tap-image-multi-grid-generate strong {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tap-image-multi-grid-generate:hover {
+    background: #fff;
+}
+
+.tap-image-multi-grid-generate:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+    .tap-node-image-tools .tap-image-multi-grid-panel:not(.is-compact) {
+        width: calc(100vw - 24px);
+        grid-template-columns: 108px minmax(0, 1fr);
+    }
+    .tap-image-multi-grid-nav > button { padding: 0 6px; font-size: 10px; }
+    .tap-image-multi-grid-config { width: auto; }
+    .tap-image-multi-grid-demo { width: 100%; }
+}
+
+.tap-image-grid-panel {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 12px);
+    z-index: 40;
+    width: 390px;
+    min-height: 440px;
+    transform: translateX(calc(-50% + var(--image-feature-panel-shift-x, 0px)));
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 28px;
+    background: rgba(29,29,31,.985);
+    color: rgba(255,255,255,.9);
+    box-shadow: 0 30px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter: blur(26px) saturate(150%);
+}
+
+.canvas-image-editor-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+    background: rgba(0,0,0,.76);
+    backdrop-filter: blur(10px);
+}
+
+.canvas-doodle-backdrop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: auto;
+}
+
+.tap-image-grid-panel h3 {
+    margin: 0 0 16px;
+    color: rgba(255,255,255,.42);
+    font-size: 18px;
+    line-height: 1.1;
+    font-weight: 900;
+}
+
+.tap-image-grid-panel h3:nth-of-type(2) {
+    margin-top: 24px;
+}
+
+.tap-image-grid-presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.tap-image-grid-presets button {
+    height: 48px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 14px;
+    background: rgba(255,255,255,.035);
+    color: rgba(255,255,255,.82);
+    font: 900 20px/1 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.tap-image-grid-presets button:hover,
+.tap-image-grid-presets button.is-selected {
+    border-color: rgba(84,201,255,.68);
+    background: rgba(84,201,255,.15);
+    color: #fff;
+}
+
+.tap-image-grid-custom {
+    width: max-content;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(8, 24px);
+    grid-auto-rows: 24px;
+    gap: 7px;
+}
+
+.tap-image-grid-custom button {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 2px solid rgba(255,255,255,.22);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.tap-image-grid-custom button.is-active {
+    border-color: rgba(84,201,255,.82);
+    background: rgba(84,201,255,.82);
+    box-shadow: 0 0 0 1px rgba(84,201,255,.12);
+}
+
+.tap-image-grid-panel p {
+    margin: 20px 0 14px;
+    color: rgba(255,255,255,.52);
+    text-align: center;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.tap-image-grid-panel .tap-image-grid-confirm {
+    width: 100%;
+    height: 54px;
+    border: 0;
+    border-radius: 16px;
+    background: #f2f4f7;
+    color: #111318;
+    font: 900 20px/1 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.tap-image-grid-panel .tap-image-grid-confirm:hover {
+    background: #fff;
+}
+
+.tap-image-grid-panel .tap-image-grid-confirm:disabled {
+    cursor: wait;
+    opacity: .58;
+}
+
+.tap-image-version-count,
+.tap-image-version-replace {
+    position: absolute;
+    z-index: 12;
+    border: 1px solid rgba(255,255,255,.34);
+    background: rgba(28,28,30,.9);
+    color: #fff;
+    box-shadow: 0 9px 24px rgba(0,0,0,.28);
+    backdrop-filter: blur(16px);
+    cursor: pointer;
+}
+
+.tap-image-version-count {
+    top: 17px;
+    right: 17px;
+    min-width: 54px;
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 16px;
+    font-weight: 850;
+}
+
+.tap-image-version-count .el-icon {
+    font-size: 18px;
+}
+
+.tap-image-version-replace {
+    left: 50%;
+    bottom: 22px;
+    min-width: 114px;
+    height: 52px;
+    transform: translateX(-50%);
+    padding: 0 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 18px;
+}
+
+.tap-image-version-replace span {
+    font-size: 25px;
+    line-height: 1;
+}
+
+.tap-image-version-replace b {
+    font-weight: 850;
+}
+
+.tap-image-version-count:hover,
+.tap-image-version-replace:hover {
+    border-color: rgba(255,255,255,.58);
+    background: rgba(17,17,19,.96);
+}
+
+.tap-image-version-picker-side {
+    position: absolute;
+    left: calc(100% + 32px);
+    top: 0;
+    z-index: 25;
+    width: clamp(680px, 62vw, 1120px);
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: scale(var(--image-version-ui-scale, 1));
+    transform-origin: top left;
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 28px;
+    background: rgba(36,36,38,.98);
+    color: rgba(255,255,255,.9);
+    box-shadow: 0 30px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter: blur(26px) saturate(150%);
+    cursor: default;
+}
+
+.tap-image-version-picker-side > header {
+    min-height: 46px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tap-image-version-picker-side > header b {
+    color: rgba(255,255,255,.42);
+    font: 850 22px/1 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+.tap-image-version-picker-side > header > button {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(255,255,255,.07);
+    color: rgba(255,255,255,.42);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.tap-image-version-picker-side > header > button:hover {
+    background: rgba(255,255,255,.12);
+    color: rgba(255,255,255,.82);
+}
+
+.tap-image-version-picker-side > header .el-icon {
+    font-size: 22px;
+}
+
+.tap-image-version-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.tap-image-version-grid > button {
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background: rgba(0,0,0,.28);
+    color: #fff;
+    cursor: pointer;
+}
+
+.tap-image-version-grid > button.is-selected {
+    border-color: rgba(255,255,255,.48);
+    box-shadow: 0 0 0 2px rgba(255,255,255,.08);
+}
+
+.tap-image-version-grid img,
+.tap-image-version-grid video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.tap-image-version-grid video {
+    pointer-events: none;
+}
+
+.tap-node-label input {
+    width: 230px;
+    height: 34px;
+    border: 1px solid rgba(84,201,255,.72);
+    border-radius: 8px;
+    outline: none;
+    padding: 0 10px;
+    background: rgba(18,18,20,.96);
+    color: #fff;
+    font: inherit;
+    line-height: 32px;
+    box-shadow: 0 0 0 3px rgba(84,201,255,.12);
+}
+
+.tap-node-name-confirm {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: #fff;
+    color: #151517;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.tap-port {
+    width: 34px;
+    height: 34px;
+    border: 3px solid rgba(255,255,255,.45);
+    background: rgba(2,2,2,.8);
+    color: rgba(255,255,255,.9);
+    font-size: 30px;
+    line-height: 28px;
+    font-weight: 400;
+}
+
+.tap-port-left {
+    left: -17px;
+    top: calc(50% - 17px);
+}
+
+.tap-port-right {
+    right: -17px;
+    top: calc(50% - 17px);
+}
+
+.tap-node-video .tap-port-left,
+.tap-node-video .tap-port-right,
+.tap-node-music .tap-port-left,
+.tap-node-music .tap-port-right {
+    top: calc(50% - 17px);
+}
+
+.tap-prompt-card {
+    width: 1280px;
+    height: 360px;
+    min-height: 0;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    border-radius: 30px;
+    border: 2px solid rgba(255,255,255,.13);
+    background: rgba(31,31,32,.99);
+    box-shadow: none;
+    padding: 25px 28px 22px;
+    overflow: hidden;
+}
+
+.tap-prompt-card.tap-mode-image {
+    width: 1380px;
+    height: 360px;
+}
+
+.tap-prompt-card.tap-mode-video {
+    width: 1280px;
+    height: 330px;
+}
+
+.tap-prompt-card.tap-mode-music {
+    width: 980px;
+    height: 300px;
+}
+
+.tap-prompt-topbar {
+    min-height: 76px;
+    height: 76px;
+    gap: 18px;
+    flex: 0 0 auto;
+}
+
+.tap-prompt-card .icon-btn {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.07);
+    font-size: 28px;
+}
+
+.tap-prompt-card .tap-expand-card {
+    display: none;
+}
+
+.tap-prompt-divider {
+    height: 42px;
+    background: rgba(255,255,255,.1);
+}
+
+.tap-mode-text .tap-magic,
+.tap-mode-text .tap-prompt-divider {
+    display: none;
+}
+
+#tapflow-prompt {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+    overflow-y: auto;
+    border: 0;
+    resize: none;
+    outline: none;
+    background: transparent;
+    color: rgba(255,255,255,.9);
+    padding: 18px 0 14px;
+    font: 800 26px/1.55 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+#tapflow-prompt::placeholder {
+    color: rgba(255,255,255,.38);
+}
+
+.tap-prompt-footer {
+    min-height: 62px;
+    flex: 0 0 auto;
+    border-top: 0;
+    padding-top: 4px;
+    gap: 18px;
+    font-size: 24px;
+}
+
+.tap-prompt-card .actions-left,
+.tap-prompt-card .actions-right {
+    gap: 24px;
+}
+
+.tap-model-pill,
+.tap-settings-pill {
+    font-size: 25px;
+    font-weight: 900;
+}
+
+.tap-settings-pill span {
+    max-width: 760px;
+}
+
+.tap-submit {
+    height: 62px;
+    padding: 0 10px 0 24px;
+    gap: 15px;
+    font-size: 23px;
+    background: rgba(255,255,255,.17);
+}
+
+.tap-submit i {
+    width: 52px;
+    height: 52px;
+    font-size: 28px;
+}

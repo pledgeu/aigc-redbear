@@ -1,0 +1,9 @@
+{
+  "mode": "host",
+  "certificates": {
+    "example.com": ["example.com"]
+  },
+  "minimum_remaining_days": 7,
+  "deployment_lock": "/opt/app/deploy.lock",
+  "private_log": "/opt/app/ops/tls/renewal.private.log"
+}

@@ -1,0 +1,1461 @@
+openapi: 3.0.3
+info:
+  title: 本站 管理后台 API
+  description: '管理后台各功能页依赖的后端接口契约。
+
+    接口名以 `【已实现】` 前缀标注；当前全部接口均已实现，无【待实现】占位。
+
+    鉴权：
+
+    - 管理后台接口（/api/admin/*）：HttpOnly Cookie `access_token`（未登录 401，非白名单 403，需二次验证 428）。
+
+    - 主后端 AI 只读接口（/api/ai/models、/api/ai/models/{model_code}、/api/ai/providers）：普通登录会话（get_current_user_id），不需要管理员白名单。
+
+    - CSRF（PATCH / POST / PUT / DELETE 写请求**必须**）：请求头 `X-CSRF-Token` 的值须等于 Cookie `csrf_token` 的值，缺失或不一致返回 403 "CSRF 校验失败"。
+
+    - 请求来源校验：写请求的 Origin 必须在允许来源白名单内，否则返回 403「请求来源不受信任」。'
+  version: 2.2.0
+servers:
+- url: http://127.0.0.1:8002
+  description: 管理后台后端（/api/admin/* 全部管理端接口，含 AI 模型/服务商管理）
+- url: http://127.0.0.1:8001
+  description: 主后端（只读的 /api/ai/models、/api/ai/models/{model_code}、/api/ai/providers 在本服务）
+tags:
+- name: 认证
+- name: 用户管理
+- name: 内容管理
+- name: AI 服务
+- name: 商业
+- name: 系统
+paths:
+  /api/admin/auth/me:
+    get:
+      tags:
+      - 认证
+      summary: 【已实现】当前管理员会话
+      security:
+      - AdminAuth: []
+      responses:
+        '200':
+          description: 管理员身份 {id, account, username, role}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  account:
+                    type: string
+                  username:
+                    type: string
+                  role:
+                    type: string
+  /api/admin/users:
+    get:
+      tags:
+      - 用户管理
+      summary: 【已实现】用户列表
+      description: 全量用户分页，支持账号/昵称/邮箱模糊搜索；返回积分余额。
+      security:
+      - AdminAuth: []
+      parameters:
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          maximum: 200
+      - name: keyword
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 用户分页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        account:
+                          type: string
+                        username:
+                          type: string
+                        email:
+                          type: string
+                        role:
+                          type: string
+                        points_balance:
+                          type: integer
+                        disabled:
+                          type: boolean
+                        created_at:
+                          type: string
+                        last_login_at:
+                          type: string
+                  total:
+                    type: integer
+  /api/admin/users/{user_id}/toggle:
+    patch:
+      tags:
+      - 用户管理
+      summary: 【已实现】封号 / 解封
+      description: 封号时同时失效该用户全部会话（AuthSession 批量撤销）。
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: 切换后的禁用状态
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  disabled:
+                    type: boolean
+  /api/admin/users/{user_id}/password:
+    patch:
+      tags:
+      - 用户管理
+      summary: 【已实现】修改用户密码
+      description: 管理员直接设置新密码，不校验原密码；使用 Argon2id 写入并撤销用户全部现有会话。
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - new_password
+              properties:
+                new_password:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+                  format: password
+      responses:
+        '200':
+          description: 密码修改成功，返回用户 ID
+        '404':
+          description: 用户不存在
+        '422':
+          description: 新密码不符合强度要求
+  /api/admin/users/invite:
+    post:
+      tags:
+      - 用户管理
+      summary: 【已实现】邀请用户
+      description: 创建用户账号（随机临时密码）+ 可选邮箱 + 可选初始积分（含积分流水）。
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account:
+                  type: string
+                username:
+                  type: string
+                  description: 昵称，缺省取 account
+                email:
+                  type: string
+                role:
+                  type: string
+                  default: user
+                initial_points:
+                  type: integer
+                  default: 0
+                  minimum: 0
+      responses:
+        '200':
+          description: 邀请成功，返回新用户
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  account:
+                    type: string
+                  username:
+                    type: string
+                  email:
+                    type: string
+                  role:
+                    type: string
+                  points_balance:
+                    type: integer
+                  disabled:
+                    type: boolean
+                  created_at:
+                    type: string
+                  last_login_at:
+                    type: string
+        '409':
+          description: 账号已存在
+  /api/admin/content/{task_id}:
+    delete:
+      tags:
+      - 内容管理
+      summary: 【已实现】删除生成内容或失败任务
+      description: 成功任务软删其全部 UserAsset（status 1→2）；失败、取消或错误任务会删除任务记录，并保留独立的积分审计流水。
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  affected:
+                    type: integer
+                    description: 受影响的作品与任务记录总数
+                  assets_affected:
+                    type: integer
+                    description: 软删除的作品条数
+                  task_deleted:
+                    type: boolean
+                    description: 是否删除了失败任务记录
+  /api/admin/content/{task_id}/visibility:
+    patch:
+      tags:
+      - 内容管理
+      summary: 【已实现】内容上 / 下架
+      description: 将该任务生成的全部 UserAsset 可见性置为 public（上架）或 private（隐藏）。
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                  description: true=上架(public)，false=隐藏(private)
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  affected:
+                    type: integer
+  /api/ai/models:
+    get:
+      tags:
+      - AI 服务
+      summary: 【已实现】模型列表（只读，仅启用中）
+      servers:
+      - url: http://127.0.0.1:8001
+      parameters:
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          maximum: 100
+      - name: model_type
+        in: query
+        schema:
+          type: string
+      - name: provider_code
+        in: query
+        schema:
+          type: string
+      - name: input_type
+        in: query
+        schema:
+          type: string
+      - name: output_type
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 模型分页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        code:
+                          type: string
+                        name:
+                          type: string
+                        model_type:
+                          type: string
+                        input_types:
+                          type: array
+                          items:
+                            type: string
+                        output_types:
+                          type: array
+                          items:
+                            type: string
+                        pricing_config:
+                          type: object
+                        provider:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            code:
+                              type: string
+                            name:
+                              type: string
+                  total:
+                    type: integer
+      security:
+      - UserAuth: []
+  /api/ai/models/{model_code}:
+    get:
+      tags:
+      - AI 服务
+      summary: 【已实现】模型详情（只读，仅启用中）
+      servers:
+      - url: http://127.0.0.1:8001
+      parameters:
+      - name: model_code
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 模型详情
+      security:
+      - UserAuth: []
+  /api/ai/providers:
+    get:
+      tags:
+      - AI 服务
+      summary: 【已实现】服务商列表（只读，仅启用中）
+      servers:
+      - url: http://127.0.0.1:8001
+      responses:
+        '200':
+          description: 服务商数组
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    code:
+                      type: string
+                    name:
+                      type: string
+                    provider_type:
+                      type: string
+      security:
+      - UserAuth: []
+  /api/admin/aimodels:
+    get:
+      tags:
+      - AI 服务
+      summary: 【已实现】模型列表（管理端全量，含禁用/已删除）
+      security:
+      - AdminAuth: []
+      parameters:
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          maximum: 200
+      - name: keyword
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 模型分页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        code:
+                          type: string
+                        name:
+                          type: string
+                        model_type:
+                          type: string
+                        provider_code:
+                          type: string
+                        provider_name:
+                          type: string
+                        input_types:
+                          type: array
+                          items:
+                            type: string
+                        output_types:
+                          type: array
+                          items:
+                            type: string
+                        default_params:
+                          type: object
+                        pricing_config:
+                          type: object
+                        enabled:
+                          type: boolean
+                        created_at:
+                          type: string
+                  total:
+                    type: integer
+    post:
+      tags:
+      - AI 服务
+      summary: 【已实现】新增模型
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider_code:
+                  type: string
+                  description: 服务商编码，须已存在
+                code:
+                  type: string
+                name:
+                  type: string
+                model_type:
+                  type: string
+                input_types:
+                  type: array
+                  items:
+                    type: string
+                output_types:
+                  type: array
+                  items:
+                    type: string
+                default_params:
+                  type: object
+                pricing_config:
+                  type: object
+              required:
+              - code
+              - name
+              - model_type
+      responses:
+        '200':
+          description: 新增成功，返回模型
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  code:
+                    type: string
+                  name:
+                    type: string
+                  model_type:
+                    type: string
+                  provider_code:
+                    type: string
+                  provider_name:
+                    type: string
+                  input_types:
+                    type: array
+                    items:
+                      type: string
+                  output_types:
+                    type: array
+                    items:
+                      type: string
+                  default_params:
+                    type: object
+                  pricing_config:
+                    type: object
+                  enabled:
+                    type: boolean
+                  created_at:
+                    type: string
+        '400':
+          description: 服务商不存在
+  /api/admin/aimodels/{model_code}:
+    put:
+      tags:
+      - AI 服务
+      summary: 【已实现】编辑模型
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: model_code
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider_code:
+                  type: string
+                code:
+                  type: string
+                name:
+                  type: string
+                model_type:
+                  type: string
+                input_types:
+                  type: array
+                  items:
+                    type: string
+                output_types:
+                  type: array
+                  items:
+                    type: string
+                default_params:
+                  type: object
+                pricing_config:
+                  type: object
+              required:
+              - code
+              - name
+              - model_type
+      responses:
+        '200':
+          description: 更新成功，返回模型
+    delete:
+      tags:
+      - AI 服务
+      summary: 【已实现】删除模型（软删 status→3）
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: model_code
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 删除成功
+  /api/admin/aimodels/{model_code}/toggle:
+    patch:
+      tags:
+      - AI 服务
+      summary: 【已实现】启用 / 禁用模型
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: model_code
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 操作成功，返回模型（含 enabled）
+  /api/admin/aiproviders:
+    get:
+      tags:
+      - AI 服务
+      summary: 【已实现】服务商列表（管理端全量，含禁用/已删除）
+      security:
+      - AdminAuth: []
+      parameters:
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          maximum: 200
+      - name: keyword
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 服务商分页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        code:
+                          type: string
+                        name:
+                          type: string
+                        provider_type:
+                          type: string
+                        enabled:
+                          type: boolean
+                  total:
+                    type: integer
+    post:
+      tags:
+      - AI 服务
+      summary: 【已实现】新增服务商
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+                provider_type:
+                  type: string
+                config:
+                  type: object
+              required:
+              - code
+              - name
+      responses:
+        '200':
+          description: 新增成功，返回服务商
+  /api/admin/aiproviders/{provider_code}:
+    put:
+      tags:
+      - AI 服务
+      summary: 【已实现】编辑服务商
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: provider_code
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+                provider_type:
+                  type: string
+                config:
+                  type: object
+              required:
+              - code
+              - name
+      responses:
+        '200':
+          description: 更新成功，返回服务商
+    delete:
+      tags:
+      - AI 服务
+      summary: 【已实现】删除服务商（软删 status→3）
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: provider_code
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 删除成功
+  /api/admin/aiproviders/{provider_code}/toggle:
+    patch:
+      tags:
+      - AI 服务
+      summary: 【已实现】启用 / 禁用服务商
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: provider_code
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 操作成功，返回服务商（含 enabled）
+  /api/admin/logs/tasks:
+    get:
+      tags:
+      - AI 服务
+      summary: 【已实现】调用 / 消费记录（复用日志接口）
+      description: 每任务的 用户/模型/任务类型/状态/积分/时间，可作调用消费记录；内容管理列表也复用本接口。
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - all
+          - success
+          - running
+          - failed
+          default: all
+      - name: keyword
+        in: query
+        schema:
+          type: string
+      - name: user_id
+        in: query
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 50
+          maximum: 200
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+      security:
+      - AdminAuth: []
+      responses:
+        '200':
+          description: 任务日志分页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        account:
+                          type: string
+                        task_type:
+                          type: string
+                        model:
+                          type: string
+                        cost_point:
+                          type: integer
+                        submitted_time:
+                          type: string
+                        status:
+                          type: string
+                        preview_url:
+                          type: string
+                          description: 管理员鉴权保护的原始媒体地址
+                        preview_thumbnail_url:
+                          type: string
+                          description: 图片缩略图或视频首帧封面地址
+                        preview_type:
+                          type: string
+                          enum:
+                          - image
+                          - video
+                  total:
+                    type: integer
+  /api/admin/logs/tasks/{task_id}:
+    get:
+      tags:
+      - 系统
+      summary: 【已实现】任务日志详情
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      security:
+      - AdminAuth: []
+      responses:
+        '200':
+          description: 任务详情
+        '404':
+          description: 任务不存在
+  /api/admin/logs/users:
+    get:
+      tags:
+      - 系统
+      summary: 【已实现】日志用户筛选列表
+      security:
+      - AdminAuth: []
+      responses:
+        '200':
+          description: 用户选项数组
+  /api/admin/logs/summary:
+    get:
+      tags:
+      - 系统
+      summary: 【已实现】任务汇总
+      parameters:
+      - name: keyword
+        in: query
+        schema:
+          type: string
+      - name: user_id
+        in: query
+        schema:
+          type: integer
+      security:
+      - AdminAuth: []
+      responses:
+        '200':
+          description: 成功/进行中/失败/积分汇总
+  /api/admin/logs/media/{file_id}:
+    get:
+      tags:
+      - 系统
+      summary: 【已实现】任务媒体 / 缩略图
+      parameters:
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: thumbnail
+        in: query
+        schema:
+          type: boolean
+          default: false
+      security:
+      - AdminAuth: []
+      responses:
+        '200':
+          description: 媒体或缩略图字节流
+        '404':
+          description: 文件不存在
+        '415':
+          description: 该媒体格式暂不支持缩略图
+  /api/admin/logs/health:
+    get:
+      tags:
+      - 系统
+      summary: 【已实现】日志服务健康检查
+      responses:
+        '200':
+          description: ok
+      security:
+      - AdminAuth: []
+  /api/admin/dashboard/summary:
+    get:
+      tags:
+      - 系统
+      summary: 【已实现】运营看板统计（只读聚合）
+      description: 用户/订单/金额/积分发放/任务成功数等聚合统计，不写任何数据。
+      security:
+      - AdminAuth: []
+      responses:
+        '200':
+          description: 统计汇总
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total_users:
+                    type: integer
+                    description: 用户总数（不含已删除）
+                  total_orders:
+                    type: integer
+                    description: 订单总数
+                  paid_orders:
+                    type: integer
+                    description: 已支付订单数
+                  refunded_orders:
+                    type: integer
+                    description: 已退款订单数
+                  order_amount:
+                    type: number
+                    description: 订单金额合计（paid+refunded）
+                  total_points_issued:
+                    type: number
+                    description: 累计发放积分
+                  today_orders:
+                    type: integer
+                    description: 今日订单数
+                  week_orders:
+                    type: integer
+                    description: 近 7 天订单数
+                  success_tasks:
+                    type: integer
+                    description: 成功任务数
+                  task_total:
+                    type: integer
+                    description: 任务总数
+  /api/admin/billing/plans:
+    get:
+      tags:
+      - 商业
+      summary: 【已实现】套餐列表
+      security:
+      - AdminAuth: []
+      parameters:
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          maximum: 200
+      - name: keyword
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 套餐分页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        points:
+                          type: integer
+                          description: 每月赠送积分（monthly_points）
+                        price:
+                          type: number
+                          description: 价格（price_amount）
+                        currency:
+                          type: string
+                        max_concurrent_tasks:
+                          type: integer
+                        max_tasks_per_day:
+                          type: integer
+                        enabled:
+                          type: boolean
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                  total:
+                    type: integer
+    post:
+      tags:
+      - 商业
+      summary: 【已实现】新增套餐
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+                description:
+                  type: string
+                monthly_points:
+                  type: integer
+                  default: 0
+                price_amount:
+                  type: number
+                  default: 0
+                currency:
+                  type: string
+                  default: CNY
+                max_concurrent_tasks:
+                  type: integer
+                  default: 10
+                max_tasks_per_day:
+                  type: integer
+                features:
+                  type: object
+              required:
+              - code
+              - name
+      responses:
+        '200':
+          description: 新增成功，返回套餐
+  /api/admin/billing/plans/{plan_code}:
+    put:
+      tags:
+      - 商业
+      summary: 【已实现】编辑套餐
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: plan_code
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                name:
+                  type: string
+                description:
+                  type: string
+                monthly_points:
+                  type: integer
+                  default: 0
+                price_amount:
+                  type: number
+                  default: 0
+                currency:
+                  type: string
+                  default: CNY
+                max_concurrent_tasks:
+                  type: integer
+                  default: 10
+                max_tasks_per_day:
+                  type: integer
+                features:
+                  type: object
+              required:
+              - code
+              - name
+      responses:
+        '200':
+          description: 更新成功，返回套餐
+    delete:
+      tags:
+      - 商业
+      summary: 【已实现】删除套餐（软删 status→3）
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: plan_code
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 删除成功
+  /api/admin/billing/plans/{plan_code}/toggle:
+    patch:
+      tags:
+      - 商业
+      summary: 【已实现】上架 / 下架套餐
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: plan_code
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 操作成功，返回套餐（含 enabled）
+  /api/admin/billing/point-transactions:
+    get:
+      tags:
+      - 商业
+      summary: 【已实现】积分流水（管理全量）
+      description: 返回分页流水与相同账号模糊筛选范围的历史累计消耗。累计消耗为成功生成任务 cost_point 合计，不受分页影响，不含失败退款、未结算冻结和人工扣减。
+      security:
+      - AdminAuth: []
+      parameters:
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          maximum: 200
+      - name: keyword
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 流水分页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        account:
+                          type: string
+                        change:
+                          type: integer
+                          description: 变动值（正增负减）
+                        balance:
+                          type: integer
+                          description: 变动后余额
+                        reason:
+                          type: string
+                        created_at:
+                          type: string
+                  total:
+                    type: integer
+                  summary:
+                    type: object
+                    properties:
+                      total_consumed:
+                        type: integer
+                        description: 全部历史成功生成任务的实际结算积分合计，无消耗时为 0
+                      keyword:
+                        type: string
+                        description: 本次统计使用的账号关键词（去除首尾空白），空字符串代表全部账号
+  /api/admin/billing/point-transactions/adjust:
+    post:
+      tags:
+      - 商业
+      summary: 【已实现】手动调整积分
+      description: 调整用户积分余额并写入流水；扣减后余额不可为负。
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account:
+                  type: string
+                change_amount:
+                  type: integer
+                  description: 调整的积分值，正值充值，负值扣减（不能为 0）
+                reason:
+                  type: string
+                  default: 管理员调整
+      responses:
+        '200':
+          description: 调整成功，返回积分流水
+  /api/admin/billing/orders:
+    get:
+      tags:
+      - 商业
+      summary: 【已实现】订单列表（管理全量）
+      security:
+      - AdminAuth: []
+      parameters:
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          maximum: 200
+      - name: keyword
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 订单分页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        order_no:
+                          type: string
+                        account:
+                          type: string
+                        amount:
+                          type: number
+                        status:
+                          type: string
+                          enum:
+                          - pending
+                          - paid
+                          - cancelled
+                          - expired
+                          - refunded
+                        points:
+                          type: integer
+                          description: 赠送积分
+                        created_at:
+                          type: string
+                        paid_at:
+                          type: string
+                  total:
+                    type: integer
+  /api/admin/billing/orders/{order_no}/refund:
+    post:
+      tags:
+      - 商业
+      summary: 【已实现】订单退款
+      description: 仅已支付订单可退款；幂等（已退款直接返回）；退款同时回滚该订单赠送积分。
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      parameters:
+      - name: order_no
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: 退款成功，返回订单
+        '400':
+          description: 仅已支付订单可退款
+        '404':
+          description: 订单不存在
+  /api/admin/system/configs:
+    get:
+      tags:
+      - 系统
+      summary: 【已实现】系统配置列表
+      security:
+      - AdminAuth: []
+      responses:
+        '200':
+          description: 配置数组
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    key:
+                      type: string
+                    value:
+                      type: string
+                    description:
+                      type: string
+                    updated_at:
+                      type: string
+    put:
+      tags:
+      - 系统
+      summary: 【已实现】保存系统配置
+      description: 按 key 新增或更新配置（存入 config_value JSON）。
+      security:
+      - AdminAuth: []
+        AdminCsrf: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key:
+                  type: string
+                value:
+                  type: string
+      responses:
+        '200':
+          description: 保存成功，返回配置
+  /api/admin/system/operations:
+    get:
+      tags:
+      - 系统
+      summary: 【已实现】操作记录（管理端审计）
+      description: OperationLog 表；由各管理写接口在成功后显式写入（user.*/plan.*/points.adjust/order.refund/content.*/config.update/model.*/provider.*），本接口提供分页查询。
+      security:
+      - AdminAuth: []
+      parameters:
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 20
+          maximum: 200
+      - name: keyword
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 操作记录分页
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        account:
+                          type: string
+                        action:
+                          type: string
+                        detail:
+                          type: string
+                        created_at:
+                          type: string
+                  total:
+                    type: integer
+components:
+  securitySchemes:
+    AdminAuth:
+      type: apiKey
+      in: cookie
+      name: access_token
+      description: 管理后台 HttpOnly Cookie 会话（未登录 401，非白名单 403，需二次验证 428）。
+    AdminCsrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: CSRF 令牌。写请求（PATCH/POST/PUT/DELETE）必须携带，其值须等于 Cookie csrf_token 的值，否则 403「CSRF 校验失败」。
+    UserAuth:
+      type: apiKey
+      in: cookie
+      name: access_token
+      description: 普通登录用户会话（对应主后端 get_current_user_id，无需管理员白名单/MFA）

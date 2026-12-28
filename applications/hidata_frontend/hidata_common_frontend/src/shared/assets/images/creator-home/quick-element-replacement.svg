@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="130" viewBox="0 0 180 130" fill="none">
+<defs><linearGradient id="card" x1="20" y1="26" x2="154" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#565458"/><stop offset="1" stop-color="#242326"/></linearGradient><linearGradient id="shirt" x1="108" y1="42" x2="143" y2="90" gradientUnits="userSpaceOnUse"><stop stop-color="#e7dfce"/><stop offset="1" stop-color="#a89a7b"/></linearGradient></defs>
+<g transform="rotate(-9 56 66)"><rect x="14" y="26" width="84" height="74" rx="14" fill="url(#card)" stroke="#77747b"/><path d="m37 43 12-6h14l12 6 10 17-13 8-4-7v27H45V61l-4 7-13-8 9-17Z" fill="#959ba9"/><path d="M49 37q7 13 14 0" stroke="#c5c9d2" stroke-width="3"/></g>
+<g transform="rotate(7 123 69)"><rect x="83" y="32" width="82" height="74" rx="14" fill="#3b3939" stroke="#a19b8c"/><path d="m103 49 12-6h14l12 6 10 17-13 8-4-7v27h-23V67l-4 7-13-8 9-17Z" fill="url(#shirt)"/><path d="M115 43q7 13 14 0" stroke="#f1eadc" stroke-width="3"/></g>
+<path d="M62 17q23-15 43 1m-6-9 7 10-13 2M112 116q-22 12-42-1m6 10-7-11 13-1" stroke="#e7e3d9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m161 19 3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#e8dfca"/>
+</svg>

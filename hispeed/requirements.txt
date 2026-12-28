@@ -1,0 +1,3 @@
+-r applications/hidata_backend/hidata_common_backend/requirements.txt
+-r applications/hidata_backend/hidata_manage_backend/requirements.txt
+-r applications/hidata_aiend/requirements.txt

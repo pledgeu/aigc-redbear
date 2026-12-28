@@ -1,0 +1,93 @@
+name: app
+x-storage-env: &storage-env
+  - ./private/app.env
+  - path: ./private/oss.env
+    required: false
+x-service: &service
+  image: ${APP_IMAGE:-app-runtime:20261218}
+  pull_policy: never
+  init: true
+  restart: unless-stopped
+  user: "10001:10001"
+  working_dir: /app
+  env_file: ./private/app.env
+  volumes:
+    - ./source:/app:ro
+  tmpfs:
+    - /tmp:mode=1777,size=192m
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  mem_limit: 896m
+  cpus: 1
+  logging:
+    options: {max-size: "10m", max-file: "3"}
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+services:
+  postgres:
+    image: postgres:16-alpine
+    env_file: ./private/postgres.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    restart: unless-stopped
+    mem_limit: 1200m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app -h 127.0.0.1"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  redis:
+    image: ${APP_REDIS_IMAGE:-redis:7-alpine}
+    volumes:
+      - cache:/data
+    env_file: ./private/redis.env
+    command: ["sh", "-ec", 'exec docker-entrypoint.sh redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    restart: unless-stopped
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  bootstrap:
+    <<: *service
+    profiles: [init]
+    restart: "no"
+    command: ["python", "deploy/app/database/bootstrap.py"]
+  aiend:
+    <<: *service
+    env_file: ./private/aiend.env
+    tmpfs:
+      - /tmp:mode=1777,size=384m
+    command: uvicorn applications.hidata_aiend.src.main:app --host 0.0.0.0 --port 8000
+  common:
+    <<: *service
+    env_file: *storage-env
+    command: uvicorn applications.hidata_backend.hidata_common_backend.src.main:app --host 0.0.0.0 --port 8001
+    ports: ["127.0.0.1:28001:8001"]
+  canvas:
+    <<: *service
+    environment:
+      JWT_AUDIENCE: hidata_canvas_backend
+    command: uvicorn applications.hidata_backend.hidata_canvas_backend.src.main:app --host 0.0.0.0 --port 8002
+    ports: ["127.0.0.1:28002:8002"]
+  manage:
+    <<: *service
+    env_file: *storage-env
+    command: uvicorn applications.hidata_backend.hidata_manage_backend.src.main:app --host 0.0.0.0 --port 8005
+    ports: ["127.0.0.1:28005:8005"]
+  worker:
+    <<: *service
+    env_file: *storage-env
+    command: celery -A applications.hidata_backend.hidata_common_backend.src.config.celery_app:celery_app worker -Q generation,maintenance,open_webhooks --concurrency=1 --loglevel=WARNING
+    mem_limit: 1400m
+    stop_grace_period: 90s
+  beat:
+    <<: *service
+    command: celery -A applications.hidata_backend.hidata_common_backend.src.config.celery_app:celery_app beat --schedule /tmp/celerybeat-schedule --pidfile /tmp/beat.pid --loglevel=WARNING
+volumes:
+  pgdata:
+  cache:
