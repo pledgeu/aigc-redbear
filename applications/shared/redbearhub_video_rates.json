@@ -1,0 +1,68 @@
+{
+  "happyhorse-1.0-video-edit": {"unit": "second", "tiers": {
+    "720p": {"video": "0.702"},
+    "1080p": {"video": "1.248"}
+  }},
+  "happyhorse-1.1-i2v": {"unit": "second", "tiers": {
+    "480p": {"image": "0.3105"},
+    "720p": {"image": "0.621"},
+    "1080p": {"image": "0.827999"}
+  }},
+  "happyhorse-1.1-r2v": {"unit": "second", "tiers": {
+    "480p": {"image": "0.3105"},
+    "720p": {"image": "0.621"},
+    "1080p": {"image": "0.827999"}
+  }},
+  "happyhorse-1.1-t2v": {"unit": "second", "tiers": {
+    "480p": {"text": "0.3105"},
+    "720p": {"text": "0.622826"},
+    "1080p": {"text": "0.830435"}
+  }},
+  "happywan": {"unit": "second", "tiers": {
+    "480p": {"image": "0.234", "input_video": "0.234", "text": "0.234", "video": "0.234"},
+    "720p": {"image": "0.468", "input_video": "0.468", "text": "0.468", "video": "0.468"},
+    "1080p": {"image": "0.936", "input_video": "0.936", "text": "0.936", "video": "0.936"}
+  }},
+  "happywan-prime": {"unit": "second", "tiers": {
+    "480p": {"image": "0.3465", "input_video": "0.2079", "text": "0.3465", "video": "0.3465"},
+    "720p": {"image": "0.693", "input_video": "0.4158", "text": "0.693", "video": "0.693"},
+    "1080p": {"image": "1.386", "input_video": "0.8316", "text": "1.386", "video": "1.386"}
+  }},
+  "kling-4.5-preview": {"unit": "second", "tiers": {
+    "480p": {"image": "0.348", "text": "0.348"},
+    "1080p": {"image": "1.305", "text": "1.305"}
+  }},
+  "magi-2": {"unit": "second", "tiers": {
+    "1080p": {"image": "0.459999", "text": "0.459999", "video": "0.459999"}
+  }},
+  "seedance-2-5-flash": {"unit": "million_tokens", "tiers": {
+    "480p": {"image": "36.8", "text": "36.8", "video": "22.4"},
+    "720p": {"image": "36.8", "text": "36.8", "video": "22.4"}
+  }},
+  "seedance2.0": {"unit": "million_tokens", "tiers": {
+    "480p": {"image": "36.80072", "text": "36.80072", "video": "22.400153"},
+    "720p": {"image": "36.80072", "text": "36.80072", "video": "22.400153"},
+    "1080p": {"image": "40.8", "text": "40.8", "video": "24.800248"},
+    "4K": {"image": "20.8", "text": "20.8", "video": "12.799999"}
+  }},
+  "seedance2.0-fast": {"unit": "million_tokens", "tiers": {
+    "480p": {"image": "29.5988", "text": "29.5988", "video": "17.599964"},
+    "720p": {"image": "29.5988", "text": "29.5988", "video": "17.599964"}
+  }},
+  "seedance2.5": {"unit": "million_tokens", "tiers": {
+    "480p": {"image": "56", "text": "56", "video": "33.6"},
+    "720p": {"image": "56", "text": "56", "video": "33.6"},
+    "1080p": {"image": "61.599999", "text": "61.599999", "video": "36.8"},
+    "4K": {"image": "24.8", "text": "24.8", "video": "15.2"}
+  }},
+  "seedance2.6": {"unit": "million_tokens", "tiers": {
+    "720p": {"image": "56", "text": "56", "video": "33.6"},
+    "1080p": {"image": "61.599999", "text": "61.599999", "video": "36.8"},
+    "4K": {"image": "24.8", "text": "24.8", "video": "15.2"}
+  }},
+  "seedance2.6-flash": {"unit": "million_tokens", "tiers": {
+    "480p": {"image": "24.8", "text": "24.8", "video": "15.2"},
+    "720p": {"image": "22.4", "text": "22.4", "video": "13.6"},
+    "1080p": {"image": "20", "text": "20", "video": "12"}
+  }}
+}

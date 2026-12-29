@@ -13,6 +13,7 @@ from applications.hidata_backend.hidata_common_backend.src.schema.ai_schema impo
     AiModelResponseSchema,
     AiProviderResponseSchema,
     PublicModelDirectory,
+    PublicVideoPrices,
 )
 from applications.hidata_backend.hidata_common_backend.src.service.ai_service import (
     AiService,
@@ -37,6 +38,20 @@ def list_enabled_providers(user_id: int = Depends(get_current_user_id)):
 @django_db_connection
 def public_models():
     return AiService.public_model_directory()
+
+
+@ai_router.get("/video-prices", response_model=PublicVideoPrices)
+@django_db_connection
+def public_video_prices():
+    """Publish only retail rates for visible video models."""
+    from applications.shared.redbearhub_video import enabled, public_rows
+    from ..service.pricing_service import PricingService
+
+    if not enabled():
+        return PublicVideoPrices(items=[], point_value_cny=None)
+    visible = {item.code for item in AiService.public_model_directory().items if item.model_type == "video"}
+    value = PricingService._load_global_policy().point_value_cny
+    return PublicVideoPrices(items=list(public_rows(visible)), point_value_cny=format(value, "f"))
 
 
 @ai_router.get("/models", response_model=AiModelPageResponseSchema)

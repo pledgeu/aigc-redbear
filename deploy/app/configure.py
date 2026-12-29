@@ -40,6 +40,7 @@ def generate(template: Path, output: Path, domain: str = "example.com", admin_do
     origins = f"{public_url},https://www.{domain},{admin_url}"
     env.update(
         APP_ENV="production", APP_MODEL_PROVIDER="redbearhub", PYTHON_DOTENV_DISABLED="1",
+        REDBEARHUB_VIDEO_PRICING="terminal_v1",
         DATABASE_HOST="postgres", DATABASE_PORT="5432", DATABASE_NAME="app",
         DATABASE_USER="app", DATABASE_PASSWORD=db,
         REDIS_HOST="redis", REDIS_PORT="6379", REDIS_PASSWORD=redis,
@@ -73,7 +74,7 @@ def generate(template: Path, output: Path, domain: str = "example.com", admin_do
     # Keep the upstream credential out of the shared backend environment.
     aiend = {key: env[key] for key in (
         "APP_ENV", "APP_MODEL_PROVIDER", "PYTHON_DOTENV_DISABLED", "AIEND_INTERNAL_SERVICE_SECRET",
-        "INTEGRATION_MOCK_ENABLED", "HIDATA_COMMON_BACKEND_SERVICE_URL",
+        "INTEGRATION_MOCK_ENABLED", "HIDATA_COMMON_BACKEND_SERVICE_URL", "REDBEARHUB_VIDEO_PRICING",
     )}
     write("aiend", {**aiend, "REDBEARHUB_BASE_URL": "https://www.aicrb.com/v1",
                     "REDBEARHUB_API_KEY": "", "REDBEARHUB_MODEL_POINTS_JSON": "{}"})

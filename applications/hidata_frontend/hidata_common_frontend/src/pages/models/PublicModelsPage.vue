@@ -27,17 +27,26 @@
             {{ tab.label }}<small>{{ tab.count }}</small>
           </button>
         </div>
-        <ul v-if="visible.length" aria-label="模型列表">
-          <li v-for="model in visible" :key="model.code" :class="category(model.model_type).key">
+        <template v-if="hasVideo && !mockEnabled">
+          <p v-if="pricesLoading" role="status">正在加载视频价格…</p>
+          <p v-else-if="pricesFailed" class="notice" role="alert">
+            视频价格暂时无法加载。<button @click="loadPrices">重试</button>
+          </p>
+          <VideoPriceComparison v-else-if="groups.length && prices" :groups="groups" :point-value="prices.point_value_cny" />
+        </template>
+        <h2 v-if="groups.length && cards.length" class="more">其他模型</h2>
+        <ul v-if="cards.length" aria-label="模型列表">
+          <li v-for="model in cards" :key="model.code" :class="category(model.model_type).key">
             <div class="kind">
               <component :is="category(model.model_type).icon" aria-hidden="true" />
               {{ category(model.model_type).label }}
+              <span v-if="model.model_type === 'video' && prices">· 暂未公布价格</span>
             </div>
             <h2 translate="no">{{ model.name }}</h2>
             <code translate="no">{{ model.code }}</code>
           </li>
         </ul>
-        <div v-else class="state" role="status">
+        <div v-if="!visible.length" class="state" role="status">
           没有符合条件的模型。<button @click="query = ''; selected = ''">清除筛选</button>
         </div>
       </template>
@@ -52,6 +61,8 @@ import { workspaceTheme } from '@/shared/lib/workspace-theme'
 import { mockEnabled } from '@/shared/config/runtime'
 import { workspaceUrl } from '@/shared/lib/workspace-navigation'
 import { fetchPublicModels, searchModels, type PublicModel } from './public-models'
+import VideoPriceComparison from './VideoPriceComparison.vue'
+import { fetchVideoPrices, groupVideoPrices, type VideoPrices } from './video-prices'
 
 const categories = [
   { key: 'video', label: '视频', icon: VideoCamera },
@@ -66,16 +77,37 @@ const query = ref('')
 const selected = ref('')
 const loading = ref(true)
 const failed = ref(false)
+const prices = ref<VideoPrices | null>(null)
+const pricesLoading = ref(false)
+const pricesFailed = ref(false)
 const matches = computed(() => searchModels(models.value, query.value))
 const visible = computed(() => selected.value
   ? matches.value.filter(model => category(model.model_type).key === selected.value)
   : matches.value)
+const hasVideo = computed(() => visible.value.some(model => model.model_type === 'video'))
+const groups = computed(() => groupVideoPrices(visible.value, prices.value?.items ?? []))
+const cards = computed(() => {
+  const priced = new Set(groups.value.map(group => group.model.code))
+  return visible.value.filter(model => !priced.has(model.code))
+})
 const tabs = computed(() => [
   { key: '', label: '全部', count: matches.value.length },
   ...[...categories, other]
     .filter(item => models.value.some(model => category(model.model_type) === item))
     .map(item => ({ ...item, count: matches.value.filter(model => category(model.model_type) === item).length })),
 ])
+
+async function loadPrices() {
+  pricesLoading.value = true
+  pricesFailed.value = false
+  try {
+    prices.value = await fetchVideoPrices()
+  } catch {
+    pricesFailed.value = true
+  } finally {
+    pricesLoading.value = false
+  }
+}
 
 async function load() {
   loading.value = true
@@ -86,6 +118,7 @@ async function load() {
       { code: 'redbearhub-kling-image-4.0', name: '可灵 4.0', model_type: 'image' },
       { code: 'redbearhub-qwen3.6-flash', name: 'Qwen 3.6 Flash', model_type: 'text' },
     ] : await fetchPublicModels()
+    if (!mockEnabled && models.value.some(model => model.model_type === 'video')) void loadPrices()
   } catch {
     failed.value = true
   } finally {
@@ -140,7 +173,9 @@ li { background: var(--panel); border: 1px solid var(--line); padding: 22px; bor
 h2 { font-size: 17px; font-weight: 600; margin: 16px 0 5px; }
 code { font-size: 12px; color: var(--muted); user-select: all; }
 .state { text-align: center; padding: 90px 0; color: var(--muted); }
-.state button { display: inline; color: var(--text); text-decoration: underline; }
+.more { margin: 32px 0 16px; font-size: 21px; }
+.notice, p[role="status"] { margin-bottom: 14px; }
+.state button, .notice button { display: inline; color: var(--text); text-decoration: underline; }
 @media (max-width: 680px) {
   .search { width: 100%; }
   input { font-size: 16px; }

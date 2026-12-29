@@ -3,6 +3,7 @@ from collections import Counter
 import os
 
 from applications.hidata_backend.shared.providers import hispeed
+from applications.shared import redbearhub_video
 from ..config.aiend_client import AiendClientError, aiend_client
 from ..utils.exception import BusinessException
 from ..utils.redis_util import redis_util
@@ -182,7 +183,7 @@ def _private(item):
     return bool(item.get("private_open_object_key") or item.get("private_showcase_remix"))
 
 
-def quote(metadata, params, snapshots, prompt, *, explicit=()):
+def quote(metadata, params, snapshots, prompt, *, explicit=(), point_value_cny=None):
     inputs = _inputs(metadata, snapshots)
     upstream = parameters(metadata, params, snapshots, explicit=explicit)
     if metadata["task_type"] == "text_to_text":
@@ -202,9 +203,23 @@ def quote(metadata, params, snapshots, prompt, *, explicit=()):
     if not 0 < len(prompt) <= 20000:
         raise BusinessException("提示词长度须在 1 至 20000 字符之间", 422)
     body = {"model": metadata["id"], "prompt": prompt, "parameters": upstream, "inputs": inputs}
+    if hispeed.REDBEARHUB and redbearhub_video.enabled() and metadata["task_type"].endswith("_to_video"):
+        defaults = {key: spec["default"] for key, spec in metadata["parameters"].items() if "default" in spec}
+        effective = {**defaults, **upstream}
+        if effective.get("draft") and "resolution" not in upstream:
+            effective["resolution"] = "480p"
+        durations = [str(item["duration"]) if item.get("duration") is not None else None
+                     for item in snapshots if item["file_type"] == "video"]
+        try:
+            body["video_meter"] = redbearhub_video.reserve(
+                metadata["id"], effective, inputs, durations, point_value_cny)
+        except ValueError as exc:
+            raise BusinessException(str(exc), 422) from None
     receipt = _call("quote", body)
     points, request = receipt.get("quoted_points"), receipt.get("request")
     if (type(points) is not int or not 0 <= points < 2**63 or not isinstance(request, dict)
+            or request.get("video_meter") != body.get("video_meter")
+            or ("video_meter" in body and points != body["video_meter"]["reservation"]["points"])
             or request.get("max_points") != points or request.get("model") != body["model"]
             or request.get("prompt") != prompt or request.get("parameters") != upstream
             or not isinstance(request.get("input_files"), list)
@@ -268,6 +283,14 @@ def refresh_media(task, saved, result):
     fresh = job.get("result")
     if (job.get("state") != "completed" or job.get("provider_task_id") != task_id
             or not isinstance(fresh, dict) or any(fresh.get(k) != result.get(k)
-            for k in ("provider_task_id", "model", "provider_name", "usage"))):
+            for k in ("provider_task_id", "model", "provider_name"))):
+        raise BusinessException("模型媒体凭据刷新失败，已保留原任务", 502)
+    # A later poll may fill in a missing usage counter, but must never change
+    # any receipt value already recorded against this paid job.
+    previous, current = result.get("usage"), fresh.get("usage")
+    if previous != current and not (
+        hispeed.REDBEARHUB and isinstance(previous, dict) and isinstance(current, dict)
+        and all(k in current and current[k] == v for k, v in previous.items())
+    ):
         raise BusinessException("模型媒体凭据刷新失败，已保留原任务", 502)
     return fresh

@@ -54,6 +54,7 @@ from applications.hidata_backend.hidata_manage_backend.src.service.admin_audit_s
 )
 from applications.hidata_backend.hidata_manage_backend.src.utils import AdminIdentity
 from applications.hidata_backend.shared.providers import hispeed
+from applications.shared import redbearhub_video
 
 router = APIRouter(prefix="/api/admin")
 
@@ -102,6 +103,12 @@ def pricing_item(model, module):
     }
     if hispeed.uses_hispeed_catalog() and model.code.startswith(hispeed.PREFIX):
         # Listing the catalog must not upload materials or request synthetic quotes.
+        if hispeed.REDBEARHUB and media_type == "video" and redbearhub_video.enabled():
+            rates = list(redbearhub_video.public_rows({model.code}))
+            item.update(source="redbearhub_terminal", cost_source="RedBear Hub 视频终端价",
+                        cost_basis="终端价" if rates else "未定价", has_cost_override=False,
+                        video_prices=rates, sale=None)
+            return item
         item.update(cost_source="RedBear Hub 按本站配置的单次积分结算" if hispeed.REDBEARHUB else "HiSpeed 实时询价，按实际积分回执结算", has_cost_override=False)
         return item
     from applications.hidata_backend.hidata_common_backend.src.service.token6688_video_pricing import catalog_sample
@@ -191,6 +198,8 @@ def save_pricing(
         model = _pricing_models(model_code).first()
         if not model:
             raise BusinessException("模型不存在", status_code=404)
+        if hispeed.REDBEARHUB and model.model_type == "video" and redbearhub_video.enabled():
+            raise BusinessException("视频按终端价格表结算，不能叠加售价倍率", 422)
         previous = read_tariff(module, model_code)
         if body.revision != (previous.revision if previous else 0):
             raise BusinessException(

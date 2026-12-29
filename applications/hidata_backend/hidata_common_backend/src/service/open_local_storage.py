@@ -48,6 +48,24 @@ def owned_path(record):
         raise BusinessException("素材不可用", 404) from None
 
 
+def video_duration(record):
+    """Probe an owned clip only when its saved metadata lacks a usable duration."""
+    import math
+    import subprocess
+
+    path = owned_path(record)
+    container = "matroska" if record.mime_type == "video/webm" else "mov"
+    try:
+        value = subprocess.run([
+            "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-f", container,
+            "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(path),
+        ], capture_output=True, check=True, timeout=5).stdout
+        duration = float(value)
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return None
+    return round(duration, 3) if math.isfinite(duration) and duration > 0 else None
+
+
 def _signer():
     from django.core.signing import TimestampSigner
     key = os.getenv("APP_MEDIA_SIGNING_KEY", "")

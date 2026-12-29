@@ -10,8 +10,9 @@ import * as vue from "vue";
 globalThis.Document = class Document {};
 globalThis.ShadowRoot = class ShadowRoot {};
 
-function component(call) {
-  const filename = fileURLToPath(new URL("../src/pages/open-platform/ModelOperations.vue", import.meta.url));
+function component(call, pricingApi) {
+  const file = pricingApi ? "pricing/PricingPage.vue" : "open-platform/ModelOperations.vue";
+  const filename = fileURLToPath(new URL("../src/pages/" + file, import.meta.url));
   const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
   const source = compileScript(descriptor, { id: "model-pricing-test", inlineTemplate: true }).content;
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -19,13 +20,14 @@ function component(call) {
   new Function("require", "exports", code)((name) => {
     if (name === "vue") return vue;
     if (name === "./api") return { call };
+    if (name === "../../api/admin" && pricingApi) return pricingApi;
     throw new Error(name);
   }, exports);
   return exports.default;
 }
 
 const renderer = vue.createRenderer({
-  createElement: (type) => ({ type, tagName: type.toUpperCase(), props: {}, children: [], parent: null, addEventListener() {}, removeEventListener() {}, getRootNode: () => ({ activeElement: null }) }),
+  createElement: (type) => ({ type, tagName: type.toUpperCase(), props: {}, children: [], options: [], parent: null, addEventListener() {}, removeEventListener() {}, getRootNode: () => ({ activeElement: null }) }),
   createText: (text) => ({ text, children: [], parent: null }),
   createComment: () => ({ text: "", children: [], parent: null }),
   setText: (node, text) => { node.text = text; },
@@ -43,6 +45,47 @@ const renderer = vue.createRenderer({
 function find(node, predicate) { if (predicate(node)) return node; for (const child of node.children) { const result = find(child, predicate); if (result) return result; } }
 const text = (node) => (node.text || "") + node.children.map(text).join("");
 const flush = async () => { await Promise.resolve(); await vue.nextTick(); await Promise.resolve(); await vue.nextTick(); };
+
+test("confirmed and unpriced video rows stay read-only while legacy prices remain editable", async () => {
+  const rows = [
+    { name: "HappyWan Prime", model_code: "happywan-prime", video_prices: [
+      { unit: "second", resolution: "480p", text: "0.3465", image: "0.3465", video: "0.3465", input_video: "0.2079" },
+    ] },
+    { name: "Seedance", model_code: "seedance2.5", video_prices: [
+      { unit: "million_tokens", resolution: "1080p", text: "61.599999", image: "61.599999", video: "36.8", input_video: null },
+    ] },
+    { name: "Unpriced", model_code: "seedance2.5-s", video_prices: [] },
+    { name: "Text", model_code: "qwen3.6-flash", sale: { multiplier: "1.25" }, revision: 9 },
+  ];
+  const calls = [];
+  const page = component(null, {
+    fetchModulePricing: async () => ({ modules: { canvas: "画布" }, items: rows }),
+    saveModulePricing: async (...args) => calls.push(args),
+  });
+  const root = { children: [] };
+  const app = renderer.createApp(page);
+  app.mount(root); await flush();
+  try {
+    assert.match(text(root), /1 元 = 100 积分换算，向上取整/);
+    assert.doesNotMatch(text(root), /实时询价/);
+    assert.equal(text(root).match(/修改定价/g)?.length, 1);
+    assert.match(text(root), /暂未定价/);
+    const button = label => find(root, node => node.type === "button" && text(node) === label);
+    for (const expected of ["0.2079", "61.599999"]) {
+      button("查看单价").props.onClick(); await flush();
+      assert.ok(text(root).includes(expected));
+    }
+    assert.match(text(root), /元 \/ 百万 Token/);
+    assert.equal(text(root).match(/输入视频加价（元 \/ 秒）/g)?.length, 1);
+    assert.equal(calls.length, 0);
+    button("修改定价").props.onClick(); await flush();
+    find(root, node => node.type === "form").props.onSubmit({ preventDefault() {} });
+    await flush();
+    assert.deepEqual(calls, [["canvas", "qwen3.6-flash", {
+      revision: 9, sale: { mode: "multiplier", multiplier: "1.25", unit_price_cny: null }, cost_config: null,
+    }]]);
+  } finally { app.unmount(); }
+});
 
 for (const source of ["registered", "image", "media"]) {
   test(`${source} model shows the default and saves its own price with an expected version`, async () => {

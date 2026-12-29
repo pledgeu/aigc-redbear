@@ -290,3 +290,62 @@ def test_submitting_an_accepted_task_cannot_charge_again(http):
         jobs.run(attempted)
     assert error.value.provider_error["submission_uncertain"]
     http.assert_not_called()
+
+
+@pytest.mark.parametrize(("model", "fields", "expected"), [
+    ("seedance2.0", {"content": {"video_url": OUTPUT}, "duration": 5,
+                     "usage": {"completion_tokens": 108900, "total_tokens": 110000, "charged_points": 999,
+                               "tool_usage": {"web_search": 2}}},
+     {"completion_tokens": 108900, "total_tokens": 110000}),
+    ("seedance2.6", {"content": {"video_url": OUTPUT}, "usage": {"total_tokens": 501}},
+     {"total_tokens": 501}),
+    ("seedance2.5", {"content": {"video_url": OUTPUT},
+                     "usage": {"completion_tokens": "100", "total_tokens": 1.5}}, {}),
+    ("happywan", {"output": {"video_url": OUTPUT}, "usage": {"duration": 9.4, "charged_points": 0,
+                  "output_video_duration": 5.4, "input_video_duration": 4}},
+     {"output_video_duration": 5.4, "input_video_duration": 4}),
+    ("happywan-prime", {"output": {"video_url": OUTPUT}, "usage": {"duration": 4,
+                        "output_video_duration": "4", "input_video_duration": 0}},
+     {"output_video_duration": 4, "input_video_duration": 0}),
+    ("happyhorse-1.1-i2v", {"output": {"video_url": OUTPUT}, "usage": {"output_video_duration": 5}},
+     {"output_video_duration": 5}),
+    ("happywan", {"output": {"video_url": OUTPUT}, "usage": {"duration": 8}}, {}),
+    ("happywan", {"output": {"video_url": OUTPUT},
+                  "usage": {"input_video_duration": 46, "output_video_duration": 0}}, {}),
+    ("happywan-prime", {"output": {"video_url": OUTPUT},
+                        "usage": {"input_video_duration": 45, "output_video_duration": "45.0"}},
+     {"input_video_duration": 45, "output_video_duration": 45}),
+    ("kling-4.5-preview", {"outputs": [{"type": "video", "url": OUTPUT, "duration": "5.25"}],
+                           "usage": {"input_duration": "3.5"}},
+     {"output_video_duration": 5.25, "input_video_duration": 3.5}),
+    ("kling-4.5-preview", {"outputs": [{"type": "video", "url": OUTPUT, "duration": 6}]},
+     {"output_video_duration": 6}),
+    ("kling-image-4.0", {"outputs": [{"type": "image", "url": SAMPLE, "duration": 6}]}, {}),
+    ("magi-2", {"output": {"videoUrl": OUTPUT}, "usage": {"duration": 12}}, {}),
+])
+def test_poll_preserves_only_model_specific_usage(http, model, fields, expected):
+    row = {"id": TASK, "status": "completed" if model.startswith("happy") else "succeeded", **fields}
+    if model.startswith("kling-"):
+        row = {"code": 0, "data": [row]}
+    http.return_value = httpx.Response(200, json=row)
+    done = jobs.run(job(model, poll=True))
+    assert done.state == "completed" and done.provider_task_id == TASK
+    assert done.result["usage"] == {"charged_points": 125, **expected}
+    assert http.call_count == 1 and http.call_args.args[0] == "GET"
+
+
+@pytest.mark.parametrize("invalid", [None, False, True, [], {}, -1, 2**63, "NaN", "inf", "5s", "-0.1",
+                                      "1e8", "1_000", "0.3.1", float("nan"), float("inf")])
+def test_malformed_receipt_does_not_lose_paid_media_or_invent_usage(http, invalid):
+    for model, fields in [
+        ("seedance2.5", {"content": {"video_url": OUTPUT},
+                         "usage": {"completion_tokens": invalid, "total_tokens": invalid}}),
+        ("happywan", {"output": {"video_url": OUTPUT}, "status": "completed",
+                      "usage": {"duration": 9, "output_video_duration": invalid, "input_video_duration": invalid}}),
+    ]:
+        row = {"id": TASK, "status": "succeeded", **fields}
+        http.return_value = httpx.Response(200, content=json.dumps(row))
+        done = jobs.run(job(model, poll=True))
+        assert done.state == "completed" and done.result["videos"] == [{"url": OUTPUT}]
+        assert done.result["usage"] == {"charged_points": 125}
+    assert [call.args[0] for call in http.call_args_list] == ["GET", "GET"]

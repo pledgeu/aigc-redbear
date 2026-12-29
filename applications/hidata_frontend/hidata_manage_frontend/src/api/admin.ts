@@ -931,7 +931,17 @@ export async function fetchSmsOverview(refresh = false): Promise<SmsOverview> {
 }
 
 export interface ModuleSale { mode: 'multiplier' | 'fixed'; multiplier: string; billing_unit?: "output" | "second"; unit_price_cny: string | null }
+export interface VideoPriceTier {
+  code: string
+  unit: 'second' | 'million_tokens'
+  resolution: string
+  text: string | null
+  image: string | null
+  video: string | null
+  input_video: string | null
+}
 export interface ModulePricingRow {
+  video_prices?: VideoPriceTier[] | null
   model_code: string; name: string; media_type: string; module: string; revision: number
   sale: ModuleSale | null; source: string; cost_config: Record<string, unknown>; has_cost_override: boolean
   cost_basis: string; cost_source: string; currency: string; error: string | null

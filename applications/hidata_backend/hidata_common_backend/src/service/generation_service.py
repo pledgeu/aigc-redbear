@@ -880,6 +880,9 @@ class GenerateService:
                     source_record.storage_path
                 )
 
+            duration = (source_record.metadata or {}).get("duration")
+            if app_local and source_record.file_type == "video" and duration in (None, -1, 0):
+                duration = open_local_storage.video_duration(source_record)
             snapshots.append(
                 {
                     "id": source_record.id,
@@ -888,7 +891,7 @@ class GenerateService:
                     "mime_type": source_record.mime_type,
                     "file_ext": source_record.file_ext,
                     "file_size": source_record.file_size,
-                    "duration": (source_record.metadata or {}).get("duration"),
+                    "duration": duration,
                     "public_url": public_url,
                     **({"private_open_object_key": source_record.storage_path} if private_input else {}),
                     **({"app_local": True} if app_local else {}),
@@ -2399,7 +2402,9 @@ class GenerateService:
                 for item in task.input_files or []
             )
             normalized_usage = dict(usage)
-            if not (provider_name == "alibailian" and str(provider_metadata.get("model_code", "")).startswith("alibailian-happywan")):
+            # Hub duration may include input footage. Preserve the distinct, native meters.
+            if provider_name != "redbearhub" and not (
+                    provider_name == "alibailian" and str(provider_metadata.get("model_code", "")).startswith("alibailian-happywan")):
                 normalized_usage["input_video_duration"] = input_video_duration
                 normalized_usage["output_video_duration"] = output_video_duration
             summary = {

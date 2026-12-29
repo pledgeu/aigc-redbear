@@ -119,3 +119,19 @@ def test_transfer_generated_media_and_read_owned_range(volume, monkeypatch, kind
     assert result.status_code == 206 and result.content == raw[1:5]
     local.remove_file(row)
     assert client.get(url).status_code == 404
+
+
+def test_duration_probe_for_owned_video_with_missing_metadata(volume, monkeypatch):
+    client, rows = volume
+    row = GenerateService._create_generated_file(SimpleNamespace(user_id=8, id=4, task_id="GT4"),
+        "video", ".mp4", base64_content=base64.b64encode(b"sample").decode())
+    uploads.FileMapper.create_file(row)
+    row.status = 1
+    ref = SimpleNamespace(role="reference_video", ark_portrait_asset_id=None)
+    with patch("subprocess.run", return_value=SimpleNamespace(stdout=b"3.125")) as probe:
+        item, = GenerateService._build_input_file_snapshots([(ref, row)])
+        assert item["duration"] == 3.125
+        assert probe.call_args.args[0][-1] == str(local.owned_path(row))
+        row.metadata["duration"] = 4
+        item, = GenerateService._build_input_file_snapshots([(ref, row)])
+        assert item["duration"] == 4 and probe.call_count == 1

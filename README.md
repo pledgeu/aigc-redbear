@@ -42,7 +42,7 @@ python3.12 -m venv .dev/venv
 
 ## 模型和部署
 
-当前站点默认使用 **RedBear Hub**。把应用专用的 `REDBEARHUB_API_KEY` 和每次生成的基础积分仅写入 AIEND 的私有配置。管理端「AI 中心 → 模型管理」可同步模型目录。没有设定费率的模型可以浏览，不能提交计费任务。参见[模型与定价配置](DEPLOYMENT.md#redbear-hub-模型服务)。
+当前站点默认使用 **RedBear Hub**。主站 [模型目录](https://aigc.redbearai.com/models) 显示视频终端价。视频按时长或百万 Token 计费，HappyWan 和 HappyWan Prime 另按输入视频时长加价。应用专用的 `REDBEARHUB_API_KEY` 只写入 AIEND 私有配置。管理端「AI 中心 → 模型管理」可同步模型目录。没有设定费率的模型可以浏览，不能提交计费任务。参见[模型与定价配置](DEPLOYMENT.md#redbear-hub-模型服务)。
 
 离线回归保留旧接口兼容测试。使用当前站点的网关配置单独运行适配器与结算测试。
 

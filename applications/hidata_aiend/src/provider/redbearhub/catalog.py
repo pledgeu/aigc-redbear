@@ -1,4 +1,4 @@
-"""RedBear Hub discovery is local. A separately configured per-request tariff authorizes spending."""
+"""RedBear Hub discovery, metered video reservations and per-call tariffs."""
 from __future__ import annotations
 
 from collections import Counter
@@ -7,6 +7,7 @@ import json
 import re
 
 from applications.hidata_aiend.src.config.env import get_env
+from applications.shared import redbearhub_video
 from applications.hidata_aiend.src.utils.exception import BusinessException
 
 _RATIOS = ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9")
@@ -274,22 +275,38 @@ def _prepare(body, *, submitting):
     check_configuration()
     media_key = "input_files" if submitting else "inputs"
     fields = {"model", "parameters", "prompt", media_key}
+    model = body.get("model") if isinstance(body, dict) else None
+    if not isinstance(model, str) or model not in MODEL_IDS:
+        raise _error("RedBear Hub 模型编号无效")
+    card = _MODELS[model]
+    metered = redbearhub_video.enabled() and card["modality"] == "video"
+    if metered:
+        fields.add("video_meter")
     if submitting:
         fields.add("max_points")
     if not isinstance(body, dict) or not body.keys() <= fields or (submitting and body.keys() != fields):
         raise _error("RedBear Hub 请求字段无效")
-    model = body.get("model")
-    if not isinstance(model, str) or model not in MODEL_IDS:
-        raise _error("RedBear Hub 模型编号无效")
-    points = _points(model)
-    if submitting and (type(body.get("max_points")) is not int or body["max_points"] != points):
-        raise _error("模型积分已变化，请重新报价", 409)
-    card = _MODELS[model]
     prompt = body.get("prompt", "")
     files = body.get(media_key, [])
     supplied = body.get("parameters", {})
     _validate_inputs(card, files)
     params = _parameters(card, supplied, files)
+    if metered:
+        meter = body.get("video_meter")
+        if not isinstance(meter, dict):
+            raise _error("请更新视频报价", 409)
+        try:
+            checked = redbearhub_video.reserve(model, params, files, meter.get("video_seconds"),
+                                               meter.get("point_value_cny"))
+        except ValueError as exc:
+            raise _error(str(exc)) from None
+        if checked != meter:
+            raise _error("视频价格已更新，请重新报价", 409)
+        points = checked["reservation"]["points"]
+    else:
+        points = _points(model)
+    if submitting and (type(body.get("max_points")) is not int or body["max_points"] != points):
+        raise _error("模型积分已变化，请重新报价", 409)
     try:
         submission = build_submission(model, prompt, params, files)
     except ValueError as exc:
@@ -299,6 +316,8 @@ def _prepare(body, *, submitting):
     # same adapter defaults at both steps without mutating the caller's values.
     request = {"model": model, "prompt": prompt, "parameters": supplied,
                "input_files": files, "max_points": points}
+    if metered:
+        request["video_meter"] = checked
     return deepcopy(request), submission
 
 

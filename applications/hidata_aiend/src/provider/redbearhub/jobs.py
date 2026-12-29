@@ -169,6 +169,38 @@ def _media(task, model, family):
     return [item]
 
 
+def _video_usage(task, model):
+    """Only forward documented meters from a verified, successful video poll."""
+    reported = task.get("usage")
+    if not isinstance(reported, dict):
+        reported = {}
+    if model.startswith("seedance"):
+        return {key: reported[key] for key in ("completion_tokens", "total_tokens")
+                if type(reported.get(key)) is int and 0 < reported[key] < 2**63}
+    if model == "kling-4.5-preview":
+        # _media has checked the single video output. Either duration can be a string.
+        seconds = {"output_video_duration": task["outputs"][0].get("duration"),
+                   "input_video_duration": reported.get("input_duration")}
+    elif model.startswith("happy"):
+        # usage.duration includes reference footage, which has its own tariff.
+        seconds = {key: reported.get(key) for key in ("output_video_duration", "input_video_duration")}
+    else:
+        return {}
+
+    usage = {}
+    for key, value in seconds.items():
+        if isinstance(value, str) and re.fullmatch(r"[0-9]{1,19}(?:\.[0-9]{1,15})?", value):
+            value = float(value) if "." in value else int(value)
+        if type(value) not in (int, float) or not 0 <= value < 2**63:
+            continue
+        if value == 0 and key == "output_video_duration":
+            continue
+        if model.startswith("happywan") and value > 45:
+            continue
+        usage[key] = value
+    return usage
+
+
 def _poll(job, model):
     task_id = job.provider_task_id
     points = job.provider_state.get("max_points")
@@ -201,9 +233,12 @@ def _poll(job, model):
         outputs = _media(task, model, job.family)
     except ValueError:
         raise _unverified() from None
-    # This is the local price authorized by the quote, not an upstream cost receipt.
+    # Keep the local reservation separate from the supplier's usage meters.
+    usage = {"charged_points": points}
+    if job.family == "video":
+        usage.update(_video_usage(task, model))
     result = {"provider_name": "redbearhub", "provider_task_id": task_id, "model": model,
-              "usage": {"charged_points": points},
+              "usage": usage,
               job.family + "s": outputs}
     return ProviderJobResponse(state="completed", provider_task_id=task_id,
                                provider_state=job.provider_state, result=result)

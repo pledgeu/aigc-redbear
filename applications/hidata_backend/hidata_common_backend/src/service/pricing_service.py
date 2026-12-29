@@ -95,6 +95,7 @@ class PricingService:
         from applications.hidata_backend.shared.providers import hispeed
         metadata = (pricing_config or {}).get(hispeed.PROVIDER_CODE)
         hispeed_request = None
+        video_meter = None
         from ..utils.open_image_context import publication_pricing
         published_config = publication_pricing(model_code)
         if published_config is not None:
@@ -127,10 +128,17 @@ class PricingService:
 
             if not metadata or hispeed.local_code(metadata["id"]) != model_code:
                 raise BusinessException("请先同步模型目录", 503)
-            hispeed_request = quote(metadata, params, input_files, prompt, explicit=explicit_params)
+            hispeed_request = quote(metadata, params, input_files, prompt, explicit=explicit_params,
+                                     point_value_cny=policy.point_value_cny)
             amount = Decimal(hispeed_request["max_points"]) / 100
             if hispeed.REDBEARHUB:
-                # Hub has no upstream quote/receipt API. Freeze the configured per-job tariff.
+                video_meter = hispeed_request.get("video_meter")
+                if video_meter:
+                    # Platform prices are already retail. Do not apply margin or a second multiplier.
+                    amount = Decimal(video_meter["reservation"]["total_cny"])
+                    commercial = {"module": "canvas", "model_code": model_code,
+                                  "source": "redbearhub_terminal", "sale": {"mode": "multiplier", "multiplier": "1"}}
+                # Keep the standard snapshot shape for old jobs and the accounting views.
                 fixed = {"strategy": "fixed", "price": str(amount)}
                 pricing_config = {**pricing_config, "quote_rule": fixed, "settlement_rule": fixed}
             else:
@@ -207,6 +215,8 @@ class PricingService:
             context=context,
         )
 
+        if video_meter and calculation["point"] != hispeed_request["max_points"]:
+            raise BusinessException("模型积分与冻结报价不匹配", 409)
         sticker_points = (PricingService.GIF_STICKER_POINTS
                           if (commercial or {}).get("module") != "hispeed" and model_code in PricingService.GIF_STICKER_MODELS and params.get("output_format") == "gif"
                           else 0)
@@ -228,8 +238,8 @@ class PricingService:
             "quote_context": context,
             "commercial": deepcopy(commercial or {}),
             "quote_result": {
-                "provider_cost": str(provider_cost),
-                "provider_cost_cny": str(calculation["provider_cost_cny"]),
+                "provider_cost": None if video_meter else str(provider_cost),
+                "provider_cost_cny": None if video_meter else str(calculation["provider_cost_cny"]),
                 "sale_amount_cny": str(calculation["sale_amount_cny"]),
                 "point": calculation["point"],
             },
@@ -237,8 +247,8 @@ class PricingService:
 
         return PricingCalculationResult(
             point=calculation["point"],
-            provider_cost=provider_cost,
-            provider_cost_cny=(calculation["provider_cost_cny"]),
+            provider_cost=None if video_meter else provider_cost,
+            provider_cost_cny=None if video_meter else calculation["provider_cost_cny"],
             sale_amount_cny=(calculation["sale_amount_cny"]),
             pricing_snapshot=snapshot,
         )
@@ -274,6 +284,26 @@ class PricingService:
             raise BusinessException(
                 message="任务定价快照不正确", status_code=500
             ) from exc
+
+        if (pricing_snapshot.get("commercial") or {}).get("source") == "redbearhub_terminal":
+            from applications.shared.redbearhub_video import settle as settle_video
+
+            try:
+                request = pricing_snapshot["redbearhub_request"]
+                meter = request["video_meter"]
+                if (meter["model"] != request["model"] or Decimal(meter["point_value_cny"]) != policy.point_value_cny
+                        or (provider_task_id and usage.get("provider_task_id") != provider_task_id)):
+                    raise ValueError("视频任务与计费快照不匹配")
+                bill = settle_video(meter, usage)
+            except (KeyError, InvalidOperation, TypeError, ValueError) as exc:
+                raise BusinessException("视频用量待核对，请保留原任务", 502) from exc
+            amount = Decimal(bill["total_cny"])
+            snapshot = deepcopy(pricing_snapshot)
+            snapshot["settlement_result"] = {
+                "sale_amount_cny": str(amount), "point": bill["points"], "usage": deepcopy(usage),
+                "provider_cost": None, "provider_cost_cny": None, "video_bill": bill,
+            }
+            return PricingCalculationResult(bill["points"], None, None, amount, snapshot)
 
         from .routed_settlement import settle_fixed_route
         routed = settle_fixed_route(pricing_snapshot, usage, model_pricing, quoted_point,
@@ -1155,6 +1185,10 @@ class PricingService:
 
         if currency == "USD":
             provider_cost_cny = provider_cost * policy.usd_cny_rate
+
+        if (commercial or {}).get("source") == "redbearhub_terminal":
+            points = (provider_cost_cny / policy.point_value_cny).to_integral_value(rounding=ROUND_CEILING)
+            return {"provider_cost_cny": provider_cost_cny, "sale_amount_cny": provider_cost_cny, "point": int(points)}
 
         if (commercial or {}).get("source") == "hispeed_supplier_original":
             from applications.hidata_backend.shared.providers.token6688 import amount, Token6688Error

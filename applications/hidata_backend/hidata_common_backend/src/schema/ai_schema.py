@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -11,6 +11,21 @@ class PublicModelSummary(BaseModel):
 
 class PublicModelDirectory(BaseModel):
     items: list[PublicModelSummary]
+
+
+class PublicVideoPrice(BaseModel):
+    code: str
+    unit: Literal["second", "million_tokens"]
+    resolution: Literal["480p", "720p", "1080p", "4K"]
+    text: str | None
+    image: str | None
+    video: str | None
+    input_video: str | None
+
+
+class PublicVideoPrices(BaseModel):
+    items: list[PublicVideoPrice]
+    point_value_cny: str | None
 
 
 class AiProviderResponseSchema(BaseModel):
