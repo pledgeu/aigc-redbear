@@ -92,3 +92,12 @@ def test_tencent_requires_its_own_credentials_and_app_id(monkeypatch, aliyun):
     config = SmsConfig.load()
     assert config.enabled and config.ready and config.secret_key == "fake-key"
     assert config.register_template == config.login_template == "123456"
+
+
+def test_unselected_provider_retains_site_limits_but_cannot_send(aliyun, monkeypatch):
+    monkeypatch.setenv("SMS_AUTH_ENABLED", "false")
+    monkeypatch.setenv("SMS_PROVIDER", "")
+    config = SmsConfig.load()
+    assert (config.enabled, config.ready) == (False, False)
+    assert (config.ttl, config.daily_limit) == (300, 99)
+    assert config.secret_id == config.secret_key == ""

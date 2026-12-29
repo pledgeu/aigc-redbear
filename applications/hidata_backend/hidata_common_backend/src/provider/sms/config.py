@@ -57,7 +57,9 @@ class SmsConfig:
                 region=_value("TENCENT_SMS_REGION", "ap-guangzhou"),
             )
         else:
-            return cls(False, "", "", "", "", "", "", "", provider="")
+            credentials = dict(
+                secret_id="", secret_key="", app_id="", sign_name="", login_template="", register_template="",
+            )
         config = cls(
             enabled=_value("SMS_AUTH_ENABLED").lower() in {"1", "true", "yes", "on"},
             provider=provider, hash_secret=_value("SMS_CODE_HASH_SECRET"),
