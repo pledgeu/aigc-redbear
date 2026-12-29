@@ -18,6 +18,13 @@ class JeepayError(PaymentClientError):
     """A sanitized error. Never include upstream messages, signatures or QR codes."""
 
 
+class JeepaySignatureRejected(JeepayError):
+    """The gateway explicitly refused to authenticate a new order request."""
+
+    def __init__(self):
+        super().__init__("支付网关拒绝了下单请求，请联系管理员核对配置", "JEEPAY_SIGNATURE_REJECTED")
+
+
 def _setting(key: str) -> str:
     return (_get_config(key) or "").strip()
 
@@ -137,6 +144,12 @@ class JeepayClient:
             result = response.json(object_pairs_hook=_unique_fields)
         except (httpx.HTTPError, ValueError, RecursionError):
             raise JeepayError("支付网关暂未返回有效结果，请查询订单状态") from None
+        # 9999 also covers indeterminate server errors. Only an explicit pre-order
+        # rejection without order data is terminal. A bad response signature is not.
+        if (operation == "unifiedOrder" and isinstance(result, dict)
+                and result.get("code") == 9999 and result.get("msg") == "验签失败"
+                and result.get("data") is None):
+            raise JeepaySignatureRejected()
         if (not isinstance(result, dict) or type(result.get("code")) is not int
                 or result["code"] != 0 or not isinstance(result.get("data"), dict)):
             raise JeepayError("支付网关未确认请求")

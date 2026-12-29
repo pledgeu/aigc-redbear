@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from ..model.billing_model import Order, Payment
-from ..provider.payment.jeepay import JeepayClient, JeepayConfig, JeepayError
+from ..provider.payment.jeepay import JeepayClient, JeepayConfig, JeepayError, JeepaySignatureRejected
 from ..schema.orders_schema import PaymentInitiateResponseSchema
 from ..schema.payment_schema import PaymentSuccessNotificationSchema
 from ..utils.exception import BusinessException
@@ -84,6 +84,10 @@ def initiate(config, user_id, order_no, channel, client_ip):
             mch_order_no=payment.payment_no, way_code=WAYS[channel], amount=int(order.amount * 100),
             subject="AIGC 积分充值", body=order.subject, expired_time=remaining, client_ip=client_ip,
         )
+    except JeepaySignatureRejected as exc:
+        PaymentService._mark_payment_failed(payment.payment_no, exc.error_code, exc.message)
+        payment.refresh_from_db()
+        return _response(payment)
     except JeepayError:
         # The gateway may have accepted the request. Preserve the only reference for reconciliation.
         payment.refresh_from_db()

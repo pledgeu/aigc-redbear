@@ -70,6 +70,31 @@ def create(client):
     return BASE + "/" + data["order_no"] + "/payments"
 
 
+@pytest.mark.parametrize(("gateway_reply", "expected"), [
+    ({"code": 9999, "msg": "验签失败"}, "failed"),
+    ({"code": 9999, "msg": "系统异常"}, "processing"),
+    ({"code": 9999, "msg": "验签失败", "data": {"payOrderId": "P111"}}, "processing"),
+    ({"code": 0, "data": {"payOrderId": "P111"}, "sign": "invalid"}, "processing"),
+])
+def test_only_definitive_create_rejection_ends_attempt(checkout, monkeypatch, gateway_reply, expected):
+    url = create(checkout)
+    calls = []
+
+    def reject(endpoint, **kwargs):
+        calls.append(endpoint)
+        return httpx.Response(200, request=httpx.Request("POST", endpoint), json=gateway_reply)
+
+    monkeypatch.setattr(httpx, "post", reject)
+    for _ in range(2):
+        result = checkout.post(url, json={"channel": "alipay"}).json()
+        assert result["payment"]["status"] == expected
+        assert not result["client_payload"]
+    payment = Payment.objects.get()
+    assert len(calls) == 1 and not payment.third_party_trade_no
+    assert payment.failure_code == ("JEEPAY_SIGNATURE_REJECTED" if expected == "failed" else None)
+    assert not PointTransaction.objects.exists() and UserPointAccount.objects.get().balance == 0
+
+
 @pytest.mark.parametrize("variant", ["notify", "lost-response", "query", "query-wrong-amount", "early-notify"])
 def test_end_to_end_checkout(checkout, monkeypatch, variant):
     client = checkout
