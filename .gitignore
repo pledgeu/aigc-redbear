@@ -17,6 +17,7 @@
 *.pfx
 /cert/
 sms.env
+jeepay.env
 
 # =========================
 # Python
@@ -135,6 +136,7 @@ Desktop.ini
 !/deploy/env/README.md
 !/deploy/env/hidata_backend.env.example
 !/deploy/env/sms.env.example
+!/deploy/env/jeepay.env.example
 /applications/hidata_frontend/hidata_common_frontend/public/materials/*/originals/
 /applications/hidata_frontend/hidata_common_frontend/public/materials/*/previews/
 

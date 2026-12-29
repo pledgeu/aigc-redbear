@@ -60,7 +60,7 @@
               ><Lightning />{{ shortBalanceText }}</a
             >
             <span v-if="paymentsEnabled" aria-hidden="true"></span>
-            <a v-if="paymentsEnabled" :href="url('/payment?tab=recharge')">会员中心</a>
+            <a v-if="paymentsEnabled" :href="url('/payment?tab=recharge')">积分充值</a>
             <button
               type="button"
               aria-label="打开账号菜单"
@@ -84,9 +84,9 @@
                 ><small>ID: {{ user.id }}</small>
               </div>
             </div>
-            <StorageQuotaCard @upgrade="openStorageMembership" />
+            <StorageQuotaCard />
             <a role="menuitem" :href="url('/settings/sessions')">账号设置</a>
-            <a v-if="paymentsEnabled" role="menuitem" :href="url('/payment?tab=recharge')">会员中心</a>
+            <a v-if="paymentsEnabled" role="menuitem" :href="url('/payment?tab=recharge')">积分充值</a>
             <a role="menuitem" :href="url('/payment?tab=consumption')"
               >积分与用量</a
             >
@@ -148,9 +148,6 @@ const mobileOpen = ref(false);
 const notices = computed(() => accountNotices(user.value));
 function openNotification() {
   window.location.assign(url('/home?panel=account'));
-}
-function openStorageMembership() {
-  window.location.assign(url('/payment?tab=recharge&mode=plan_purchase'));
 }
 const path = window.location.pathname;
 const active = computed(() =>

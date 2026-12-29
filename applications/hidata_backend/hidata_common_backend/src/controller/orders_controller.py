@@ -65,10 +65,12 @@ orders_router = APIRouter(prefix="/api/orders", tags=["hidata_common_backend模�
 
 @orders_router.get("/payments/channels")
 def list_payment_channels():
-    return {"items": []}
+    from ..provider.payment.jeepay import JeepayConfig
+    from ..service.jeepay_service import channels
+    return {"items": channels(JeepayConfig.load())}
 
 
-# Checkout, callbacks and settlement are dormant. Only orders_router is mounted.
+# Legacy checkout, direct callbacks, sandbox and diagnostics stay unmounted.
 checkout_router = APIRouter(prefix="/api/orders", tags=["hidata_common_backend模块"])
 
 

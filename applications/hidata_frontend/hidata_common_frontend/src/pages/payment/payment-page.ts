@@ -32,9 +32,7 @@ type Order = {
 type Checkout = {
   payment: Payment;
   client_payload: {
-    type: string;
-    gateway_url?: string;
-    params?: Record<string, string>;
+    type?: string;
     code_url?: string;
     qr_code?: string;
   };
@@ -45,13 +43,13 @@ type Draft = {
   fingerprint: string;
   key: string;
   orderNo?: string;
-  checkout?: Checkout;
+  paymentNo?: string;
 };
 
 const PUBLIC_PAYMENT_CHANNELS = new Set(["alipay", "wechat_pay"]);
 
 export function usePaymentPage() {
-  const mode = ref<"point_recharge" | "plan_purchase">("plan_purchase");
+  const mode = ref<"point_recharge" | "plan_purchase">(mockEnabled ? "plan_purchase" : "point_recharge");
   const amount = ref("50");
   const rechargePackage = ref<"standard" | "bonus">("standard");
   const rechargeRate = computed(() => rechargePackage.value === "bonus" ? 120 : 100);
@@ -67,6 +65,7 @@ export function usePaymentPage() {
   const couponId = ref<number | null>(null);
   const couponError = ref("");
   async function loadCoupons() {
+    if (!mockEnabled) return;
     try {
       const response = await authFetch("/api/referral/personal/coupons");
       if (response.status === 404) { availableCoupons.value = []; return; }
@@ -136,6 +135,7 @@ export function usePaymentPage() {
   const ready = computed(
     () =>
       paymentsEnabled &&
+      (mockEnabled || (mode.value === "point_recharge" && rechargePackage.value === "standard" && !couponId.value)) &&
       !unsupportedMembership.value &&
       channels.value.includes(channel.value) &&
       total.value > 0 &&
@@ -196,7 +196,7 @@ export function usePaymentPage() {
     // History availability should not delay selecting a product or paying.
     void loadOrders();
     const results = await Promise.allSettled([
-      paymentRequest<Plan[]>("/api/billing/plans").then((products) => {
+      mockEnabled && paymentRequest<Plan[]>("/api/billing/plans").then((products) => {
         if (!active) return;
         plans.value = products;
         if (
@@ -208,6 +208,8 @@ export function usePaymentPage() {
         paymentRequest<{ items: string[] }>(`${ORDERS_API}/payments/channels`),
         paymentRequest<{
           environment: string;
+          provider: string;
+          recharge_only: boolean;
           membership_schedule_supported?: boolean;
           mock_enabled: boolean;
           sandbox_enabled: boolean;
@@ -216,10 +218,9 @@ export function usePaymentPage() {
         .then(([available, config]) => {
           if (
             !mockEnabled &&
-            (config.mock_enabled ||
-              (frontendEnvironment.environment === "production" &&
-                (config.sandbox_enabled ||
-                  config.environment !== "production")))
+            (config.mock_enabled !== false || config.sandbox_enabled !== false ||
+              config.provider !== "jeepay" || config.recharge_only !== true ||
+              config.environment !== frontendEnvironment.environment)
           )
             throw new Error("支付服务环境不匹配，已停止发起支付");
           supportsScheduledMembership.value =
@@ -257,8 +258,9 @@ export function usePaymentPage() {
     loading.value = false;
   }
   async function showCheckout(value: Checkout) {
-    if (!mockEnabled && /mock|sandbox/i.test(value.client_payload.type))
-      throw new Error("当前环境拒绝模拟支付结果");
+    const { client_payload: payload, payment } = value;
+    if (!mockEnabled && payload.type && !["jeepay_qr", "existing"].includes(payload.type))
+      throw new Error("当前支付方式不可用，请在支付订单中核实状态");
     const version = ++checkoutVersion;
     clearTimeout(timer);
     checkout.value = value;
@@ -266,7 +268,10 @@ export function usePaymentPage() {
     checkError.value = "";
     checking.value = false;
     qr.value = "";
-    const code = value.client_payload.code_url || value.client_payload.qr_code;
+    const code = mockEnabled
+      ? payload.code_url || payload.qr_code
+      : payload.type === "jeepay_qr" && PUBLIC_PAYMENT_CHANNELS.has(payment.channel)
+        ? payload.code_url : "";
     const image = code
       ? await QRCode.toDataURL(code, { width: 240, margin: 1 })
       : "";
@@ -305,7 +310,7 @@ export function usePaymentPage() {
       if (checkoutState.value.terminal) {
         clearTimeout(timer);
         if (
-          draft?.checkout?.payment.payment_no === paymentNo ||
+          draft?.paymentNo === paymentNo ||
           draft?.orderNo === result.order_no
         ) {
           draft = null;
@@ -322,6 +327,20 @@ export function usePaymentPage() {
       if (version === checkoutVersion) checking.value = false;
     }
   }
+  async function requestCheckout(orderNo: string, selected: string, expected: number) {
+    const value = await paymentRequest<Checkout>(
+      `${ORDERS_API}/${encodeURIComponent(orderNo)}/payments`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channel: selected }),
+      },
+    );
+    if (!value.payment?.payment_no || value.payment.channel !== selected ||
+        Number(value.payment.amount) !== expected)
+      throw new Error("支付金额或渠道不一致，请在支付订单中核实状态");
+    return value;
+  }
   async function startCheckout() {
     if (!ready.value) return;
     submitting.value = true;
@@ -332,7 +351,8 @@ export function usePaymentPage() {
           ? { order_type: mode.value, recharge_amount: total.value.toFixed(2), recharge_package: rechargePackage.value, ...(coupon.value ? { coupon_id: coupon.value.id } : {}) }
           : { order_type: mode.value, plan_code: selectedPlanCode.value };
       const expectedAmount = payable.value;
-      const fingerprint = JSON.stringify({ ...body, channel: channel.value });
+      const selected = channel.value;
+      const fingerprint = JSON.stringify({ ...body, channel: selected });
       if (!draft || draft.fingerprint !== fingerprint) {
         draft = { fingerprint, key: `checkout-${crypto.randomUUID()}`, coupon: coupon.value };
         reservedCoupon.value = coupon.value;
@@ -347,20 +367,14 @@ export function usePaymentPage() {
           },
           body: JSON.stringify(body),
         });
-        if ("coupon_id" in body && Number(order.amount) !== expectedAmount)
-          throw new Error("订单折扣与确认金额不一致，请刷新后重试");
+        if (!order.order_no || Number(order.amount) !== expectedAmount ||
+            (!mockEnabled && order.grant_points !== Math.round(expectedAmount * 100)))
+          throw new Error("订单金额或积分与确认信息不一致，请刷新后重试");
         draft.orderNo = order.order_no;
         persist();
       }
-      const value = await paymentRequest<Checkout>(
-        `${ORDERS_API}/${encodeURIComponent(draft.orderNo)}/payments`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ channel: channel.value }),
-        },
-      );
-      draft.checkout = value;
+      const value = await requestCheckout(draft.orderNo, selected, expectedAmount);
+      draft.paymentNo = value.payment.payment_no;
       persist();
       await showCheckout(value);
       await loadOrders();
@@ -370,50 +384,7 @@ export function usePaymentPage() {
       submitting.value = false;
     }
   }
-  function openAlipay() {
-    if (mockEnabled) {
-      checkError.value =
-        "本地演示不会跳转真实支付，请点击核实到账状态完成模拟。";
-      return;
-    }
-    if (!checkoutState.value.payable) return;
-    const payload = checkout.value?.client_payload;
-    if (payload?.type !== "alipay_form" || !payload.gateway_url) return;
-    let gateway: URL;
-    try {
-      gateway = new URL(payload.gateway_url);
-    } catch {
-      checkError.value = "支付地址异常，请联系客服";
-      return;
-    }
-    if (
-      gateway.protocol !== "https:" ||
-      (frontendEnvironment.environment === "production" &&
-        gateway.hostname !== "openapi.alipay.com") ||
-      !["openapi.alipay.com", "openapi-sandbox.dl.alipaydev.com"].includes(
-        gateway.hostname,
-      )
-    ) {
-      checkError.value = "支付地址异常，请联系客服";
-      return;
-    }
-    const form = document.createElement("form");
-    form.action = gateway.href;
-    form.method = "POST";
-    form.target = "_blank";
-    form.acceptCharset = "utf-8";
-    Object.entries(payload.params || {}).forEach(([name, value]) => {
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = name;
-      input.value = String(value);
-      form.appendChild(input);
-    });
-    document.body.appendChild(form);
-    form.submit();
-    form.remove();
-  }
-  async function checkOrder(order: Order, paymentNo?: string) {
+  async function checkOrder(order: Pick<Order, "order_no">, paymentNo?: string, resume = false) {
     if (inspecting.value || submitting.value) return false;
     inspecting.value = true;
     error.value = "";
@@ -434,8 +405,21 @@ export function usePaymentPage() {
         error.value = "该订单尚未发起支付，请重新选择金额";
         return false;
       }
+      // Session storage only identifies an existing payment. Recover a QR from the
+      // authenticated backend after matching the original pending transaction.
+      if (resume && payment.status === "processing" && detail.status === "pending" &&
+          detail.order_no === order.order_no && payment.channel === channel.value &&
+          Number(payment.amount) === payable.value && detail.grant_points === points.value) {
+        try {
+          const value = await requestCheckout(detail.order_no, payment.channel, payable.value);
+          if (value.payment.payment_no === payment.payment_no) {
+            await showCheckout(value);
+            return true;
+          }
+        } catch { /* Fall back to status reconciliation without initiating another order. */ }
+      }
       await showCheckout({ payment, client_payload: { type: "existing" } });
-      await refreshStatus(true);
+      if (!checkoutState.value.terminal) await refreshStatus(true);
       return true;
     } catch (e) {
       error.value = e instanceof Error ? e.message : "查询失败";
@@ -475,28 +459,28 @@ export function usePaymentPage() {
       draft = JSON.parse(
         mockEnabled ? "null" : sessionStorage.getItem(storageKey()) || "null",
       ) as Draft | null;
-      if (draft?.checkout || draft?.coupon) {
+      if (draft) {
         const selection = JSON.parse(draft.fingerprint);
-        if (!channels.value.includes(selection.channel)) {
+        if (draft.coupon || "checkout" in draft || !/^checkout-[a-f0-9-]{36}$/.test(draft.key) ||
+            selection.order_type !== "point_recharge" || selection.recharge_package !== "standard" ||
+            "coupon_id" in selection || "plan_code" in selection ||
+            !/^\d{1,6}\.\d{2}$/.test(selection.recharge_amount) || Number(selection.recharge_amount) <= 0 ||
+            !channels.value.includes(selection.channel)) {
           draft = null;
           persist();
         } else {
-          mode.value =
-            selection.order_type === "plan_purchase"
-              ? "plan_purchase"
-              : "point_recharge";
-          if (mode.value === "point_recharge")
-            amount.value = String(selection.recharge_amount);
-          else selectedPlanCode.value = selection.plan_code;
-          rechargePackage.value = selection.recharge_package === "bonus" ? "bonus" : "standard";
+          amount.value = String(selection.recharge_amount);
           channel.value = selection.channel;
-          reservedCoupon.value = draft.coupon;
-          couponId.value = draft.coupon?.id || null;
-          if (draft.checkout) await showCheckout(draft.checkout);
+          if (draft.orderNo && draft.paymentNo)
+            await checkOrder({ order_no: draft.orderNo }, draft.paymentNo, true);
+          else
+            // Revalidate the original order by its idempotency key on the next explicit submit.
+            draft.orderNo = undefined;
         }
       }
     } catch {
       draft = null;
+      persist();
     }
     if (active) window.addEventListener("focus", onFocus);
   });
@@ -544,7 +528,6 @@ export function usePaymentPage() {
     load,
     startCheckout,
     refreshStatus,
-    openAlipay,
     checkOrder,
     newCheckout,
   };

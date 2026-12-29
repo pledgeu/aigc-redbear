@@ -2,6 +2,7 @@
 .gitignore
 /cert/
 **/sms.env
+**/jeepay.env
 .idea
 .dev
 .jbeval

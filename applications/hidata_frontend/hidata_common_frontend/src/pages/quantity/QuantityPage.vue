@@ -14,7 +14,7 @@
         <em>credits</em>
       </article>
       <button v-if="paymentsEnabled" type="button" class="quantity-view__buy" @click="goPayment">
-        购买套餐
+        积分充值
       </button>
     </section>
 

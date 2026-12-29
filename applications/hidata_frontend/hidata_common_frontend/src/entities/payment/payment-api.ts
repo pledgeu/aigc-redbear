@@ -39,16 +39,18 @@ export async function paymentRequest<T>(
 }
 export async function paymentStatus(
   paymentNo: string,
-  simulateCompletion = false,
+  reconcile = false,
 ): Promise<Settlement> {
-  if (mockEnabled && simulateCompletion) {
+  if (mockEnabled && reconcile) {
     const { confirmMockPayment } = await import("./mocks/payment-mock");
     confirmMockPayment(paymentNo);
   }
-  // Real environments read ledger evidence only; provider reconciliation is not migrated here.
-  const result = await paymentRequest<Settlement>(
-    `${ORDERS_API}/payments/${encodeURIComponent(paymentNo)}/status`,
-  );
+  const base = `${ORDERS_API}/payments/${encodeURIComponent(paymentNo)}`;
+  const result = reconcile && !mockEnabled
+    ? await paymentRequest<Settlement>(`${base}/sync`, { method: "POST" })
+    : await paymentRequest<Settlement>(`${base}/status`, { cache: "no-store" });
+  if (result.payment_no !== paymentNo)
+    throw new Error("支付编号不匹配，请从支付订单重新核实");
   if (result.settlement_status === "credited") {
     if (!mockEnabled)
       await fetchCurrentUser({ force: true }).catch(() => undefined);

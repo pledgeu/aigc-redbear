@@ -1,4 +1,7 @@
-from django.db.models import QuerySet
+from datetime import datetime
+
+from django.db.models import Case, F, QuerySet, Value, When
+from django.utils import timezone
 
 from applications.hidata_backend.hidata_common_backend.src.model.billing_model import (
     Order,
@@ -72,12 +75,7 @@ class OrdersMapper:
         """
         根据订单编号查询当前用户订单
         """
-        return (
-            Order.objects.select_related("plan")
-            .prefetch_related("payments")
-            .filter(user_id=user_id, order_no=order_no)
-            .first()
-        )
+        return OrdersMapper._build_user_order_queryset(user_id).filter(order_no=order_no).first()
 
     @staticmethod
     def get_user_order_by_idempotency_key(
@@ -86,28 +84,28 @@ class OrdersMapper:
         """
         根据用户和幂等键查询订单
         """
-        return (
-            Order.objects.select_related("plan")
-            .prefetch_related("payments")
-            .filter(user_id=user_id, idempotency_key=idempotency_key)
-            .first()
-        )
+        return OrdersMapper._build_user_order_queryset(user_id).filter(idempotency_key=idempotency_key).first()
 
     @staticmethod
     def _build_user_order_queryset(
-        user_id: int, status: str | None = None, order_type: str | None = None
+        user_id: int, status: str | None = None, order_type: str | None = None,
+        as_of: datetime | None = None,
     ) -> QuerySet:
         """
-        构建用户订单查询条件
+        仅在查询结果中显示超时状态。结算仍按渠道实际付款时间核对截止时间。
         """
         queryset = (
             Order.objects.select_related("plan")
             .prefetch_related("payments")
             .filter(user_id=user_id)
+            .annotate(display_status=Case(
+                When(status="pending", expired_at__lte=as_of or timezone.now(), then=Value("expired")),
+                default=F("status"),
+            ))
         )
 
         if status:
-            queryset = queryset.filter(status=status)
+            queryset = queryset.filter(display_status=status)
 
         if order_type:
             queryset = queryset.filter(order_type=order_type)
@@ -121,23 +119,25 @@ class OrdersMapper:
         order_type: str | None = None,
         offset: int = 0,
         limit: int = 20,
+        as_of: datetime | None = None,
     ):
         """
         分页查询用户订单
         """
         return OrdersMapper._build_user_order_queryset(
-            user_id=user_id, status=status, order_type=order_type
-        ).order_by("-created_at")[offset : offset + limit]
+            user_id=user_id, status=status, order_type=order_type, as_of=as_of
+        ).order_by("-created_at", "-id")[offset : offset + limit]
 
     @staticmethod
     def count_user_orders(
-        user_id: int, status: str | None = None, order_type: str | None = None
+        user_id: int, status: str | None = None, order_type: str | None = None,
+        as_of: datetime | None = None,
     ) -> int:
         """
         查询用户订单总数
         """
         return OrdersMapper._build_user_order_queryset(
-            user_id=user_id, status=status, order_type=order_type
+            user_id=user_id, status=status, order_type=order_type, as_of=as_of
         ).count()
 
     @staticmethod

@@ -440,6 +440,8 @@ class BillingManageService:
 
         if payment.user_id != payment.order.user_id:
             raise BusinessException("支付流水与订单归属不一致", status_code=409)
+        if (payment.metadata or {}).get("gateway") == "jeepay":
+            raise BusinessException("该订单请通过统一支付网关查单，管理端暂不支持主动对账", status_code=422)
         if payment.channel == "alipay":
             PaymentService.sync_alipay_payment(payment.user_id, payment.payment_no)
         elif payment.channel == "wechat_pay":

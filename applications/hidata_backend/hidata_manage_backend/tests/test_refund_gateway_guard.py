@@ -8,6 +8,26 @@ from applications.hidata_backend.hidata_manage_backend.src.service import billin
 from applications.hidata_backend.hidata_common_backend.src.utils.exception import BusinessException
 
 
+@pytest.mark.parametrize("channel", ["alipay", "wechat_pay"])
+def test_jeepay_reconciliation_never_calls_direct_provider(channel, monkeypatch):
+    from applications.hidata_backend.hidata_common_backend.src.service.payment_service import PaymentService
+
+    payment = SimpleNamespace(
+        user_id=3, order=SimpleNamespace(user_id=3), channel=channel, payment_no="JP1",
+        metadata={"gateway": "jeepay"},
+    )
+    payments = Mock()
+    payments.select_related.return_value.filter.return_value.first.return_value = payment
+    monkeypatch.setattr(billing.Payment, "objects", payments)
+    direct_query = Mock(side_effect=AssertionError("Jeepay cannot be reconciled with direct credentials"))
+    monkeypatch.setattr(PaymentService, "sync_alipay_payment", direct_query)
+    monkeypatch.setattr(PaymentService, "sync_wechat_pay_payment", direct_query)
+    with pytest.raises(BusinessException, match="统一支付") as exc:
+        billing.BillingManageService.reconcile_payment(payment.payment_no)
+    assert exc.value.status_code == 422
+    direct_query.assert_not_called()
+
+
 def test_real_gateway_payment_requires_original_channel_refund_before_local_mutation(monkeypatch):
     order = SimpleNamespace(id=7, user_id=9, status='paid', metadata={}, save=Mock())
     orders = Mock()

@@ -1,6 +1,6 @@
 <template>
   <section class="storage-quota" :class="{ 'storage-quota--warning': usage && ratio >= 80 }" aria-label="云存储空间">
-    <div class="storage-quota__heading"><strong>云存储空间</strong><button v-if="paymentsEnabled && !usage?.is_unlimited" type="button" role="menuitem" @click="emit('upgrade')">升级扩容 <span aria-hidden="true">↗</span></button></div>
+    <div class="storage-quota__heading"><strong>云存储空间</strong><button v-if="paymentsEnabled && preview && !usage?.is_unlimited" type="button" role="menuitem" @click="emit('upgrade')">升级扩容 <span aria-hidden="true">↗</span></button></div>
     <template v-if="usage">
       <div class="storage-quota__amount"><strong>{{ formatBytes(usage.used_bytes) }}</strong><span> / {{ usage.is_unlimited ? '无限制' : `${usage.limit_gb} GB` }}</span></div>
       <div v-if="!usage.is_unlimited" class="storage-quota__track" role="progressbar" aria-label="存储空间使用比例" :aria-valuenow="Math.min(100, Math.round(ratio))" :aria-valuetext="`${formatBytes(usage.used_bytes)} / ${usage.limit_gb} GB`" :aria-valuemin="0" :aria-valuemax="100"><span :style="{ width: `${Math.min(100, ratio)}%` }"></span></div>

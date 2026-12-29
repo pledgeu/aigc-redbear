@@ -30,7 +30,7 @@
           <div class="creator-profile" @click.stop>
             <div class="creator-account-pill">
               <button :aria-label="`查看积分详情，剩余 ${creditText} 积分`" :title="`${creditText} 积分`" @click="openPoints()"><el-icon><Lightning /></el-icon>{{ creditShortText }}</button>
-              <template v-if="paymentsEnabled"><span class="creator-membership-divider" aria-hidden="true"></span><button class="creator-membership-entry" @click="openMembership()">会员中心</button></template>
+              <template v-if="paymentsEnabled"><span class="creator-membership-divider" aria-hidden="true"></span><button class="creator-membership-entry" @click="openRecharge">{{ mockEnabled ? '会员中心' : '积分充值' }}</button></template>
               <button aria-label="打开账号菜单" aria-haspopup="menu" :aria-expanded="profileOpen" @click="profileOpen = !profileOpen"><el-icon><User /></el-icon><el-icon><ArrowDown /></el-icon></button>
             </div>
             <section v-if="profileOpen" class="creator-profile-menu" role="menu" aria-label="账号菜单">
@@ -38,10 +38,10 @@
               <StorageQuotaCard :preview="mockEnabled" @upgrade="openMembership()" />
               <button role="menuitem" @click="openAccount"><el-icon><Setting /></el-icon>账号设置</button>
               <button role="menuitem" @click="openAccount"><el-icon><UserFilled /></el-icon>填写邀请码</button>
-              <button v-if="paymentsEnabled" role="menuitem" @click="openMembership()"><el-icon><User /></el-icon>会员中心</button>
-              <button v-if="paymentsEnabled" role="menuitem" @click="navigate('/coupons')"><el-icon><Present /></el-icon>优惠券中心</button>
+              <button v-if="paymentsEnabled" role="menuitem" @click="openRecharge"><el-icon><User /></el-icon>{{ mockEnabled ? '会员中心' : '积分充值' }}</button>
+              <button v-if="paymentsEnabled && mockEnabled" role="menuitem" @click="navigate('/coupons')"><el-icon><Present /></el-icon>优惠券中心</button>
               <button role="menuitem" @click="navigate('/group')"><el-icon><UserFilled /></el-icon>群组管理</button>
-              <button v-if="paymentsEnabled" role="menuitem" @click="openMembership('team')"><el-icon><UserFilled /></el-icon>团队会员</button>
+              <button v-if="paymentsEnabled && mockEnabled" role="menuitem" @click="openMembership('team')"><el-icon><UserFilled /></el-icon>团队会员</button>
               <button role="menuitem" @click="showModal('referral', '邀请好友')"><el-icon><Present /></el-icon>邀请好友</button>
               <button role="menuitem" @click="showModal('contact', '联系我们')"><el-icon><Headset /></el-icon>联系我们</button>
               <button role="menuitem" @click="openInfo('更新日志', '创作首页支持深色和浅色主题。')"><el-icon><Document /></el-icon>更新日志</button>
@@ -116,7 +116,7 @@
         </div>
         <button class="sticker-cta" type="button" @click="navigate('/canvas?new=1&tool=gif-sticker')">去画布做表情包 <el-icon><ArrowRight /></el-icon></button>
       </section>
-      <template v-else-if="paymentsEnabled && modalKind === 'membership'">
+      <template v-else-if="paymentsEnabled && mockEnabled && modalKind === 'membership'">
         <div class="creator-membership-user"><span class="creator-avatar">{{ initial }}</span><div class="creator-member-identity"><strong>{{ user?.username || user?.account || '创作者' }}</strong><button @click="openPoints()">剩余积分 <el-icon><Lightning /></el-icon>{{ creditText }} <span aria-hidden="true">›</span></button></div><div class="creator-member-actions"><button class="creator-outline-button" @click="navigate('/payment?tab=recharge&mode=point_recharge')">购买积分</button><button class="creator-outline-button" @click="navigate('/payment?tab=orders')">订单管理</button></div></div>
         <div class="creator-member-tabs" role="tablist" aria-label="会员类型"><button role="tab" :aria-selected="memberKind === 'personal'" :class="{ 'is-active': memberKind === 'personal' }" @click="memberKind = 'personal'">个人会员</button><button role="tab" :aria-selected="memberKind === 'team'" :class="{ 'is-active': memberKind === 'team' }" @click="memberKind = 'team'">团队会员</button></div>
         <div v-if="periods.length" class="creator-period-tabs" aria-label="付费周期"><button v-for="period in periods" :key="period" :aria-pressed="memberPeriod === period" :class="{ 'is-active': memberPeriod === period }" @click="memberPeriod = period">{{ periodLabel(period) }}<small v-if="period > 1">分期发放</small></button></div>
@@ -327,6 +327,10 @@ function startSkill(skill: HomeSkill) {
   newCanvas(homeSkillPrompt(skill))
 }
 function showMaterials() { document.getElementById('materials')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+function openRecharge() {
+  if (mockEnabled) return openMembership()
+  navigate('/payment?tab=recharge')
+}
 async function openMembership(kind: 'personal' | 'team' = 'personal') { memberKind.value = kind; await showModal('membership', '会员中心'); if (!plans.value.length) void loadPlans() }
 async function openPoints(tab: 'consumption' | 'transactions' = 'consumption') {
   pointsTab.value = tab

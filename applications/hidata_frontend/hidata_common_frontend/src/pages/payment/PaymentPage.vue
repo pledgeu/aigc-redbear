@@ -10,8 +10,8 @@
     <header class="wallet-header">
       <div>
         <p class="wallet-eyebrow">创作账户</p>
-        <h1>{{ paymentsEnabled ? '会员与积分' : '积分与用量' }}</h1>
-        <p>{{ paymentsEnabled ? '选择会员计划，或按需补充积分，让创作持续发生。' : '查看当前积分、任务消耗和积分流水。' }}</p>
+        <h1>{{ paymentsEnabled ? (mockEnabled ? '会员与积分' : '积分中心') : '积分与用量' }}</h1>
+        <p>{{ paymentsEnabled ? (mockEnabled ? '选择会员计划，或按需补充积分，让创作持续发生。' : '按需充值积分，查看支付订单和使用明细。') : '查看当前积分、任务消耗和积分流水。' }}</p>
       </div>
     </header>
     <p v-if="paymentsEnabled && mockEnabled" class="wallet-alert" role="status">
@@ -60,7 +60,7 @@
           class="wallet-product-fields"
           :disabled="submitting || inspecting"
         >
-          <div class="wallet-tabs" role="tablist" aria-label="充值类型">
+          <div v-if="mockEnabled" class="wallet-tabs" role="tablist" aria-label="充值类型">
             <button
               role="tab"
               aria-label="会员套餐"
@@ -92,12 +92,12 @@
               }}</span>
             </button>
           </div>
-          <template v-if="mode === 'point_recharge'"
-            ><h2>选择积分套餐</h2>
-            <p class="wallet-muted">
+          <template v-if="mode === 'point_recharge'">
+            <h2 v-if="mockEnabled">选择积分套餐</h2>
+            <p v-if="mockEnabled" class="wallet-muted">
               长期储备，或短期享惠。选择适合你的创作节奏。
             </p>
-            <div class="recharge-packages" aria-label="积分套餐">
+            <div v-if="mockEnabled" class="recharge-packages" aria-label="积分套餐">
               <button
                 type="button"
                 :class="{ selected: rechargePackage === 'standard' }"
@@ -396,7 +396,7 @@
               </dd>
             </div>
           </dl>
-          <label v-if="mode === 'point_recharge' && coupons.length" class="wallet-coupon">
+          <label v-if="mockEnabled && mode === 'point_recharge' && coupons.length" class="wallet-coupon">
             积分充值优惠券
             <select v-model="couponId" :disabled="submitting || inspecting">
               <option :value="null">不使用优惠券</option>
@@ -466,7 +466,7 @@
               ><span class="checkout-button-arrow" aria-hidden="true">→</span>
             </button>
             <p class="wallet-footnote">
-              支持支付宝与微信支付。请在支付完成后查看到账结果。
+              支付完成后，系统会自动核实积分到账情况。
             </p>
           </div></template
         >
@@ -490,18 +490,15 @@
               v-if="qr"
               :src="qr"
               class="wallet-qr"
-              alt="使用微信扫码支付"
+              :alt="`使用${scanApp}扫码支付`"
             />
             <p v-if="qr" class="wallet-muted">
-              打开微信「扫一扫」，扫码完成支付。支付后积分将自动同步。
+              打开{{ scanApp }}「扫一扫」，扫码完成支付。支付后积分将自动同步。
+            </p>
+            <p v-else class="wallet-muted" role="status">
+              正在核实原支付记录。如已付款，请勿重复支付。
             </p>
             <button
-              v-if="checkout.client_payload.type === 'alipay_form'"
-              class="wallet-primary"
-              @click="openAlipay"
-            >
-              前往支付宝付款 ↗</button
-            ><button
               class="wallet-secondary"
               :disabled="checking"
               @click="refreshStatus(true)"
@@ -550,9 +547,9 @@
         <template v-if="mode === 'point_recharge'">
           <p class="recharge-hint">
             全部到账积分自到账起
-            {{ rechargeValidity }} 有效，到期未使用积分自动失效。 享惠套餐充值
+            {{ rechargeValidity }} 有效，到期未使用积分自动失效。<template v-if="mockEnabled">享惠套餐充值
             ¥100 获得 12,000 积分（价值 ¥120），有效期 3 个月。积分取整，不足 1
-            积分舍去。
+            积分舍去。</template>
           </p>
           <p
             v-if="!validAmount"
@@ -580,7 +577,7 @@
       <header>
         <div>
           <h2>支付订单</h2>
-          <p class="wallet-muted">全部充值与套餐订单，可逐笔核实到账状态</p>
+          <p class="wallet-muted">查看支付记录，逐笔核实到账状态</p>
         </div>
         <button
           class="wallet-text-button"
@@ -716,7 +713,7 @@ import PointsActivity from "./ui/PointsActivity.vue";
 const route = useRoute(),
   router = useRouter();
 const sections = [
-  ...(paymentsEnabled ? [{ key: "recharge", label: "会员与充值" }] : []),
+  ...(paymentsEnabled ? [{ key: "recharge", label: mockEnabled ? "会员与充值" : "积分充值" }] : []),
   { key: "consumption", label: "消耗明细" },
   { key: "transactions", label: "积分流水" },
   ...(paymentsEnabled ? [{ key: "orders", label: "支付订单" }] : []),
@@ -766,10 +763,10 @@ const {
   load,
   startCheckout,
   refreshStatus,
-  openAlipay,
   checkOrder,
   newCheckout,
 } = usePaymentPage();
+const scanApp = computed(() => checkout.value?.payment.channel === "wechat_pay" ? "微信" : "支付宝");
 const planPeriod = ref(1);
 const selectedDiscount = computed(() =>
   mode.value === "plan_purchase" && selectedPlan.value
@@ -798,7 +795,7 @@ let appliedPaymentSelection = "";
 watch(
   [() => route.query.plan, () => route.query.mode, plans],
   () => {
-    if (checkout.value) return;
+    if (!mockEnabled || checkout.value) return;
     const selectionKey = JSON.stringify([
       route.query.plan || "",
       route.query.mode || "",

@@ -181,8 +181,27 @@ with transaction.atomic():
 assert not PhoneIdentity.objects.filter(phone=payload.phone).exists()
 print("Phone identity, repeat login and rollback checks passed.")
 
+from applications.hidata_backend.hidata_common_backend.src.controller.orders_controller import orders_router
+from applications.hidata_backend.hidata_common_backend.src.controller.jeepay_controller import jeepay_router
+from applications.hidata_backend.hidata_common_backend.src.provider.payment.jeepay import JeepayConfig, sign_fields
+from applications.hidata_backend.hidata_common_backend.src.utils.redis_util import redis_util
+from applications.hidata_backend.hidata_common_backend.src.model.billing_model import PointTransaction
+from time import time_ns
+import httpx
+
+
+def local_gateway(endpoint, *, json, **_):
+    assert endpoint == "https://gateway.test/api/pay/unifiedOrder" and json["amount"] == 123
+    data = dict(mchOrderNo=json["mchOrderNo"], payOrderId="LocalPG", orderState=1,
+                payDataType="codeUrl", payData="weixin://wxpay/bizpayurl?pr=offline")
+    return httpx.Response(200, request=httpx.Request("POST", endpoint),
+                          json={"code": 0, "data": data, "sign": sign_fields(data, checkout.app_secret)})
+
+
+checkout = JeepayConfig(True, "https://gateway.test", "LocalMerchant", "LocalApp", secrets.token_hex(32),
+                         ("WX_NATIVE",), "https://offline.test")
 app = FastAPI()
-for router in (auth_router, users_router, ai_router):
+for router in (auth_router, users_router, ai_router, jeepay_router, orders_router):
     app.include_router(router)
 with TestClient(app) as client:
     credentials = dict(account="local_member", password=secrets.token_urlsafe(24))
@@ -192,6 +211,27 @@ with TestClient(app) as client:
     assert client.get("/api/auth/me").json()["data"]["user"]["id"] == user_id
     assert client.get("/api/admin/users").status_code == 403
     assert UserPointAccount.objects.get(user_id=user_id).balance == 0
+    with patch.object(JeepayConfig, "load", return_value=checkout), \
+            patch.object(redis_util, "acquire_lock", return_value="offline"), patch.object(redis_util, "release_lock"), \
+            patch.object(httpx, "post", side_effect=local_gateway):
+        orders = "/api/orders"
+        order = client.post(orders, headers={"Idempotency-Key": "pg-verify-payment"},
+                            json={"order_type": "point_recharge", "recharge_amount": "1.23"}).json()
+        detail = orders + "/" + order["order_no"]
+        assert client.get(orders).json()["total"] == 1
+        assert client.get(detail).json()["status"] == "pending"
+        number = client.post(detail + "/payments", json={"channel": "wechat_pay"}).json()["payment"]["payment_no"]
+        now = time_ns() // 1_000_000
+        fields = dict(mchNo=checkout.mch_no, appId=checkout.app_id, mchOrderNo=number, payOrderId="LocalPG",
+                      wayCode="WX_NATIVE", ifCode="wxpay", amount="123", currency="cny",
+                      state="2", reqTime=now, createdAt=now, successTime=now)
+        fields["sign"] = sign_fields(fields, checkout.app_secret)
+        for _ in range(2):
+            assert client.post(orders + "/payments/notify/jeepay", data=fields).content == b"success"
+        assert client.get(detail).json()["status"] == "paid"
+        assert UserPointAccount.objects.get(user_id=user_id).balance == 123
+        assert PointTransaction.objects.filter(user_id=user_id, transaction_type="order_grant").count() == 1
+        print("PostgreSQL checkout, read-only history and duplicate payment notification checks passed.")
     assert not AiModel.objects.filter(status=1).exists()
     snapshot = {"items": [{
         "id": "offline-image", "name": "演示模型", "description": "",

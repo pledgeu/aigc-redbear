@@ -18,6 +18,7 @@ import { ensureAuthSession, setAuthExpiredHandler } from "@/shared/api/auth";
 import {
   guestPreviewEnabled,
   integrationDemoEnabled,
+  mockEnabled,
 } from "@/shared/config/runtime";
 import {
   clearRouteLoading,
@@ -163,6 +164,8 @@ const router = createRouter({
 router.afterEach(to => syncHiSpeedAppearance(to.path));
 
 router.beforeEach(async (to, from) => {
+  if (paymentsEnabled && !mockEnabled && to.path === "/coupons")
+    return { path: "/payment", query: { tab: "recharge" }, replace: true };
   if (!paymentsEnabled && (
     to.path === "/payment/result" || to.path === "/coupons" ||
     (to.path === "/payment" && !["transactions", "consumption"].includes(String(to.query.tab)))

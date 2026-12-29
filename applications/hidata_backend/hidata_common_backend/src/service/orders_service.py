@@ -209,7 +209,7 @@ class OrdersService:
             grant_points=order.grant_points,
             amount=order.amount,
             currency=order.currency,
-            status=order.status,
+            status=getattr(order, "display_status", order.status),
             expired_at=order.expired_at,
             paid_at=order.paid_at,
             cancelled_at=order.cancelled_at,
@@ -238,7 +238,7 @@ class OrdersService:
             grant_points=order.grant_points,
             amount=order.amount,
             currency=order.currency,
-            status=order.status,
+            status=getattr(order, "display_status", order.status),
             product_snapshot=(order.product_snapshot or {}),
             expired_at=order.expired_at,
             paid_at=order.paid_at,
@@ -272,7 +272,7 @@ class OrdersService:
 
     @staticmethod
     def create_order(
-        user_id: int, request: OrderCreateSchema, idempotency_key: str
+        user_id: int, request: OrderCreateSchema, idempotency_key: str, *, jeepay: bool = False
     ) -> OrderDetailResponseSchema:
         """
         幂等创建套餐购买订单
@@ -282,6 +282,12 @@ class OrdersService:
         idempotency_key = OrdersService._validate_idempotency_key(idempotency_key)
 
         request_hash = OrdersService._build_request_hash(request)
+        if jeepay:
+            if (request.order_type != "point_recharge" or request.recharge_package != "standard"
+                    or request.coupon_id or request.recharge_amount is None
+                    or request.recharge_amount * 100 > 2_147_483_647):
+                raise BusinessException("仅支持标准积分充值，请检查充值金额", 422)
+            request_hash = hashlib.sha256(f"jeepay:{request_hash}".encode()).hexdigest()
 
         existing_response = OrdersService._get_idempotent_order_response(
             user_id=user_id,
@@ -341,6 +347,7 @@ class OrdersService:
                     request=request,
                     idempotency_key=(idempotency_key),
                     request_hash=request_hash,
+                    jeepay=jeepay,
                 )
 
             except IntegrityError:
@@ -367,7 +374,7 @@ class OrdersService:
 
     @staticmethod
     def _create_new_order(
-        user: User, request: OrderCreateSchema, idempotency_key: str, request_hash: str
+        user: User, request: OrderCreateSchema, idempotency_key: str, request_hash: str, *, jeepay: bool = False
     ) -> OrderDetailResponseSchema:
         """
         根据后台套餐配置创建订单
@@ -387,6 +394,7 @@ class OrdersService:
                 request=request,
                 idempotency_key=idempotency_key,
                 request_hash=request_hash,
+                jeepay=jeepay,
             )
 
         return OrdersService._create_plan_purchase_order(
@@ -452,7 +460,7 @@ class OrdersService:
 
     @staticmethod
     def _create_point_recharge_order(
-        user: User, request: OrderCreateSchema, idempotency_key: str, request_hash: str
+        user: User, request: OrderCreateSchema, idempotency_key: str, request_hash: str, *, jeepay: bool = False
     ) -> OrderDetailResponseSchema:
         from applications.hidata_backend.hidata_common_backend.src.service.membership_service import (
             membership_for_user,
@@ -502,6 +510,10 @@ class OrdersService:
             },
         )
 
+        if jeepay:
+            # This checkout offers straight conversion only. No legacy coupon or referral awards.
+            order.metadata = {"gateway": "jeepay", "source": "point_recharge", "points_validity": "two_years"}
+            return OrdersService._build_order_detail(OrdersMapper.create_order(order))
         return OrdersService._save_order_with_referral(order, request.coupon_id)
 
     @staticmethod
@@ -549,18 +561,17 @@ class OrdersService:
 
         now = timezone.now()
 
-        OrdersMapper.expire_user_pending_orders(user_id=user_id, current_time=now)
-
         orders = OrdersMapper.list_user_orders(
             user_id=user_id,
             status=status,
             order_type=order_type,
             offset=offset,
             limit=limit,
+            as_of=now,
         )
 
         total = OrdersMapper.count_user_orders(
-            user_id=user_id, status=status, order_type=order_type
+            user_id=user_id, status=status, order_type=order_type, as_of=now
         )
 
         return OrderPageResponseSchema(
@@ -581,10 +592,6 @@ class OrdersService:
 
         if not order_no:
             raise BusinessException(message="订单编号不能为空", status_code=400)
-
-        OrdersMapper.expire_user_pending_orders(
-            user_id=user_id, current_time=timezone.now()
-        )
 
         order = OrdersMapper.get_user_order_by_order_no(
             user_id=user_id, order_no=order_no

@@ -122,7 +122,15 @@ admin-aigc.redbearai.com {
 4. 主站 `GET /api/auth/sms/config` 应返回 `data.enabled=true`，管理端仍为 `false`。用授权测试号码完成一次实际收码、首次登录、初设密码和再次登录，核对用户 ID 一致，未额外赠送积分。既有数字账号或未验证的资料手机号发生冲突时，先核实原账号归属。
 5. 暂停短信时将 `SMS_AUTH_ENABLED=false` 并重建 common。主站会隐藏短信入口，账号密码登录继续可用。仅使用短信、尚未设置密码的用户需等待恢复。整版回退同时恢复原镜像、软链接、Compose 和网关文件并重建对应容器，保留私有配置和已有绑定记录。
 
-线上充值使用统一网关的接入方案。待取得下单、验签、回调及查单协议并完成联调后再启用。当前不挂载支付回调、模拟到账或沙箱确认接口，渠道证书和私钥不得随源代码或镜像发布。
+### Jeepay 统一支付
+
+主站支持支付宝扫码 `ALI_QR` 和微信扫码 `WX_NATIVE`。仅开放标准积分充值，1 元兑换 100 积分，沿用两年有效期。该入口不使用会员套餐、优惠券、加赠或邀请返佣。模型调用权限独立于支付权限。
+
+1. 从同一个 Jeepay 商户应用取得商户号 `JEEPAY_MCH_NO`、应用 ID `JEEPAY_APP_ID` 和应用签名密钥 `JEEPAY_APP_SECRET`。首次配置时在服务目录执行 `test -e private/jeepay.env || install -m 600 source/deploy/env/jeepay.env.example private/jeepay.env`。按[配置示例](deploy/env/jeepay.env.example)填写，网关地址填 HTTPS 根地址。只允许 common 读取该文件。支付宝和微信的渠道证书由网关管理。
+2. 确认 `PAYMENT_PUBLIC_BASE_URL` 指向主站，通知地址为 `https://aigc.redbearai.com/api/orders/payments/notify/jeepay`。保持直连、模拟和沙箱开关关闭。配置齐全并准备联调后再设置 `JEEPAY_ENABLED=true`，运行 `docker compose up -d --no-deps --force-recreate common`。主站和画布需要使用 `VITE_PAYMENTS_ENABLED=true` 重新构建才能显示入口。通过 `GET /api/orders/payments/channels` 核对可用渠道。
+3. 按 [Jeepay 接口规则](https://docs.jeequan.com/docs/jeepay/api_rule)和[支付接口](https://docs.jeequan.com/docs/jeepay/payment_api)发送整数分与毫秒时间戳。本站将支付流水号传为 `mchOrderNo`，将 `payOrderId` 记为网关流水号。重复下单使用原幂等键。创建支付超时后，通过原支付流水查单，避免重新支付。网关回调或用户在订单页面主动核实后，仅在签名、商户、应用、币种、金额、支付渠道和订单均匹配且网关状态为 2 时入账。订单、支付与积分流水在同一事务内更新。
+4. 首次联调使用已授权的测试订单，分别检查两种扫码方式、重复通知和漏通知查单。以积分流水为到账依据。管理端不通过旧的支付宝或微信直连渠道对 Jeepay 交易补单、退款。涉及退款时需核对网关和本站两侧流水。
+5. 暂停入口时先发布 `VITE_PAYMENTS_ENABLED=false` 的前端，核清在途订单后再关闭后端开关并重建 common。关闭后端会停用回调和主动查单。版本回退须保留持久卷、环境配置、历史支付单与积分流水。此次升级复用现有 v2 数据表。
 
 ## RedBear Hub 模型服务
 

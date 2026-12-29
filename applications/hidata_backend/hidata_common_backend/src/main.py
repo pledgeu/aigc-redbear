@@ -69,6 +69,8 @@ from applications.hidata_backend.hidata_common_backend.src.controller.internal_m
 from applications.hidata_backend.hidata_common_backend.src.controller.orders_controller import (  # noqa: E402
     orders_router,
 )
+from applications.hidata_backend.hidata_common_backend.src.controller.jeepay_controller import jeepay_router
+from applications.hidata_backend.hidata_common_backend.src.provider.payment.jeepay import JeepayConfig
 from applications.hidata_backend.hidata_common_backend.src.controller.project_review_controller import (
     project_review_router,
 )  # noqa: E402
@@ -200,6 +202,9 @@ app.include_router(files_router)
 app.include_router(generation_router)
 from applications.hidata_backend.hidata_common_backend.src.controller.frontend_workspace_controller import frontend_workspace_router
 app.include_router(frontend_workspace_router)
+# Register /payments/config/status before /payments/{payment_no}/status.
+if JeepayConfig.load().ready:
+    app.include_router(jeepay_router)
 app.include_router(orders_router)
 app.include_router(project_review_router)
 app.include_router(assets_router)
