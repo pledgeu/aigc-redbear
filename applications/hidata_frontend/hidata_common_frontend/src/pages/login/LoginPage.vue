@@ -36,6 +36,7 @@
           <div class="login-card-heading">
             <h2 id="login-title">{{ headingTitle }}</h2>
             <p v-if="privatePreview">内测期间仅限已开通的账号登录。</p>
+            <p v-else-if="activeMode === 'phone'">未注册的手机号验证通过后将自动创建账号。</p>
             <p v-else>{{ activeMode === 'register' ? '用一个账号，连接你的创作灵感' : '欢迎来到你的 AI 创作空间' }}</p>
           </div>
 
@@ -56,14 +57,14 @@
               <div class="login-input-wrap login-phone-field">
                 <span class="login-country-code" aria-hidden="true">+86</span>
                 <label class="login-sr-only" for="login-phone">中国大陆手机号</label>
-                <input id="login-phone" :disabled="submitting || sendingCode" v-model.trim="phoneForm.phone" autocomplete="tel-national" inputmode="tel" maxlength="11" name="phone" placeholder="请输入手机号" type="tel" :aria-describedby="!smsEnabled ? 'phone-coming-soon' : undefined" />
+                <input id="login-phone" :disabled="submitting || sendingCode" v-model.trim="phoneForm.phone" autocomplete="tel-national" inputmode="tel" maxlength="11" name="phone" placeholder="请输入手机号" type="tel" />
               </div>
               <div class="login-input-wrap login-code-field">
                 <label class="login-sr-only" for="login-sms-code">短信验证码</label>
-                <input id="login-sms-code" :disabled="submitting || sendingCode" v-model.trim="phoneForm.code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" name="sms-code" placeholder="请输入验证码" type="text" :aria-describedby="!smsEnabled ? 'phone-coming-soon' : undefined" />
-                <button type="button" :disabled="!smsEnabled || smsLoading || sendingCode || submitting || smsCountdown > 0" @click="sendCode">{{ sendingCode ? '发送中…' : smsCountdown > 0 ? `${smsCountdown}s 后重发` : '获取验证码' }}</button>
+                <input id="login-sms-code" :disabled="submitting || sendingCode" v-model.trim="phoneForm.code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" name="sms-code" placeholder="请输入验证码" type="text" />
+                <button type="button" :disabled="challengeLoading || sendingCode || submitting || smsCountdown > 0" @click="sendCode">{{ sendingCode ? '发送中…' : smsCountdown > 0 ? `${smsCountdown} 秒后重发` : '获取验证码' }}</button>
               </div>
-              <p v-if="!smsEnabled" id="phone-coming-soon" class="login-inline-notice" role="status"><span class="login-notice-dot" aria-hidden="true"></span>{{ smsLoading ? '正在确认短信服务状态…' : '手机号登录暂未开放，请先使用账号登录。' }}</p>
+              <p v-if="smsNotice" class="login-inline-notice" role="status">{{ smsNotice }}</p>
             </template>
             <template v-else-if="activeMode === 'login'">
               <label class="login-field">
@@ -89,18 +90,17 @@
               <input v-model.trim="referralCode" name="referral-code" placeholder="邀请码（选填，可更换）" type="text" autocomplete="off" maxlength="64" :disabled="submitting || sendingCode" @blur="!submitting && validateReferral()" />
             </label>
             <button v-if="!privatePreview && linkCode" type="button" class="login-referral-change" @click="clearLink">更换邀请码</button>
-            <p v-if="smsNotice" class="login-inline-notice" role="status">{{ smsNotice }}</p>
+            <label v-if="activeMode === 'phone'" class="login-consent">
+              <input v-model="smsConsent" type="checkbox" :disabled="submitting || sendingCode" />
+              我同意使用此手机号接收短信验证码并验证身份。
+            </label>
             <p v-if="errorMessage" class="login-inline-notice" role="status">{{ errorMessage }}</p>
             <p v-if="activeMode === 'login' && loginLimitMessage" role="status" class="login-inline-notice">{{ loginLimitMessage }}</p>
-            <button class="login-submit" type="submit" :disabled="submitting || sendingCode || (activeMode === 'phone' && (!smsEnabled || smsLoading))">
+            <button class="login-submit" type="submit" :disabled="submitting || sendingCode || challengeLoading">
               {{ submitting ? '验证中…' : activeMode === 'phone' ? '登录 / 注册' : activeMode === 'register' ? '创建账号' : '登录' }}
               <svg v-if="activeMode !== 'phone' && !submitting" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
             </button>
 
-            <label v-if="activeMode === 'phone'" class="login-consent">
-              <input v-model="smsConsent" type="checkbox" :disabled="submitting || sendingCode" />
-              我同意使用此手机号验证身份。未注册的手机号验证成功后将自动创建账号。
-            </label>
             <nav class="login-info-links" aria-label="账号说明">
               <a href="/legal/terms.html" target="_blank" rel="noopener noreferrer">账号使用说明</a>
               <a href="/legal/privacy.html" target="_blank" rel="noopener noreferrer">数据处理说明</a>

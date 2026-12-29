@@ -12,6 +12,25 @@ SPEC.loader.exec_module(gateway)
 
 
 class SiteConfigTests(unittest.TestCase):
+    def test_sms_login_passes_only_the_web_flow_and_keeps_admin_separate(self):
+        config = gateway.render(hiadmin=True, hapi=True, sms_login=True, behind_caddy=True, port_prefix=28)
+        web, other = config.split("# API")
+        self.assertNotIn('"enabled":false', web)
+        self.assertIn('add_header Cache-Control "no-store" always;', web)
+        self.assertEqual(other.count('"enabled":false'), 2)
+        self.assertNotIn('sms/(config|challenge|code)', other)
+        route = re.search(r"location ~ (\^/api/auth/[^ ]+) \{([^}]+)\}", web)
+        self.assertIn("proxy_pass http://127.0.0.1:28001;", route[2])
+        self.assertLess(route.start(), web.index("location ~*"))
+        for name in ("sms/config", "sms/challenge", "sms/code", "phone/login", "credentials"):
+            self.assertRegex("/api/auth/" + name, route[1])
+        denied = re.search(r"location ~\* (\^/[^ ]+)", web)[1]
+        for name in ("api/auth/phone/register", "api/auth/sms/other", "api/users/create"):
+            self.assertNotRegex("/" + name, route[1])
+            self.assertRegex("/" + name, denied)
+        with self.assertRaises(ValueError):
+            gateway.render(password_only=True, sms_login=True)
+
     def test_caddy_only_accepts_loopback_and_preserves_admin_boundary(self):
         config = gateway.render(domain="demo.example.com", hiadmin=True, behind_caddy=True,
                                 port_prefix=28, password_only=True)

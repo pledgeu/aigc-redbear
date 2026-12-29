@@ -165,6 +165,21 @@ from applications.hidata_backend.hidata_manage_backend.src.controller.users_cont
 from applications.hidata_backend.hidata_canvas_backend.src.schema.canvas_schema import CanvasCreateSchema
 from applications.hidata_backend.hidata_canvas_backend.src.service.canvas_service import CanvasService
 from applications.hidata_backend.hidata_canvas_backend.src.model.canvas_model import CanvasRevision
+from applications.hidata_backend.hidata_common_backend.src.model.users_model import PhoneIdentity
+from applications.hidata_backend.hidata_common_backend.src.schema.phone_auth_schema import PhoneLoginRequest
+from applications.hidata_backend.hidata_common_backend.src.service.phone_auth_service import PhoneAuthService
+
+# Exercise the PostgreSQL advisory lock and the upgraded identity/points constraints.
+# The verified payload is local to this transaction. No SMS provider is involved.
+with transaction.atomic():
+    payload = PhoneLoginRequest(phone="13800000001", agreed_to_terms=True, code="123456")
+    first = PhoneAuthService.authenticate(payload, client_ip="192.0.2.1")
+    assert PhoneAuthService.authenticate(payload, client_ip="192.0.2.2").pk == first.pk
+    assert PhoneIdentity.objects.get(phone=payload.phone).user_id == first.pk
+    assert first.role == "user" and UserPointAccount.objects.get(user=first).balance == 0
+    transaction.set_rollback(True)
+assert not PhoneIdentity.objects.filter(phone=payload.phone).exists()
+print("Phone identity, repeat login and rollback checks passed.")
 
 app = FastAPI()
 for router in (auth_router, users_router, ai_router):

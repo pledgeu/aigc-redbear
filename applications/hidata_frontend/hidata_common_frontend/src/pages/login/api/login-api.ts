@@ -22,7 +22,8 @@ export const requestAuth = async <T = AuthPayload>(path: '/login' | '/register' 
       try {
         response = await fetch(`${AUTH_BASE_URL}${path}`, {
           method: 'POST',
-          credentials: 'include',
+          mode: 'same-origin',
+          redirect: 'error',
           signal: AbortSignal.timeout(20_000),
           headers: {
             'Content-Type': 'application/json',
@@ -55,7 +56,12 @@ export const requestAuth = async <T = AuthPayload>(path: '/login' | '/register' 
           } | undefined;
           message = firstDetail?.msg || '';
         }
-        throw Object.assign(new Error(message || '认证服务暂时繁忙，请稍后重试'), { status: response.status, code: result.code, retryAfter: Number(response.headers.get("Retry-After")) || 600 });
+        const retryAfter = Number(response.headers.get("Retry-After"));
+        throw Object.assign(new Error(message || '认证服务暂时繁忙，请稍后重试'), {
+          status: response.status,
+          code: result.code,
+          retryAfter: Number.isSafeInteger(retryAfter) && retryAfter > 0 ? retryAfter : undefined,
+        });
       }
 
       return result.data;

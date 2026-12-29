@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from django.db import transaction
@@ -10,6 +11,10 @@ from applications.hidata_backend.hidata_common_backend.src.config.django_config 
 from applications.hidata_backend.hidata_common_backend.src.config.settings import (
     settings,
 )
+from applications.hidata_backend.hidata_common_backend.src.model.auth_session_model import (
+    AuthSession as SessionModel,
+)
+from applications.hidata_backend.hidata_common_backend.src.provider.sms import SmsConfig
 from applications.hidata_backend.hidata_common_backend.src.schema.auth_schema import (
     AuthLoginRequest,
     AuthRegisterRequest,
@@ -19,10 +24,19 @@ from applications.hidata_backend.hidata_common_backend.src.schema.common_schema 
     ResponseApi,
     success_response,
 )
+from applications.hidata_backend.hidata_common_backend.src.schema.phone_auth_schema import (
+    PhoneLoginRequest,
+    SendCodeRequest,
+    SetupCredentialsRequest,
+    SmsChallengeRequest,
+)
 from applications.hidata_backend.hidata_common_backend.src.schema.users_schema import (
     CurrentUserResponseSchema,
+    RegistrationPassword,
     UserProfileUpdateSchema,
 )
+from applications.hidata_backend.hidata_common_backend.src.service.phone_auth_service import PhoneAuthService
+from applications.hidata_backend.hidata_common_backend.src.service.sms_code_service import SmsCodeService
 from applications.hidata_backend.hidata_common_backend.src.service.users_service import (
     UserService,
 )
@@ -293,5 +307,79 @@ def session_status(access_token: str = Cookie(default="")):
 
 @auth_router.get("/sms/config")
 def sms_configuration():
-    # Older clients use this read-only endpoint to choose the sign-in screen.
-    return success_response(data={"enabled": False, "retry_after": 60, "expires_in": 600})
+    config = SmsConfig.load()
+    return success_response(data={
+        "enabled": bool(config.ready and settings.AUTH_SESSIONS_ENABLED),
+        "retry_after": config.cooldown,
+        "expires_in": config.ttl,
+    })
+
+
+def _require_sms() -> SmsConfig:
+    config = SmsConfig.load()
+    if not config.ready or not settings.AUTH_SESSIONS_ENABLED:
+        raise BusinessException("短信登录暂未开放，请使用账号登录", 404)
+    return config
+
+
+# A first verified login creates the account. /register stays password-only.
+class LoginChallengeRequest(SmsChallengeRequest, extra="forbid"):
+    purpose: Literal["login"]
+
+
+class LoginCodeRequest(SendCodeRequest, extra="forbid"):
+    purpose: Literal["login"]
+
+
+class InitialCredentialsRequest(SetupCredentialsRequest, extra="forbid"):
+    password: RegistrationPassword
+
+
+@auth_router.post("/sms/challenge")
+def sms_challenge(payload: LoginChallengeRequest, request: Request, config: SmsConfig = Depends(_require_sms)):
+    return success_response(data=SmsCodeService(config=config).create_math_challenge(
+        payload.phone, payload.purpose, _client_ip(request) or "unknown",
+    ))
+
+
+@auth_router.post("/sms/code")
+def sms_code(payload: LoginCodeRequest, request: Request, config: SmsConfig = Depends(_require_sms)):
+    return success_response(data=SmsCodeService(config=config).send_verified(
+        payload.phone, payload.purpose, _client_ip(request) or "unknown",
+        payload.challenge_id, payload.challenge_answer,
+    ))
+
+
+@auth_router.post("/phone/login", response_model=ResponseApi[AuthSession])
+@django_db_connection
+@transaction.atomic
+def phone_login(
+    payload: PhoneLoginRequest, request: Request, response: Response,
+    config: SmsConfig = Depends(_require_sms),
+):
+    client_ip = _client_ip(request)
+    limit_auth_requests("login", client_ip)
+    SmsCodeService(config=config).consume(payload.phone, "login", payload.code, client_ip or "unknown")
+    user = PhoneAuthService.authenticate(payload, client_ip=client_ip)
+    profile = UserService.get_current_user(user.id).user
+    return success_response(data=_build_session(profile, None, response, request), message="登录成功")
+
+
+@auth_router.post("/credentials", response_model=ResponseApi[AuthSession], dependencies=[Depends(_require_sms)])
+@django_db_connection
+@transaction.atomic
+def setup_credentials(
+    payload: InitialCredentialsRequest, request: Request, response: Response,
+    access_token: str = Cookie(default=""), user_id: int = Depends(get_current_user_id),
+):
+    from ..service.auth_session_service import AuthSessionService
+    from ..utils.jwt_util import decode_access_token
+
+    token = decode_access_token(access_token)
+    session = SessionModel.objects.filter(id=token["sid"], user_id=user_id, revoked_at__isnull=True).first()
+    if session is None:
+        raise BusinessException("登录会话已失效，请重新登录", 401)
+    user = PhoneAuthService.setup_credentials(session, payload)
+    AuthSessionService.revoke_all(user.id, "credentials_initialized")
+    profile = UserService.get_current_user(user.id).user
+    return success_response(data=_build_session(profile, None, response, request), message="账号和密码已设置")

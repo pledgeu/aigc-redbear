@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from redis import Redis
 from redis.exceptions import ConnectionError
-from applications.hidata_backend.hidata_common_backend.src.provider.sms.tencent_sms import SmsConfig, send_sms
+from applications.hidata_backend.hidata_common_backend.src.provider.sms import SmsConfig, send_sms
 from applications.hidata_backend.hidata_common_backend.src.service.sms_code_service import SmsCodeService
 from applications.hidata_backend.hidata_common_backend.src.utils.exception import BusinessException
 
@@ -88,8 +88,10 @@ def test_expired_challenge_rejected(harness):
 def test_cooldown_shared_across_login_and_registration(harness):
     service, sent = harness
     service.send('13800000001', 'login', '127.0.0.1')
+    service.redis.expire(service.prefix + 'cooldown:' + service.digest('13800000001'), 25)
     with pytest.raises(BusinessException) as exc: service.send('13800000001', 'register', '127.0.0.2')
     assert exc.value.status_code == 429 and len(sent) == 1
+    assert 1 <= exc.value.retry_after <= 25
 
 
 def test_daily_budget_and_ip_budget_stop_provider_calls(harness):

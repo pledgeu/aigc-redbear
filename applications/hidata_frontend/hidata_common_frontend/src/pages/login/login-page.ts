@@ -109,7 +109,7 @@ export default defineComponent({
     };
     const phoneForm = reactive({ phone: '', code: '' });
     const smsEnabled = ref(false);
-    const smsLoading = ref(allowSms);
+    let smsCooldown = 60;
     const sendingCode = ref(false);
     const challengeDialog = ref<HTMLDialogElement | null>(null);
     const challengeInput = ref<HTMLInputElement | null>(null);
@@ -122,15 +122,24 @@ export default defineComponent({
     const smsRetryAt = ref(0);
     const clockNow = ref(Date.now());
     const smsCountdown = computed(() => Math.max(0, Math.ceil((smsRetryAt.value - clockNow.value) / 1000)));
+    const startSmsCooldown = (seconds = smsCooldown) => {
+      clockNow.value = Date.now();
+      smsRetryAt.value = clockNow.value + (Number.isSafeInteger(seconds) && seconds > 0 ? seconds : smsCooldown) * 1000;
+    };
     let smsClock: ReturnType<typeof setInterval> | undefined;
     let disposed = false;
     const loadSmsConfig = async () => {
       try {
-        const response = await fetch(`${AUTH_BASE_URL}/sms/config`, { signal: AbortSignal.timeout(10_000) });
+        const response = await fetch(`${AUTH_BASE_URL}/sms/config`, {
+          mode: 'same-origin', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(10_000),
+        });
+        if (!response.ok || disposed) return;
         const result = await response.json();
-        if (!disposed) smsEnabled.value = response.ok && result.success && result.data?.enabled === true;
-      } catch { if (!disposed) smsEnabled.value = false; }
-      finally { if (!disposed) smsLoading.value = false; }
+        if (disposed || result?.success !== true || result.data?.enabled !== true) return;
+        const retryAfter = result.data.retry_after;
+        if (Number.isSafeInteger(retryAfter) && retryAfter > 0) smsCooldown = retryAfter;
+        smsEnabled.value = true;
+      } catch { /* Account login and registration work independently of SMS. */ }
     };
     const passwordVisible = ref(false);
     const showcaseVideo = ref<HTMLVideoElement | null>(null);
@@ -314,8 +323,19 @@ export default defineComponent({
       challengeLoading.value = false;
     };
 
+    watch(() => phoneForm.phone, (_, previous) => {
+      phoneForm.code = '';
+      smsNotice.value = '';
+      errorMessage.value = '';
+      if (previous.length === 11) smsConsent.value = false;
+      if (challenge.value || challengeLoading.value) {
+        resetChallenge();
+        challengeDialog.value?.close();
+      }
+    }, { flush: 'sync' });
+
     const refreshChallenge = async () => {
-      if (!smsEnabled.value || challengeLoading.value || sendingCode.value) return;
+      if (!smsEnabled.value || challengeLoading.value || sendingCode.value || submitting.value || smsCountdown.value > 0) return;
       const purpose = 'login';
       const phone = phoneForm.phone;
       const request = ++challengeRequest;
@@ -374,8 +394,8 @@ export default defineComponent({
           challenge_id: current.challenge_id, challenge_answer: String(Number(challengeAnswer.value)),
         });
         if (disposed) return;
-        smsRetryAt.value = Date.now() + result.retry_after * 1000;
-        clockNow.value = Date.now();
+        startSmsCooldown(result.retry_after);
+        phoneForm.code = '';
         smsNotice.value = `验证码已发送至 ${phone.slice(0, 3)}****${phone.slice(-4)}，${Math.ceil(result.expires_in / 60)} 分钟内有效`;
         challengeDialog.value?.close();
       } catch (error) {
@@ -386,8 +406,7 @@ export default defineComponent({
           return;
         }
         // A timed-out request may already have sent a message; do not resend immediately.
-        smsRetryAt.value = Date.now() + 60_000;
-        clockNow.value = Date.now();
+        startSmsCooldown((error as { retryAfter?: number }).retryAfter);
         errorMessage.value = error instanceof Error ? error.message : '短信发送暂未完成，请稍后重试';
         challengeDialog.value?.close();
       } finally { if (!disposed) sendingCode.value = false; }
@@ -437,6 +456,7 @@ export default defineComponent({
           ...(referralCode.value.trim() ? { referral_code: referralCode.value.trim() } : {}),
         });
         if (disposed) return;
+        phoneForm.code = '';
         saveAuth(data);
         await confirmCreatorSession();
         await redirectAfterAuth();
@@ -449,7 +469,7 @@ export default defineComponent({
       showcaseVideoUrl, showcasePoster,
       challengeDialog, challengeInput, challenge, challengeLoading, challengeAnswer, challengeError,
       resetChallenge, refreshChallenge, confirmChallenge,
-      smsEnabled, smsLoading, sendingCode, smsCountdown, smsNotice, sendCode, submitPhoneLogin,
+      smsEnabled, sendingCode, smsCountdown, smsNotice, sendCode, submitPhoneLogin,
       showcaseVideo, videoPlaying, videoFailed, reducedMotion, toggleVideoPlayback,
       clearLink, linkCode, referralCode, validateReferral, referralCompany, personalReferral, referralLoading, referralError,
       activeMode,

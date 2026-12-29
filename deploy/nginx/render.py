@@ -13,23 +13,34 @@ SMS_DISABLED = """
     }
 """
 PRIVATE_PREVIEW = SMS_DISABLED + """
-    location ~* ^/(api/((auth|users?)/(phone|sms|register|sign[-_]?up)|users?/create|register|sign[-_]?up)|hidata_backend_users?/(register|create))(/|$) {
+    location ~* ^/(api/((auth|users?)/(phone|sms|credentials|register|sign[-_]?up)|users?/create|register|sign[-_]?up)|hidata_backend_users?/(register|create))(/|$) {
         default_type application/json;
         return 403 '{"code":403,"success":false,"message":"内测期间暂不开放注册或短信登录，请使用已有账号密码登录。"}';
     }
 """
 
 
-PASSWORD_ONLY = SMS_DISABLED + """
-    location ~* ^/(api/(auth/(phone|sms|sign[-_]?up)|users?/(phone|sms|register|sign[-_]?up|create)|register|sign[-_]?up)|hidata_backend_users?/(register|create))(/|$) {
+DENY_LEGACY_AUTH = """
+    location ~* ^/(api/(auth/(phone|sms|credentials|sign[-_]?up)|users?/(phone|sms|register|sign[-_]?up|create)|register|sign[-_]?up)|hidata_backend_users?/(register|create))(/|$) {
         default_type application/json;
         return 403 '{"code":403,"success":false,"message":"请使用用户名和密码注册或登录。"}';
     }
 """
+PASSWORD_ONLY = SMS_DISABLED + DENY_LEGACY_AUTH
+
+# Nginx selects the first matching regex. Forward only the current web flow.
+SMS_LOGIN = """
+    location ~ ^/api/auth/(sms/(config|challenge|code)|phone/login|credentials)/?$ {
+        access_log off;
+        add_header Cache-Control "no-store" always;
+        client_max_body_size 8k;
+        proxy_pass http://127.0.0.1:8001;
+    }
+""" + DENY_LEGACY_AUTH
 
 
 def render(*, domain="example.com", www=False, hapi=False, hiadmin=False, acme_only=False, port_prefix=8,
-           private_preview=False, password_only=False, ipv4_only=False, behind_caddy=False, admin_domain=None):
+           private_preview=False, password_only=False, sms_login=False, ipv4_only=False, behind_caddy=False, admin_domain=None):
     label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
     if len(domain) > 247 or not re.fullmatch(rf"(?:{label}\.)+[a-z]{{2,63}}", domain):
         raise ValueError("Use a DNS name such as example.com without a scheme or port.")
@@ -37,8 +48,8 @@ def render(*, domain="example.com", www=False, hapi=False, hiadmin=False, acme_o
             not re.fullmatch(rf"(?:{label}\.)+[a-z]{{2,63}}", admin_domain)
             or admin_domain in {domain, f"www.{domain}", f"api.{domain}"}):
         raise ValueError("Use a distinct DNS name for the admin site.")
-    if private_preview and password_only:
-        raise ValueError("private_preview and password_only are mutually exclusive")
+    if sum((private_preview, password_only, sms_login)) > 1:
+        raise ValueError("private_preview, password_only and sms_login are mutually exclusive")
     if not 1 <= port_prefix <= 65:
         raise ValueError("port prefix must be between 1 and 65")
     template = Path(__file__).with_name("nginx.conf").read_text().replace("example.com", domain)
@@ -66,6 +77,10 @@ def render(*, domain="example.com", www=False, hapi=False, hiadmin=False, acme_o
     config = select_hosts(http, hosts)
     if acme_only:
         return config.replace("return 301 https://$host$request_uri;", "return 404;")
+    if sms_login:
+        web = web.replace("server {\n", "server {\n" + SMS_LOGIN)
+        admin = admin.replace("server {\n", "server {\n" + PASSWORD_ONLY)
+        api = api.replace("server {\n", "server {\n" + PASSWORD_ONLY)
     config += "# Web\n" + select_hosts(web, web_hosts)
     if hapi:
         config += "# API\n" + api
@@ -95,6 +110,7 @@ if __name__ == "__main__":
     parser.add_argument("--acme-only", action="store_true", help="HTTP challenge files only, no TLS or proxy")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--password-only", action="store_true", help="allow account registration without SMS")
+    mode.add_argument("--sms-login", action="store_true", help="let only the web host request SMS login from common")
     mode.add_argument("--private-preview", action="store_true", help="deny public sign-up and SMS sign-in")
     parser.add_argument("--ipv4-only", action="store_true", help="omit all IPv6 listen directives")
     parser.add_argument("--behind-caddy", action="store_true", help="listen only on 127.0.0.1:28080 behind HTTPS Caddy")

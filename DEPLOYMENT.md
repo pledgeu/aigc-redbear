@@ -22,7 +22,7 @@
 | `hidata_canvas_frontend` | `VITE_COMMON_APP_URL=https://example.com` | `npm run build -- --base /canvas/` |
 | `hidata_manage_frontend` | `VITE_MAIN_APP_ORIGIN=https://example.com` | `npm run build` |
 
-三个应用都用 `VITE_APP_ENV=production`。需要跨子域共享语言设置时，统一设置 `VITE_LOCALE_COOKIE_DOMAIN=example.com`。按各自的 `.env.example` 关闭 mock、访客预览和集成演示。主站使用 `VITE_PRIVATE_PREVIEW=false`、`VITE_SMS_LOGIN_ENABLED=false` 和 `VITE_MODEL_OFFERS_ENABLED=false`。主站和画布的在线支付入口默认关闭，`VITE_PAYMENTS_ENABLED=false`。
+三个应用都用 `VITE_APP_ENV=production`。需要跨子域共享语言设置时，统一设置 `VITE_LOCALE_COOKIE_DOMAIN=example.com`。按各自的 `.env.example` 关闭 mock、访客预览和集成演示。主站使用 `VITE_PRIVATE_PREVIEW=false`、`VITE_SMS_LOGIN_ENABLED=true` 和 `VITE_MODEL_OFFERS_ENABLED=false`。只有公共后端确认短信可用时主站才显示手机号登录。主站和画布的在线支付入口默认关闭，`VITE_PAYMENTS_ENABLED=false`。
 
 将各应用 `dist` 内的文件放入对应目录，先放置主站，再加入画布。管理端单独存放。为便于回退，可在 `/srv/app/releases/` 下按提交建立独立版本目录，用 `www`、`admin` 和 `source` 软链接指向当前版本。
 
@@ -84,7 +84,7 @@ Nginx 覆写转发地址，应用根据客户端 IP 限制登录与注册频率�
 本项目的服务器目录为 `/srv/aigc-redbear`，Compose 项目名为 `aigc-redbear`。将 `deploy/app/compose.caddy.yaml` 安装为该目录的 `compose.override.yaml`，沿用独立的数据库卷和回环 API。先生成 Nginx 配置，再用容器检查它。
 
 ```sh
-python3 source/deploy/nginx/render.py --domain aigc.redbearai.com --admin --admin-domain admin-aigc.redbearai.com --port-prefix 28 --password-only --behind-caddy > gateway.conf
+python3 source/deploy/nginx/render.py --domain aigc.redbearai.com --admin --admin-domain admin-aigc.redbearai.com --port-prefix 28 --sms-login --behind-caddy > gateway.conf
 docker compose run --rm -T --no-deps gateway -t
 docker compose up -d gateway
 ```
@@ -113,6 +113,16 @@ admin-aigc.redbearai.com {
 用户可以在主站 `/login` 注册，也可由管理员在管理端 `/users` 创建。账号长度为 3 至 100 个可见字符，不含空白。注册密码为 6 至 128 个字符。管理权限由账号白名单 `ADMIN_ALLOWED_ACCOUNTS` 和用户角色共同控制。新注册用户默认为普通用户，免费套餐初始为 0 积分。管理员可在开户时设置初始积分，后续调整可查阅积分账单。
 
 生成器默认关闭短信、在线充值、支付宝和微信支付。`SMS_AUTH_ENABLED`、`ALIPAY_ENABLED`、`WECHAT_PAY_ENABLED`、`PAYMENT_GATEWAY_REQUIRED`、`PAYMENT_MOCK_ENABLED` 和 `PAYMENT_SANDBOX_ENABLED` 均为 `false`。启用对应功能时，同步配置[后端参数](deploy/env/README.md)、渠道回调、前端开关和网关规则。
+
+### 主站短信登录
+
+1. 首次部署或升级时根据当前依赖重建运行镜像，安装新版 `deploy/app/compose.yaml` 并保留原 Compose 项目名。使用 `--sms-login` 渲染网关，保留后台账号密码登录。确认公共服务启用了持久会话，已生成独立的 `SMS_CODE_HASH_SECRET`，数据库已完成初始化并存在 `hidata_common.phone_identities`。已有 v2 库无需执行迁移。
+2. 在服务目录首次创建 `private/sms.env` 时运行 `test -e private/sms.env || install -m 600 source/deploy/env/sms.env.example private/sms.env`。该文件只注入 common，禁止将短信密钥写入前端、共享环境或仓库。模板须支持首次登录注册，并只接收一个 6 位验证码。填写 [短信配置示例](deploy/env/sms.env.example) 中对应服务的字段和已审核签名，将有效期设为与模板一致的 60 至 600 秒。
+3. 阿里云普通短信选择 `SMS_PROVIDER=aliyun`，填短信专用 AccessKey、模板 Code 和验证码变量名。腾讯云选择 `SMS_PROVIDER=tencent`，填 SecretId、SecretKey、SDK AppID 和模板 ID。其他服务保持关闭。联调时确认短信额度与每日上限，配置齐全后将 `SMS_AUTH_ENABLED=true`，运行 `docker compose up -d --no-deps --force-recreate common`。
+4. 主站 `GET /api/auth/sms/config` 应返回 `data.enabled=true`，管理端仍为 `false`。用授权测试号码完成一次实际收码、首次登录、初设密码和再次登录，核对用户 ID 一致，未额外赠送积分。既有数字账号或未验证的资料手机号发生冲突时，先核实原账号归属。
+5. 暂停短信时将 `SMS_AUTH_ENABLED=false` 并重建 common。主站会隐藏短信入口，账号密码登录继续可用。仅使用短信、尚未设置密码的用户需等待恢复。整版回退同时恢复原镜像、软链接、Compose 和网关文件并重建对应容器，保留私有配置和已有绑定记录。
+
+线上充值使用统一网关的接入方案。待取得下单、验签、回调及查单协议并完成联调后再启用。当前不挂载支付回调、模拟到账或沙箱确认接口，渠道证书和私钥不得随源代码或镜像发布。
 
 ## RedBear Hub 模型服务
 

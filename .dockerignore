@@ -1,5 +1,7 @@
 .git
 .gitignore
+/cert/
+**/sms.env
 .idea
 .dev
 .jbeval

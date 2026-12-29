@@ -65,7 +65,12 @@ services:
     command: uvicorn applications.hidata_aiend.src.main:app --host 0.0.0.0 --port 8000
   common:
     <<: *service
-    env_file: *storage-env
+    env_file:
+      - ./private/app.env
+      - path: ./private/oss.env
+        required: false
+      - path: ./private/sms.env
+        required: false
     command: uvicorn applications.hidata_backend.hidata_common_backend.src.main:app --host 0.0.0.0 --port 8001 --no-access-log
     ports: ["127.0.0.1:28001:8001"]
   canvas:

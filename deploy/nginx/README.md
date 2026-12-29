@@ -21,6 +21,8 @@ python3 deploy/nginx/render.py --domain example.com --port-prefix 28 --www --api
 
 ## 账号密码模式与 IPv4 监听
 
+主站需要短信登录时使用 `--sms-login`。该选项仅允许主站将短信配置、验证题、验证码、手机号登录和初设密码请求转给公共后端。管理端和独立 API 域名均保持密码模式。启用、检查和回退步骤见[主站短信登录](../../DEPLOYMENT.md#主站短信登录)。
+
 现有 Nginx 仅监听 IPv4 时，验证文件和 HTTPS 文件都加 `--ipv4-only`，避免额外创建 IPv6 监听。主域、www 和管理域名均已解析的账号密码配置可使用下列命令。
 
 ```sh

@@ -17,7 +17,9 @@ from applications.hidata_backend.hidata_common_backend.src.model.billing_model i
     Plan, UserPointAccount, UserSubscription,
 )
 from applications.hidata_backend.hidata_common_backend.src.model.login_guard_model import LoginGuard
-from applications.hidata_backend.hidata_common_backend.src.model.users_model import PersonalInvitation, User, UserProfile
+from applications.hidata_backend.hidata_common_backend.src.model.users_model import (
+    PersonalInvitation, PhoneIdentity, User, UserProfile,
+)
 from applications.hidata_backend.hidata_common_backend.src.service import login_guard_service as guard
 from applications.hidata_backend.hidata_common_backend.src.utils import admin_access
 from applications.hidata_backend.hidata_common_backend.src.utils.redis_util import RedisUtilError, redis_util
@@ -44,7 +46,8 @@ def browser(monkeypatch, tmp_path):
         return _ensure_connection(self)
 
     monkeypatch.setattr(DatabaseWrapper, "ensure_connection", ensure_local)
-    tables = (User, UserProfile, Plan, UserSubscription, UserPointAccount, AuthSession, LoginGuard, PersonalInvitation)
+    tables = (User, UserProfile, PhoneIdentity, Plan, UserSubscription, UserPointAccount,
+              AuthSession, LoginGuard, PersonalInvitation)
     with connection.schema_editor() as editor:
         for model in tables:
             monkeypatch.setattr(model._meta, "db_table", model._meta.db_table.split(".")[-1].strip('"'))

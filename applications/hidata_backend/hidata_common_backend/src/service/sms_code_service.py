@@ -4,14 +4,14 @@ import hmac
 import secrets
 from redis.exceptions import RedisError
 
-from applications.hidata_backend.hidata_common_backend.src.provider.sms.tencent_sms import SmsConfig, send_sms
+from applications.hidata_backend.hidata_common_backend.src.provider.sms import SmsConfig, send_sms
 from applications.hidata_backend.hidata_common_backend.src.utils.exception import BusinessException
 
 # All limits and the cooldown are checked/reserved atomically, across purposes.
 RESERVE = """
-if redis.call('EXISTS', KEYS[1]) == 1 then return 1 end
+if redis.call('EXISTS', KEYS[1]) == 1 then return math.max(1, redis.call('TTL', KEYS[1])) end
 for i=2,4 do
- if tonumber(redis.call('GET', KEYS[i]) or '0') >= tonumber(ARGV[i]) then return 2 end
+ if tonumber(redis.call('GET', KEYS[i]) or '0') >= tonumber(ARGV[i]) then return -1 end
 end
 redis.call('SET', KEYS[1], '1', 'EX', ARGV[1])
 for i=2,4 do
@@ -94,9 +94,12 @@ class SmsCodeService:
         keys = [self.prefix + 'cooldown:' + phone_key, self.prefix + 'daily:' + phone_key,
                 self.prefix + 'ip:' + self.digest(ip), self.prefix + 'global:daily']
         try:
-            reserved = self.redis.eval(RESERVE, 4, *keys, self.config.cooldown, 5, 20, self.config.daily_limit)
-            if reserved:
-                raise BusinessException('验证码发送较频繁，请稍后再试', 429)
+            wait = self.redis.eval(RESERVE, 4, *keys, self.config.cooldown, 5, 20, self.config.daily_limit)
+            if wait:
+                error = BusinessException('验证码发送较频繁，请稍后再试', 429)
+                if wait > 0:
+                    error.retry_after = wait
+                raise error
             code = f'{secrets.randbelow(1_000_000):06d}'
             # Failed/uncertain sends retain limits; never retry automatically.
             self.sender(phone, code, purpose, self.config)

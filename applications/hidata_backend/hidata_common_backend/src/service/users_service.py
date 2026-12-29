@@ -12,9 +12,11 @@ from applications.hidata_backend.hidata_common_backend.src.model.billing_model i
     UserSubscription,
 )
 from applications.hidata_backend.hidata_common_backend.src.model.users_model import (
+    PhoneIdentity,
     User,
     UserProfile,
 )
+from applications.hidata_backend.hidata_common_backend.src.provider.sms import SmsConfig
 from applications.hidata_backend.hidata_common_backend.src.schema.users_schema import (
     CurrentUserResponseSchema,
     UserLoginResultSchema,
@@ -36,6 +38,7 @@ from applications.hidata_backend.hidata_common_backend.src.utils.jwt_util import
     create_access_token,
 )
 from ..utils.admin_access import is_reserved_account
+from .phone_auth_service import PHONE_NUMBER, PhoneAuthService
 
 
 class UserService:
@@ -53,6 +56,7 @@ class UserService:
         # 1. 查询账号是否已经存在
         if is_reserved_account(request.account) or UserMapper.get_user_by_account(request.account):
             raise BusinessException(message="账号已存在", status_code=409)
+        PhoneAuthService.check_password_account(request.account, sms_enabled=SmsConfig.load().enabled)
 
         # 2. 查询启用中的免费套餐
         free_plan = BillingMapper.get_plan_by_code("free")
@@ -127,12 +131,9 @@ class UserService:
 
         # 1. 查询用户
         user = UserMapper.get_user_by_account(request.account)
-        from applications.hidata_backend.hidata_common_backend.src.provider.sms.tencent_sms import SmsConfig
-        from applications.hidata_backend.hidata_common_backend.src.model.users_model import PhoneIdentity
-        import re
         identity = None
         if SmsConfig.load().enabled:
-            if re.fullmatch(r"1[3-9][0-9]{9}", request.account):
+            if PHONE_NUMBER.fullmatch(request.account):
                 identity = PhoneIdentity.objects.select_related("user").filter(phone=request.account).first()
                 if identity:
                     user = identity.user if identity.credentials_initialized else None
@@ -197,8 +198,6 @@ class UserService:
         """
         组装当前用户完整响应
         """
-        from applications.hidata_backend.hidata_common_backend.src.model.users_model import PhoneIdentity
-        from applications.hidata_backend.hidata_common_backend.src.provider.sms.tencent_sms import SmsConfig
         identity = PhoneIdentity.objects.filter(user_id=user.id).first() if SmsConfig.load().enabled else None
         return CurrentUserResponseSchema(
             user=UserResponseSchema(
