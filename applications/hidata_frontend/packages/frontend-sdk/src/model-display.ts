@@ -1,7 +1,24 @@
 /** User-facing names only. Keep API codes, saved model values and routing unchanged. */
+const crbSite = 'www.aicrb.com'
+
+/** Format model labels and service messages, never request fields or links. */
+export function crbDisplayText(value?: string | null): string {
+  return (value ?? '')
+    .replace(/\bredbearhub-(?=[a-z0-9])/gi, `${crbSite} · `)
+    .replace(/\bredbearhub_api_key\b/gi, `${crbSite} API Key`)
+    .replace(/\b(?:redbear\s*hub|hub\.redbearai\.com)\b/gi, crbSite)
+}
+
+/** Allow pasting a displayed model code into a search over the original codes. */
+export function crbSearchTerm(value: string): string {
+  return value.trim()
+    .replace(/^www\.aicrb\.com\s*·\s*/i, 'redbearhub-')
+    .replace(/^www\.aicrb\.com$/i, 'redbearhub')
+}
+
 const modelLabels: Record<string, string> = {
-  "redbearhub-seedance-2-5": "RedBear Hub seedance2.5",
-  "hispeed-seedance-2-5": "RedBear Hub seedance2.5",
+  "redbearhub-seedance-2-5": `${crbSite} · seedance2.5`,
+  "hispeed-seedance-2-5": `${crbSite} · seedance2.5`,
   "nano-banana-3-text-to-image": "Nano Banana 3",
   "nano-banana-3-image-edit": "Nano Banana 3",
   "nano banana 3": "Nano Banana 3",
@@ -68,9 +85,9 @@ const providerPrefix = /^(?:(?:WaveSpeed(?: AI)?|Azure(?: OpenAI)?|RayiX|Oasis|D
 const imageOperation = /\s*(?:[（(](?:文生图|图片编辑|图片生成\s*\/\s*编辑|WaveSpeed(?: AI)?)[）)]|文生图|图片编辑|图片生成\s*\/\s*编辑)\s*$/gi
 
 // Only change legacy names at the display boundary, leaving saved model codes intact.
-export const hubModelLabel = (value: string) => value
-  .replace(/^(?:Hi\s+)*(?:Hi\s?Speed seedance2\.5|Seedance 2\.5 · HiSpeed)$/i, 'RedBear Hub seedance2.5')
-  .replace(/\b(?:Hi\s+)*Hi\s?Speed\b/gi, 'RedBear Hub')
+export const hubModelLabel = (value: string) => crbDisplayText(value
+  .replace(/^(?:Hi\s+)*(?:(?:Hi\s?Speed|RedBear Hub) seedance2\.5|Seedance 2\.5 · HiSpeed)$/i, `${crbSite} · seedance2.5`)
+  .replace(/\b(?:Hi\s+)*Hi\s?Speed\b/gi, crbSite))
 
 export function hiModelName(value: string | null | undefined): string {
   const name = hubModelLabel((value || '').trim()).replace(/^(?:Hi(?=\s|[A-Z0-9\u4e00-\u9fff])\s*)+/, '')
@@ -90,7 +107,7 @@ export function modelParameterNotes(notes: string[]): string[] {
   const internalDetails = /成本|计价|计费|定价|售价|原价|报价|实扣|支出|结算|费用|收费|退款|退回|积分|\d\s*元|[¥￥]|CNY|同价|后台优先级|高峰期|排队|待供应商修复|各渠道支持组合不同|提交前校验/i
   return [...new Set(notes.flatMap(note => note
     .split(/[；;。\n]+/)
-    .map(part => part.trim())
+    .map(part => crbDisplayText(part.trim()))
     .filter(part => part && !internalDetails.test(part))))]
 }
 
@@ -128,5 +145,5 @@ export function modelDisplayText(value: string | null | undefined): string {
     .replace(/\b(?:(?:WaveSpeed(?: AI)?|Azure(?: OpenAI)?)\s+)?(?:GPT\s+)?Image\s*2(?:\.5)?\b(?![.\d])(?:\s+(?:image edit|text to image|edit)\b)?/gi, match => modelDisplayLabel(match))
     .replace(/\b(?:WaveSpeed(?: AI)?\s+)?Nano Banana(?: (?:3|2\.1|2|pro))?(?: edit)?\b/gi, match => modelDisplayLabel(match))
     .replace(/(?<![\w/-])(?:(?:RayiX|Oasis|Doubao|火山引擎方舟|火山引擎|移动云|豆包)\s+)*(?:Seedance\s*2\.[05](?:\s+(?:fast|mini))?|MiniMax\s+H3)(?![\w./-])/gi, match => modelDisplayLabel(match))
-    .replace(/\b(?:Hi\s+)+(?=RedBear Hub\b|Image2|Nano Banana|Seedance|MiniMax|Midjourney|Muse Image)/g, '')
+    .replace(/\b(?:Hi\s+)+(?=www\.aicrb\.com\b|Image2|Nano Banana|Seedance|MiniMax|Midjourney|Muse Image)/g, '')
 }

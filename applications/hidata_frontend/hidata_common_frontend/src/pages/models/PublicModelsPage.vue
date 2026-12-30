@@ -42,8 +42,8 @@
               {{ category(model.model_type).label }}
               <span v-if="model.model_type === 'video' && prices">· 暂未公布价格</span>
             </div>
-            <h2 translate="no">{{ model.name }}</h2>
-            <code translate="no">{{ model.code }}</code>
+            <h2 translate="no">{{ crbDisplayText(model.name) }}</h2>
+            <code translate="no">{{ crbDisplayText(model.code) }}</code>
           </li>
         </ul>
         <div v-if="!visible.length" class="state" role="status">
@@ -55,6 +55,7 @@
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText } from '@hidata/frontend-sdk/model-display'
 import { computed, onMounted, ref } from 'vue'
 import { ArrowLeft, ArrowRight, ChatDotRound, Grid, Headset, Picture, Search, VideoCamera } from '@element-plus/icons-vue'
 import { workspaceTheme } from '@/shared/lib/workspace-theme'

@@ -11,9 +11,11 @@ const { createCanvasModelCatalog } = await import('../src/features/canvas/model/
 const { createCanvasNodeModelCompatibility } = await import('../src/features/canvas/model/node-model-compatibility.ts')
 const { createCanvasModelParameters } = await import('../src/features/canvas/model/model-parameters.ts')
 const { buildCanvasRunNodePayload } = await import('../src/features/canvas/model/workflow-payload.ts')
-const { filterModelParameters } = await import('../src/entities/generation-model/model/catalog.ts')
+const catalog = await import('../src/entities/generation-model/model/catalog.ts')
+const { filterModelParameters } = catalog
 const { updateCatalogField } = await import('../src/features/canvas/model/catalog-fields.ts')
-const { fetchEnabledModels } = await import('../src/shared/api/models.ts')
+const sharedModels = await import('../src/shared/api/models.ts')
+const { fetchEnabledModels } = sharedModels
 
 const model = (code, model_type, capabilities = {}, default_params = {}) => ({
   code, name: code, provider: { code: 'redbearhub' }, model_type, capabilities, default_params,
@@ -40,6 +42,23 @@ function setup(models) {
   })
   return { ...catalog, ...picker }
 }
+
+test('canvas and storyboard pickers format CRB codes and notes without modifying the catalog', () => {
+  const code = 'redbearhub-happyhorse-1.1-i2v'
+  const note = '详见 hub.redbearai.com'
+  for (const picker of [catalog, sharedModels]) {
+    const entry = model(code, 'video', { usage_notes: [note] })
+    const label = 'www.aicrb.com · happyhorse-1.1-i2v'
+    assert.equal(picker.modelDisplayName([entry], code), label)
+    assert.equal(picker.modelDisplayName([], code), label)
+    assert.deepEqual(picker.modelPickerMetadata([entry], code).notes, ['详见 www.aicrb.com'])
+    assert.equal(entry.code, code)
+    assert.equal(entry.name, code)
+    assert.deepEqual(entry.capabilities.usage_notes, [note])
+    entry.name = 'HappyHorse 1.1 图生视频'
+    assert.equal(picker.modelDisplayName([entry], code), entry.name)
+  }
+})
 
 test('empty account and a single RedBear Hub video never suggest legacy models', () => {
   const state = setup([])

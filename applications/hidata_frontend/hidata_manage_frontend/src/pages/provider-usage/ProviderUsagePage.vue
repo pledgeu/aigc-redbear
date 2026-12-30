@@ -19,7 +19,7 @@
         <table class="admin-table">
           <thead><tr><th>服务商</th><th>积分消耗</th><th>已记录成本（人民币）</th><th>结算成本</th><th>估算成本</th><th>成功 / 失败 / 处理中</th><th>缺少成本记录</th></tr></thead>
           <tbody><tr v-for="item in report.items" :key="item.provider_code || 'unassigned'">
-            <td class="cell"><strong>{{ item.provider_name }}</strong><small class="provider-usage-code">{{ item.provider_code || '未归属' }}</small></td>
+            <td class="cell"><strong>{{ crbDisplayText(item.provider_name) }}</strong><small class="provider-usage-code">{{ crbDisplayText(item.provider_code) || '未归属' }}</small></td>
             <td>{{ item.consumed_points.toLocaleString() }}</td>
             <td>{{ money(item.total_cost_cny) }}<small v-if="item.provider_code === 'azure_openai' && item.metered_cost_usd != null" class="provider-usage-code">用量核算 ${{ item.metered_cost_usd }}</small></td><td>{{ money(item.settled_cost_cny) }}</td><td>{{ money(item.estimated_cost_cny) }}</td>
             <td>{{ item.success_count }} / {{ item.failed_count }} / {{ item.pending_count }}</td>
@@ -46,11 +46,12 @@
         <details><summary>Azure 成本单价（USD / 百万 tokens）</summary><table class="admin-table"><thead><tr><th>部署</th><th>生效日期</th><th>文本输入</th><th>图片输入</th><th>图片输出</th></tr></thead><tbody><tr v-for="tariff in report.azure_accounting.tariffs" :key="tariff.version"><td>{{ tariff.deployment }}</td><td>{{ tariff.effective_from }}</td><td>{{ tariff.usd_per_million.text_input }}</td><td>{{ tariff.usd_per_million.image_input }}</td><td>{{ tariff.usd_per_million.image_output }}</td></tr></tbody></table></details>
       </section>
     </template>
-    <AdminState v-else :loading="loading" :error="error" :not-found="notFound" />
+    <AdminState v-else :loading="loading" :error="crbDisplayText(error)" :not-found="notFound" />
   </section>
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText } from '@hidata/frontend-sdk/model-display'
 import { computed, onActivated, onMounted, ref } from 'vue'
 import AdminState from '../../components/AdminState.vue'
 import AdminMetricStrip from '../../components/AdminMetricStrip.vue'

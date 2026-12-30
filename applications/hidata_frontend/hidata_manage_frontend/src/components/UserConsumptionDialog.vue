@@ -79,7 +79,7 @@
                   <td class="consumption-time">{{ item.submitted_at || '—' }}<small>{{ item.finished_at || '尚未完成' }}</small></td>
                   <td><strong>{{ item.username || item.account }}</strong><small>{{ item.account }} · #{{ item.user_id }}</small></td>
                   <td><strong>{{ item.title || taskTypeLabel(item.task_type) }}</strong><small class="consumption-task-no">{{ item.task_no }}</small></td>
-                  <td><strong>{{ taskTypeLabel(item.task_type) }}</strong><small>{{ item.model || '未记录模型' }}</small><details><summary>查看参数</summary><pre>{{ JSON.stringify(item.params || {}, null, 2) }}</pre><p v-if="item.prompt">{{ item.prompt }}</p></details></td>
+                  <td><strong>{{ taskTypeLabel(item.task_type) }}</strong><small>{{ crbDisplayText(item.model) || '未记录模型' }}</small><details><summary>查看参数</summary><pre>{{ JSON.stringify(item.params || {}, null, 2) }}</pre><p v-if="item.prompt">{{ item.prompt }}</p></details></td>
                   <td>{{ statusLabel(item.status) }}</td>
                   <td class="consumption-amount">{{ item.cost_point.toLocaleString() }}</td>
                 </tr>
@@ -99,6 +99,7 @@
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText } from '@hidata/frontend-sdk/model-display'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Download } from '@element-plus/icons-vue'
 import { exportAdminUserConsumption, fetchAdminUserConsumption, fetchAdminUsers, type AdminUser, type AdminUserConsumption } from '../api/admin'

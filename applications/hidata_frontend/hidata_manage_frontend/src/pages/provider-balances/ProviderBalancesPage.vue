@@ -16,7 +16,7 @@
         </button>
       </div>
     </header>
-    <p v-if="error" role="alert" class="error">{{ error }}</p>
+    <p v-if="error" role="alert" class="error">{{ crbDisplayText(error) }}</p>
     <p v-if="notice" role="status" class="notice">{{ notice }}</p>
     <AdminMetricStrip :items="metrics" />
     <p v-if="report && !report.analytics_version" class="note">
@@ -110,7 +110,7 @@
             :key="item.code"
             :value="item.code"
           >
-            {{ item.name }}
+            {{ crbDisplayText(item.name) }}
           </option>
         </select></label
       >
@@ -130,8 +130,8 @@
       >
         <div class="card-title">
           <div>
-            <h2>{{ item.name }}</h2>
-            <small>{{ item.code }} · {{ item.model_count }} 个模型</small>
+            <h2>{{ crbDisplayText(item.name) }}</h2>
+            <small>{{ crbDisplayText(item.code) }} · {{ item.model_count }} 个模型</small>
           </div>
           <span
             class="badge"
@@ -209,7 +209,7 @@
           }}
         </p>
         <p v-if="item.last_alert_error" class="error">
-          {{ item.last_alert_error }}，下一轮自动重试。
+          {{ crbDisplayText(item.last_alert_error) }}，下一轮自动重试。
         </p>
         <div class="actions">
           <button
@@ -268,9 +268,9 @@
               :key="`${model.provider_code}:${model.model_code}`"
             >
               <td>
-                {{ model.model_name }}<small>{{ model.model_code }}</small
+                {{ crbDisplayText(model.model_name) }}<small>{{ crbDisplayText(model.model_code) }}</small
                 ><small
-                  >{{ providerName(model.provider_code) }} ·
+                  >{{ crbDisplayText(providerName(model.provider_code)) }} ·
                   {{
                     model.in_catalog
                       ? model.status === 1
@@ -355,7 +355,7 @@
     </section>
     <section v-if="selected && detailsOpen" class="admin-panel details">
       <header class="card-title">
-        <h2>{{ selected.name }} · 消耗明细</h2>
+        <h2>{{ crbDisplayText(selected.name) }} · 消耗明细</h2>
         <button class="ghost-btn" @click="detailsOpen = false">关闭</button>
       </header>
       <p class="note">
@@ -378,7 +378,7 @@
           <tbody>
             <tr v-for="model in details.models" :key="model.model_code">
               <td>
-                {{ model.model_name }}<small>{{ model.model_code }}</small>
+                {{ crbDisplayText(model.model_name) }}<small>{{ crbDisplayText(model.model_code) }}</small>
               </td>
               <td>{{ model.call_count }}</td>
               <td>{{ money(model.total_cost_cny) }}</td>
@@ -422,7 +422,7 @@
                 }}<small>{{ call.task_id }}</small>
               </td>
               <td>
-                {{ call.model_code
+                {{ crbDisplayText(call.model_code)
                 }}<small>{{
                   call.provider_request_id || "未返回请求编号"
                 }}</small>
@@ -511,7 +511,7 @@
           aria-modal="true"
           :aria-label="formTitle"
         >
-          <h2>{{ selected.name }} · {{ formTitle }}</h2>
+          <h2>{{ crbDisplayText(selected.name) }} · {{ formTitle }}</h2>
           <form @submit.prevent="submit">
             <template v-if="mode === 'settings'"
               ><label
@@ -577,7 +577,7 @@
                 maxlength="300"
                 placeholder="充值凭证或调整原因"
             /></label>
-            <p v-if="formError" role="alert" class="error">{{ formError }}</p>
+            <p v-if="formError" role="alert" class="error">{{ crbDisplayText(formError) }}</p>
             <div class="actions">
               <button class="primary-btn" :disabled="busy" type="submit">
                 {{ busy ? "保存中…" : "保存" }}</button
@@ -598,6 +598,7 @@
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText, crbSearchTerm } from "@hidata/frontend-sdk/model-display";
 import { computed, onMounted, ref, watch } from "vue";
 import { usePageRefresh } from "../../composables/usePageRefresh";
 import AdminMetricStrip from "../../components/AdminMetricStrip.vue";
@@ -761,8 +762,9 @@ const barHeight = (value: string) => {
   );
   return maximum ? (Number(value) / maximum) * 100 : 0;
 };
+const searchTerm = computed(() => crbSearchTerm(search.value.trim()).toLowerCase());
 const matches = (...values: string[]) =>
-  values.join(" ").toLowerCase().includes(search.value.trim().toLowerCase());
+  values.join(" ").toLowerCase().includes(searchTerm.value);
 const filteredModels = computed(() =>
   (report.value?.models || []).filter(
     (model) =>

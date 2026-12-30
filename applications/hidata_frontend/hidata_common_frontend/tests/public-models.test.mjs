@@ -34,3 +34,11 @@ test('search handles model names, codes, case and common version separators', ()
   assert.deepEqual(searchModels(entries, ''), entries)
   assert.deepEqual(searchModels(entries, 'unknown'), [])
 })
+
+test('search accepts visible CRB labels and preserves codes for joining the price table', () => {
+  const wan = { code: 'redbearhub-happywan', name: 'HappyWan', model_type: 'video' }
+  for (const query of ['aicrb', 'www.aicrb.com · happywan', 'redbearhub-happywan']) {
+    assert.deepEqual(searchModels([...entries, wan], query), [wan])
+    assert.equal(wan.code, 'redbearhub-happywan')
+  }
+})

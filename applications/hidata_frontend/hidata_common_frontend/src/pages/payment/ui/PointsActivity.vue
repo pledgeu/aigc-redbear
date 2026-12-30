@@ -53,10 +53,10 @@
         <tbody>
           <tr v-for="item in tasks" :key="item.number">
             <td data-label="任务 / 编号">
-              <strong class="points-task-title">{{ item.title }}</strong
+              <strong class="points-task-title">{{ crbDisplayText(item.title) }}</strong
               ><small>{{ item.number }}</small>
             </td>
-            <td data-label="模型">{{ item.model_name }}</td>
+            <td data-label="模型">{{ crbDisplayText(item.model_name) }}</td>
             <td data-label="实际消耗">
               <strong>{{ item.costLabel }}</strong>
               <small v-if="item.quoteLabel">{{ item.quoteLabel }}</small>
@@ -135,6 +135,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import { crbDisplayText } from "@hidata/frontend-sdk/model-display";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { dateLabel, paymentRequest } from "@/entities/payment/payment-api";
 import { displayTask, taskNumber, transactionLabel, type Task, type Transaction } from "@/entities/payment/points-display";

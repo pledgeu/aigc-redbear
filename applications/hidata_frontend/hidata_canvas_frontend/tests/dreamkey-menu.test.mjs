@@ -63,6 +63,21 @@ test('Canvas filters before search and paging, with RedBear Hub first even on ol
   }
 })
 
+test('a CRB code copied from the price list finds the named canvas option', () => {
+  const route = 'redbearhub-happyhorse-1.1-i2v'
+  const label = 'HappyHorse 1.1 图生视频'
+  const menu = createCanvasModelMenu({
+    choices: () => [route, 'other'],
+    display: value => value === route ? label : value,
+    badges: () => [], disabledReason: () => '', close: () => {}
+  })
+  for (const query of ['www.aicrb.com · happyhorse-1.1-i2v', route, label]) {
+    menu.modelSearchQuery.value = query
+    assert.deepEqual(menu.visiblePromptModelOptions.value.map(item => item.value), [route])
+    assert.equal(menu.visiblePromptModelOptions.value[0].label, label)
+  }
+})
+
 test('Canvas uses model codes for story and picker entries without adding missing options', () => {
   const rows = [...kept, ...hidden, hispeed].map(code => ({ code, name: 'same display label' }))
   assert.deepEqual(canvasVideoChoices(rows, row => row.code), [rows.at(-1), ...rows.slice(0, kept.length)])

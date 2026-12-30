@@ -83,7 +83,7 @@
         <strong>向用户 #{{ allocateUser }} 分配积分</strong><input v-model.number="allocation.amount" type="number" min="1" required placeholder="积分数量"><select v-model.number="allocation.validity_days"><option :value="30">30天有效</option><option :value="90">90天有效</option><option :value="365">1年有效</option></select><input v-model.trim="allocation.reason" maxlength="200" placeholder="分配原因（可选）"><button :disabled="loading">确认分配</button><button type="button" @click="allocateUser = 0">取消</button>
       </form>
       <p v-if="actionMessage" role="status">{{ actionMessage }}</p>
-      <section v-if="usageUser" class="usage-panel"><h3>用户 #{{ usageUser }} 使用积分流水</h3><table><thead><tr><th>时间</th><th>任务</th><th>模型</th><th>消耗</th><th>状态</th></tr></thead><tbody><tr v-for="item in usageItems" :key="item.task_id"><td>{{ item.created_at }}</td><td>{{ item.title }}</td><td>{{ item.model_name }}</td><td>{{ item.cost_point }}</td><td>{{ item.status }}</td></tr></tbody></table></section>
+      <section v-if="usageUser" class="usage-panel"><h3>用户 #{{ usageUser }} 使用积分流水</h3><table><thead><tr><th>时间</th><th>任务</th><th>模型</th><th>消耗</th><th>状态</th></tr></thead><tbody><tr v-for="item in usageItems" :key="item.task_id"><td>{{ item.created_at }}</td><td>{{ crbDisplayText(item.title) }}</td><td>{{ crbDisplayText(item.model_name) }}</td><td>{{ item.cost_point }}</td><td>{{ item.status }}</td></tr></tbody></table></section>
       <p v-if="!rows.length && !loading">暂无符合条件的数据</p>
       <footer>
         <button :disabled="loading || offset === 0" @click="page(-30)">
@@ -127,6 +127,7 @@
   </main>
 </template>
 <script setup lang="ts">
+import { crbDisplayText } from "@hidata/frontend-sdk/model-display";
 import { computed, onMounted, ref } from "vue";
 import {
   channelApi,

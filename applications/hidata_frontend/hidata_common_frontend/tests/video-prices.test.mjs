@@ -65,6 +65,7 @@ test('render the comparison, filter by unit or resolution and reset an empty sel
   const { parse, compileScript } = await import('@vue/compiler-sfc')
   const { default: ts } = await import('typescript')
   const prices = await import('../src/pages/models/video-prices.ts')
+  const modelDisplay = await import('@hidata/frontend-sdk/model-display')
   const source = readFileSync(new URL('../src/pages/models/VideoPriceComparison.vue', import.meta.url), 'utf8')
   const { descriptor } = parse(source)
   const script = compileScript(descriptor, { id: 'video-prices', inlineTemplate: true }).content
@@ -72,7 +73,8 @@ test('render the comparison, filter by unit or resolution and reset an empty sel
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   })
   const exports = {}
-  new Function('require', 'exports', outputText)(key => ({ vue, './video-prices': prices })[key], exports)
+  const modules = { vue, './video-prices': prices, '@hidata/frontend-sdk/model-display': modelDisplay }
+  new Function('require', 'exports', outputText)(key => modules[key], exports)
   const app = vue.createApp(exports.default, {
     groups: groupVideoPrices(models, [tokens, seconds, other]), pointValue: '0.01',
   })
@@ -86,6 +88,9 @@ test('render the comparison, filter by unit or resolution and reset an empty sel
       await vue.nextTick()
     }
     assert.equal(tables().length, 2)
+    assert.doesNotMatch(document.body.textContent, /redbear\s*hub/i)
+    assert.equal(tables()[0].querySelector('code').textContent, 'www.aicrb.com · happywan')
+    assert.equal(tables()[1].querySelector('code').textContent, 'www.aicrb.com · seedance2.5')
     assert.match(document.body.textContent, /1 积分 = 0.01 元/)
     assert.match(tables()[0].querySelector('td.extra').textContent, /输入视频加价\s*0.234/)
     assert.match(tables()[1].textContent, /61.599999/)

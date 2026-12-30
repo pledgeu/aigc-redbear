@@ -17,8 +17,6 @@ export const historicalCanvasModelCodes: Record<string, string> = {
 }
 
 const historicalLabels: Record<string, string> = {
-  'redbearhub-seedance-2-5': 'RedBear Hub seedance2.5',
-  'hispeed-seedance-2-5': 'RedBear Hub seedance2.5',
   'token6688-seedance-2-5-promo': 'seedance2-5',
   'token6688-seedance-2-5-special': 'seedance2-5 次',
   'token6688-kling-v4': 'Kling 4-0',

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parse, compileScript } from "@vue/compiler-sfc";
 import ts from "typescript";
 import * as vue from "vue";
+import * as modelDisplay from "@hidata/frontend-sdk/model-display";
 
 // v-model checks the element's root type even with a custom renderer.
 globalThis.Document = class Document {};
@@ -19,6 +20,7 @@ function component(call, pricingApi) {
   const exports = {};
   new Function("require", "exports", code)((name) => {
     if (name === "vue") return vue;
+    if (name === "@hidata/frontend-sdk/model-display") return modelDisplay;
     if (name === "./api") return { call };
     if (name === "../../api/admin" && pricingApi) return pricingApi;
     throw new Error(name);
@@ -48,18 +50,22 @@ const flush = async () => { await Promise.resolve(); await vue.nextTick(); await
 
 test("confirmed and unpriced video rows stay read-only while legacy prices remain editable", async () => {
   const rows = [
-    { name: "HappyWan Prime", model_code: "happywan-prime", video_prices: [
+    { name: "HappyWan Prime", model_code: "redbearhub-happywan-prime", video_prices: [
       { unit: "second", resolution: "480p", text: "0.3465", image: "0.3465", video: "0.3465", input_video: "0.2079" },
     ] },
     { name: "Seedance", model_code: "seedance2.5", video_prices: [
       { unit: "million_tokens", resolution: "1080p", text: "61.599999", image: "61.599999", video: "36.8", input_video: null },
     ] },
     { name: "Unpriced", model_code: "seedance2.5-s", video_prices: [] },
-    { name: "Text", model_code: "qwen3.6-flash", sale: { multiplier: "1.25" }, revision: 9 },
+    { name: "RedBear Hub Text", model_code: "redbearhub-qwen3.6-flash", sale: { multiplier: "1.25" }, revision: 9 },
   ];
   const calls = [];
+  const queries = [];
   const page = component(null, {
-    fetchModulePricing: async () => ({ modules: { canvas: "画布" }, items: rows }),
+    fetchModulePricing: async (_module, keyword) => {
+      queries.push(keyword);
+      return { modules: { canvas: "画布" }, items: rows };
+    },
     saveModulePricing: async (...args) => calls.push(args),
   });
   const root = { children: [] };
@@ -67,10 +73,16 @@ test("confirmed and unpriced video rows stay read-only while legacy prices remai
   app.mount(root); await flush();
   try {
     assert.match(text(root), /1 元 = 100 积分换算，向上取整/);
-    assert.doesNotMatch(text(root), /实时询价/);
+    assert.doesNotMatch(text(root), /实时询价|redbear\s*hub/i);
+    assert.ok(text(root).includes("www.aicrb.com · happywan-prime"));
     assert.equal(text(root).match(/修改定价/g)?.length, 1);
     assert.match(text(root), /暂未定价/);
     const button = label => find(root, node => node.type === "button" && text(node) === label);
+    const search = find(root, node => node.props?.["aria-label"] === "搜索模型");
+    search.props["onUpdate:modelValue"]("www.aicrb.com · happywan-prime");
+    await flush();
+    button("查询").props.onClick(); await flush();
+    assert.equal(queries.at(-1), "redbearhub-happywan-prime");
     for (const expected of ["0.2079", "61.599999"]) {
       button("查看单价").props.onClick(); await flush();
       assert.ok(text(root).includes(expected));
@@ -79,9 +91,10 @@ test("confirmed and unpriced video rows stay read-only while legacy prices remai
     assert.equal(text(root).match(/输入视频加价（元 \/ 秒）/g)?.length, 1);
     assert.equal(calls.length, 0);
     button("修改定价").props.onClick(); await flush();
+    assert.doesNotMatch(text(root), /redbear\s*hub/i);
     find(root, node => node.type === "form").props.onSubmit({ preventDefault() {} });
     await flush();
-    assert.deepEqual(calls, [["canvas", "qwen3.6-flash", {
+    assert.deepEqual(calls, [["canvas", "redbearhub-qwen3.6-flash", {
       revision: 9, sale: { mode: "multiplier", multiplier: "1.25", unit_price_cny: null }, cost_config: null,
     }]]);
   } finally { app.unmount(); }

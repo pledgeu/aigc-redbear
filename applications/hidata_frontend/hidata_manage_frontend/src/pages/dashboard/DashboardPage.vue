@@ -135,7 +135,7 @@
               <tr v-for="call in recentCalls" :key="call.id">
                 <td class="task-code">#{{ call.id }}</td>
                 <td>{{ taskTypeLabel(call.task_type) }}</td>
-                <td class="model-cell">{{ call.model_code || '未记录' }}</td>
+                <td class="model-cell" :title="crbDisplayText(call.model_code)">{{ crbDisplayText(call.model_code) || '未记录' }}</td>
                 <td>{{ call.account }}</td>
                 <td><span class="status-pill" :class="call.status">{{ statusLabel(call.status) }}</span></td>
                 <td>{{ durationLabel(call.total_duration_seconds) }}</td>
@@ -169,10 +169,10 @@
           </div>
           <div class="provider-list">
             <button v-for="provider in providers.slice(0, 4)" :key="provider.code" type="button" @click="router.push('/ai/providers')">
-              <span class="provider-mark">{{ provider.name.slice(0, 1).toUpperCase() }}</span>
+              <span class="provider-mark">{{ crbDisplayText(provider.name).slice(0, 1).toUpperCase() }}</span>
               <span>
-                <strong>{{ provider.name }}</strong>
-                <small>{{ provider.code }}</small>
+                <strong>{{ crbDisplayText(provider.name) }}</strong>
+                <small>{{ crbDisplayText(provider.code) }}</small>
               </span>
               <em :class="{ offline: !provider.enabled }">{{ provider.enabled ? '正常' : '已停用' }}</em>
             </button>
@@ -197,6 +197,7 @@
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText } from '@hidata/frontend-sdk/model-display'
 import { computed, onMounted, ref, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import {

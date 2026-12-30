@@ -505,7 +505,7 @@ export async function fetchAdminProviders(params: PageParams): Promise<Paged<Adm
 export async function syncRedBearHubModels(): Promise<{ count: number }> {
   return unwrap<{ count: number }>(
     await adminFetch(listUrl('/aiproviders/redbearhub/sync'), { method: 'POST' }),
-    'RedBear Hub 模型同步失败',
+    'www.aicrb.com 模型同步失败',
   )
 }
 

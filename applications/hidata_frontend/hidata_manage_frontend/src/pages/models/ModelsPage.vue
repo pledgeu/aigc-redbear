@@ -1,11 +1,11 @@
 <template>
   <section>
     <header class="page-header">
-      <div><p class="eyebrow">AI 服务</p><h1>模型管理</h1><p class="page-description">管理从 RedBear Hub 同步的模型，设置调用状态和用户可见性。</p></div>
+      <div><p class="eyebrow">AI 服务</p><h1>模型管理</h1><p class="page-description">管理从 www.aicrb.com 同步的模型，设置调用状态和用户可见性。</p></div>
       <div class="model-actions">
         <router-link class="ghost-btn" to="/biz/pricing">模型定价</router-link>
         <button type="button" class="primary-btn" :disabled="syncing || loading" @click="syncCatalog">
-          {{ syncing ? '正在同步…' : '同步 RedBear Hub 模型' }}
+          {{ syncing ? '正在同步…' : '同步 www.aicrb.com 模型' }}
         </button>
       </div>
     </header>
@@ -15,26 +15,26 @@
       <table v-if="rows.length && !notFound" class="admin-table" :aria-busy="loading">
         <thead><tr><th>模型编码</th><th>名称</th><th>服务商</th><th>类型 / 输出</th><th>调用状态</th><th>前端显示</th><th>可用范围</th><th>操作</th></tr></thead>
         <tbody><tr v-for="model in rows" :key="model.code">
-          <td class="cell">{{ model.code }}</td><td class="cell">{{ model.name }}</td><td class="cell">{{ model.provider_code }}</td><td class="cell">{{ model.typeLabel }}</td>
+          <td class="cell">{{ crbDisplayText(model.code) }}</td><td class="cell">{{ crbDisplayText(model.name) }}</td><td class="cell">{{ crbDisplayText(model.provider_code) }}</td><td class="cell">{{ model.typeLabel }}</td>
           <td><span class="badge" :class="model.enabled ? 'badge--enabled' : 'badge--neutral'">{{ model.enabled ? '启用' : '禁用' }}</span></td>
           <td><span class="badge" :class="model.is_hidden ? 'badge--neutral' : 'badge--enabled'">{{ model.is_hidden ? '已隐藏' : '显示' }}</span></td>
           <td class="cell model-access-summary">{{ accessSummary(model) }}</td>
           <td class="admin-row-actions"><button class="ghost-btn" type="button" @click="onAccess(model)">用户可见性</button><button class="ghost-btn" type="button" :disabled="busyModels.has(model.code)" @click="onVisibility(model)">{{ model.is_hidden ? '显示' : '隐藏' }}</button><button class="ghost-btn" type="button" :disabled="busyModels.has(model.code)" @click="onToggle(model)">{{ model.enabled ? '禁用' : '启用' }}</button></td>
         </tr></tbody>
       </table>
-      <AdminState v-else :loading="loading" :not-found="notFound" :error="error" />
+      <AdminState v-else :loading="loading" :not-found="notFound" :error="crbDisplayText(error)" />
     </div>
     <div v-if="rows.length && !notFound && totalPages > 1" class="pagination-bar">
       <button :disabled="page <= 1 || loading" @click="changePage(page - 1)">上一页</button>
       <span>第 {{ page }} / {{ totalPages }} 页 · 共 {{ total }} 个模型</span>
       <button :disabled="page >= totalPages || loading" @click="changePage(page + 1)">下一页</button>
     </div>
-    <Transition name="toast"><div v-if="toast" class="admin-toast" :class="toast.kind === 'warn' ? 'is-warn' : 'is-info'"><span>{{ toast.text }}</span></div></Transition>
+    <Transition name="toast"><div v-if="toast" class="admin-toast" :class="toast.kind === 'warn' ? 'is-warn' : 'is-info'"><span>{{ crbDisplayText(toast.text) }}</span></div></Transition>
 
     <div v-if="accessOpen" class="admin-modal-mask" @click.self="closeAccess">
       <form class="admin-modal admin-modal--wide" @submit.prevent="submitAccess">
         <div class="admin-modal-head">
-          <div><p class="eyebrow">模型权限</p><h3>用户可见性</h3><p>{{ accessTarget?.name }} · {{ accessTarget?.code }}</p></div>
+          <div><p class="eyebrow">模型权限</p><h3>用户可见性</h3><p>{{ crbDisplayText(accessTarget?.name) }} · {{ crbDisplayText(accessTarget?.code) }}</p></div>
           <button class="modal-close" type="button" aria-label="关闭" @click="closeAccess">×</button>
         </div>
         <div class="choice-chips model-access-mode">
@@ -56,7 +56,7 @@
           </div>
           <small class="model-access-count">已选择 {{ selectedUserIds.length }} 位用户；{{ accessMode === 'hidden' ? '所选用户不会看到也无法调用该模型，其他用户可用。' : '未被选择的用户不会看到也无法调用该模型。' }}</small>
         </template>
-        <p v-if="accessError" class="admin-form-error">{{ accessError }}</p>
+        <p v-if="accessError" class="admin-form-error">{{ crbDisplayText(accessError) }}</p>
         <div class="admin-modal-actions"><button class="ghost-btn" type="button" :disabled="accessSaving" @click="closeAccess">取消</button><button class="primary-btn" type="submit" :disabled="accessSaving">{{ accessSaving ? '保存中…' : '保存权限' }}</button></div>
       </form>
     </div>
@@ -64,6 +64,7 @@
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText, crbSearchTerm } from '@hidata/frontend-sdk/model-display'
 import { computed, reactive, ref } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import AdminState from '../../components/AdminState.vue'
@@ -82,7 +83,7 @@ const {
   error,
   search,
   changePage,
-} = useAdminList((params) => fetchAdminModels(params), 50)
+} = useAdminList((params) => fetchAdminModels({ ...params, keyword: crbSearchTerm(params.keyword) }), 50)
 const { toast, show } = useAdminToast()
 const syncing = ref(false)
 async function syncCatalog() {
@@ -90,11 +91,11 @@ async function syncCatalog() {
   syncing.value = true
   try {
     const { count } = await syncRedBearHubModels()
-    show('info', `同步完成，当前已启用 ${count} 个 RedBear Hub 模型`)
+    show('info', `同步完成，当前已启用 ${count} 个 www.aicrb.com 模型`)
     keyword.value = ''
     search()
   } catch (err) {
-    show('warn', err instanceof Error ? err.message : 'RedBear Hub 模型同步失败')
+    show('warn', err instanceof Error ? err.message : 'www.aicrb.com 模型同步失败')
   } finally {
     syncing.value = false
   }

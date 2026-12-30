@@ -14,7 +14,7 @@
       </div>
     </div>
     <p class="description">
-      单价以人民币计。每个任务合计生成费和素材费，折算积分后向上取整{{ pointValue ? `（1 积分 = ${pointValue} 元）` : '' }}。
+      视频单价以 www.aicrb.com 的人民币终端价为准。每个任务合计生成费和素材费，折算积分后向上取整{{ pointValue ? `（1 积分 = ${pointValue} 元）` : '' }}。
       有视频素材时请查看“视频生视频”一栏。“—” 表示该项未单列价格。
     </p>
 
@@ -34,8 +34,8 @@
         <tbody v-for="{ model, rates } in section.groups" :key="model.code">
           <tr v-for="(price, index) in rates" :key="price.resolution">
             <th v-if="index === 0" scope="rowgroup" class="name" :rowspan="rates.length" translate="no">
-              {{ model.name }}
-              <code>{{ model.code }}</code>
+              {{ crbDisplayText(model.name) }}
+              <code>{{ crbDisplayText(model.code) }}</code>
             </th>
             <th scope="row" class="resolution" translate="no">{{ price.resolution }}</th>
             <td v-for="column in section.columns" :key="column.key"
@@ -54,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText } from '@hidata/frontend-sdk/model-display'
 import { computed, ref } from 'vue'
 import { resolutions, type VideoPriceGroup } from './video-prices'
 

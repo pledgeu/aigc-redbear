@@ -1,4 +1,5 @@
 import { isHubSeedance25 } from '../../../shared/lib/hub-model.ts'
+import { crbDisplayText } from '@hidata/frontend-sdk/model-display'
 import { computed, ref, watch } from 'vue'
 import type { VNode } from 'vue'
 import { isSeedance25OmniModel } from './generation-catalog.ts'
@@ -50,7 +51,7 @@ export function createCanvasModelMenu(options: {
   const catalog = computed(() => options.choices().map(value => {
     const label = options.display(value)
     const badges = options.badges(value)
-    return { value, label, badges, key: [label, value, ...badges].map(modelSearchKey) }
+    return { value, label, badges, key: [label, value, crbDisplayText(value), ...badges].map(modelSearchKey) }
   }))
   const promptModelOptions = computed(() => {
     const query = modelSearchKey(modelSearchQuery.value)

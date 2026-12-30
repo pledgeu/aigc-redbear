@@ -1,3 +1,5 @@
+import { crbDisplayText } from '@hidata/frontend-sdk/model-display'
+
 export type PublicModel = { code: string; name: string; model_type: string }
 
 export async function fetchPublicModels(): Promise<PublicModel[]> {
@@ -14,9 +16,11 @@ export async function fetchPublicModels(): Promise<PublicModel[]> {
   return items
 }
 
-const normalize = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[\s_.-]+/g, '')
+const normalize = (value: string) => value.normalize('NFKC').toLowerCase().replace(/[\s_.·-]+/g, '')
 
 export function searchModels(models: PublicModel[], query: string) {
   const term = normalize(query)
-  return term ? models.filter(model => normalize(model.name).includes(term) || normalize(model.code).includes(term)) : models
+  if (!term) return models
+  return models.filter(model => [model.name, model.code].some(value =>
+    normalize(value).includes(term) || normalize(crbDisplayText(value)).includes(term)))
 }

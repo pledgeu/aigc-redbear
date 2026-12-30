@@ -82,7 +82,7 @@
             <td>#{{ item.id }}</td>
             <td class="cell">{{ item.account }}</td>
             <td class="cell">{{ item.task_type }}</td>
-            <td class="cell">{{ item.model || '未记录' }}</td>
+            <td class="cell">{{ crbDisplayText(item.model) || '未记录' }}</td>
             <td>
               <span class="badge" :class="statusBadge(item.status)">{{ statusLabel(item.status) }}</span>
             </td>
@@ -104,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText, crbSearchTerm } from '@hidata/frontend-sdk/model-display'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Refresh, Search } from '@element-plus/icons-vue'
@@ -165,7 +166,7 @@ const {
   error,
   search,
   changePage,
-} = useAdminList((params) => fetchContentOfType(type.value, params))
+} = useAdminList((params) => fetchContentOfType(type.value, { ...params, keyword: crbSearchTerm(params.keyword) }))
 
 const pageMetrics = computed(() => [
   { label: `${typeLabel.value}内容`, value: total.value.toLocaleString(), hint: '当前分类任务总数', tone: 'blue' as const },

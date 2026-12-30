@@ -3,13 +3,13 @@
     <header class="page-header"><div><p class="eyebrow">财务中心</p><h1>模型定价</h1><p class="page-description">查看视频终端价格或调整其他模型的售价。已提交任务保留原报价。</p></div><button class="ghost-btn" :disabled="loading" @click="load">刷新</button></header>
     <div class="pricing-note">视频终端价只读。按秒或按百万 Token 计费，输入视频加价按输入总秒数计算。每笔任务先合计费用，再按 1 元 = 100 积分换算，向上取整。</div>
     <div class="admin-toolbar"><select v-model="module" aria-label="选择定价模块" @change="load"><option v-for="(label, key) in modules" :key="key" :value="key">{{ label }}</option></select><input v-model="keyword" placeholder="搜索模型名称或编码" aria-label="搜索模型" /><button class="ghost-btn" @click="load">查询</button></div>
-    <p v-if="error" class="admin-form-error" role="alert">{{ error }}</p><p v-if="notice" role="status">{{ notice }}</p>
+    <p v-if="error" class="admin-form-error" role="alert">{{ crbDisplayText(error) }}</p><p v-if="notice" role="status">{{ notice }}</p>
     <div class="admin-panel pricing-table">
       <p v-if="loading">正在读取最新价格…</p>
       <table v-else class="admin-table"><thead><tr><th>模型</th><th>价格来源</th><th>计价规则</th><th>操作</th></tr></thead><tbody>
         <template v-for="row in rows" :key="row.model_code">
           <tr>
-            <td><strong>{{ row.name }}</strong><small>{{ row.model_code }} · {{ row.media_type }}</small></td>
+            <td><strong>{{ crbDisplayText(row.name) }}</strong><small>{{ crbDisplayText(row.model_code) }} · {{ row.media_type }}</small></td>
             <template v-if="Array.isArray(row.video_prices)">
               <td><span class="badge badge--neutral">视频终端价表</span></td>
               <td>
@@ -28,7 +28,7 @@
             </template>
             <template v-else>
               <td><span class="badge badge--neutral">{{ row.cost_basis }}</span><small>{{ row.cost_source }}</small></td>
-              <td>成本 × {{ row.sale?.multiplier ?? 1 }}<small v-if="row.error">{{ row.error }}</small></td>
+              <td>成本 × {{ row.sale?.multiplier ?? 1 }}<small v-if="row.error">{{ crbDisplayText(row.error) }}</small></td>
               <td><button class="ghost-btn" @click="edit(row)">修改定价</button></td>
             </template>
           </tr>
@@ -56,17 +56,18 @@
       </tbody></table>
     </div>
     <div v-if="selected" class="admin-modal-mask" @click.self="close"><form class="admin-modal admin-modal--wide" role="dialog" aria-modal="true" aria-label="修改模型定价" @submit.prevent="save">
-      <div class="admin-modal-head"><div><p class="eyebrow">{{ modules[module] }}</p><h3>{{ selected.name }}</h3><p>售价可独立于供应商成本调整，历史任务费用保持不变。</p></div><button type="button" class="modal-close" :disabled="saving" @click="close">×</button></div>
+      <div class="admin-modal-head"><div><p class="eyebrow">{{ modules[module] }}</p><h3>{{ crbDisplayText(selected.name) }}</h3><p>售价可独立于供应商成本调整，历史任务费用保持不变。</p></div><button type="button" class="modal-close" :disabled="saving" @click="close">×</button></div>
       <div class="admin-form-grid">
         <label class="admin-field">成本倍数
           <input v-model="multiplier" required type="number" min="0.0001" max="1000" step="any" />
         </label>
       </div>
-      <p v-if="saveError" class="admin-form-error" role="alert">{{ saveError }}</p><div class="admin-modal-actions"><button type="button" class="ghost-btn" :disabled="saving" @click="close">取消</button><button class="primary-btn" :disabled="saving">{{ saving ? '保存中…' : '保存并立即生效' }}</button></div>
+      <p v-if="saveError" class="admin-form-error" role="alert">{{ crbDisplayText(saveError) }}</p><div class="admin-modal-actions"><button type="button" class="ghost-btn" :disabled="saving" @click="close">取消</button><button class="primary-btn" :disabled="saving">{{ saving ? '保存中…' : '保存并立即生效' }}</button></div>
     </form></div>
   </section>
 </template>
 <script setup lang="ts">
+import { crbDisplayText, crbSearchTerm } from '@hidata/frontend-sdk/model-display'
 import { onActivated, onMounted, ref } from 'vue'
 import { fetchModulePricing, saveModulePricing, type ModulePricingRow } from '../../api/admin'
 const modules = ref<Record<string, string>>({ canvas: '画布' })
@@ -80,7 +81,7 @@ function toggle(code: string) {
   else expanded.value.add(code)
 }
 let sequence = 0
-async function load() { const version = ++sequence; loading.value = true; error.value = ''; try { const data = await fetchModulePricing(module.value, keyword.value); if (version !== sequence) return; modules.value = data.modules; rows.value = data.items } catch (e) { if (version === sequence) { rows.value = []; error.value = e instanceof Error ? e.message : '价格读取失败' } } finally { if (version === sequence) loading.value = false } }
+async function load() { const version = ++sequence; loading.value = true; error.value = ''; try { const data = await fetchModulePricing(module.value, crbSearchTerm(keyword.value)); if (version !== sequence) return; modules.value = data.modules; rows.value = data.items } catch (e) { if (version === sequence) { rows.value = []; error.value = e instanceof Error ? e.message : '价格读取失败' } } finally { if (version === sequence) loading.value = false } }
 function edit(row: ModulePricingRow) {
   if (Array.isArray(row.video_prices)) return
   selected.value = row

@@ -48,7 +48,7 @@
           <tr v-for="call in rows" :key="call.id">
             <td>#{{ call.id }}</td>
             <td class="cell">{{ call.account }}</td>
-            <td class="cell">{{ call.model_code || '未记录' }}</td>
+            <td class="cell">{{ crbDisplayText(call.model_code) || '未记录' }}</td>
             <td>{{ call.task_type }}</td>
             <td>
               <span class="badge" :class="statusBadge(call.status)">{{ statusLabel(call.status) }}</span>
@@ -58,7 +58,7 @@
           </tr>
         </tbody>
       </table>
-      <AdminState v-else :loading="loading" :not-found="notFound" :error="error" />
+      <AdminState v-else :loading="loading" :not-found="notFound" :error="crbDisplayText(error)" />
     </div>
 
     <div v-if="totalPages > 1" class="pagination-bar">
@@ -69,13 +69,14 @@
 
     <Transition name="toast">
       <div v-if="toast" class="admin-toast" :class="toast.kind === 'warn' ? 'is-warn' : 'is-info'">
-        <span>{{ toast.text }}</span>
+        <span>{{ crbDisplayText(toast.text) }}</span>
       </div>
     </Transition>
   </section>
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText, crbSearchTerm } from '@hidata/frontend-sdk/model-display'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Refresh, Search } from '@element-plus/icons-vue'
@@ -104,7 +105,7 @@ const {
   error,
   search,
   changePage,
-} = useAdminList((params) => fetchAdminCalls(params, status.value))
+} = useAdminList((params) => fetchAdminCalls({ ...params, keyword: crbSearchTerm(params.keyword) }, status.value))
 
 keyword.value = String(route.query.keyword || '')
 let handledRoute = route.fullPath

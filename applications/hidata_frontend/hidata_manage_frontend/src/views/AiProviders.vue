@@ -4,7 +4,7 @@
       <div>
         <p class="eyebrow">AI 服务</p>
         <h1>服务商管理</h1>
-        <p class="page-description">在服务器环境变量中配置 RedBear Hub 密钥后，前往<router-link to="/ai/models">模型管理</router-link>同步可用模型。</p>
+        <p class="page-description">在服务器环境变量中配置 www.aicrb.com 密钥后，前往<router-link to="/ai/models">模型管理</router-link>同步可用模型。</p>
       </div>
     </header>
 
@@ -24,9 +24,9 @@
         </thead>
         <tbody>
           <tr v-for="provider in rows" :key="provider.code">
-            <td class="cell">{{ provider.code }}</td>
-            <td class="cell">{{ provider.name }}</td>
-            <td class="cell">{{ provider.provider_type }}</td>
+            <td class="cell">{{ crbDisplayText(provider.code) }}</td>
+            <td class="cell">{{ crbDisplayText(provider.name) }}</td>
+            <td class="cell">{{ crbDisplayText(provider.provider_type) }}</td>
             <td>
               <span class="badge" :class="provider.enabled ? 'badge--enabled' : 'badge--neutral'">
                 {{ provider.enabled ? '启用' : '禁用' }}
@@ -40,7 +40,7 @@
           </tr>
         </tbody>
       </table>
-      <AdminState v-else :loading="loading" :not-found="notFound" :error="error" />
+      <AdminState v-else :loading="loading" :not-found="notFound" :error="crbDisplayText(error)" />
     </div>
 
     <div v-if="rows.length && !notFound && totalPages > 1" class="pagination-bar">
@@ -51,13 +51,14 @@
 
     <Transition name="toast">
       <div v-if="toast" class="admin-toast" :class="toast.kind === 'warn' ? 'is-warn' : 'is-info'">
-        <span>{{ toast.text }}</span>
+        <span>{{ crbDisplayText(toast.text) }}</span>
       </div>
     </Transition>
   </section>
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText } from '@hidata/frontend-sdk/model-display'
 import { computed } from 'vue'
 import AdminState from '../components/AdminState.vue'
 import AdminMetricStrip from '../components/AdminMetricStrip.vue'

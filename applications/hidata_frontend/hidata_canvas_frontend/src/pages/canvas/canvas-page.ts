@@ -7003,7 +7003,7 @@ export default defineComponent({
       nodeQuote.invalidate()
       return quoteCreditCost(node)
     }
-    const nodeQuoteError = () => nodeQuote.state.value.error || '本次参数的服务端预计积分'
+    const nodeQuoteError = () => modelDisplayText(nodeQuote.state.value.error) || '本次参数的服务端预计积分'
     onBeforeUnmount(() => { window.clearTimeout(quoteTimer); nodeQuote.dispose() })
 
     const buildSaveWorkflowPayload = () => {

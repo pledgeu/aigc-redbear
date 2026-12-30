@@ -57,18 +57,20 @@ function setup({ model = code, audio = 0, image = 0, video = 0, mention = false,
   return { node, nodes, edges, mentions, resolver, picker, catalog, options: () => catalog.getNodeModelOptions(node), run }
 }
 
-test('RedBear Hub labels preserve legacy saved selections and cached model codes', () => {
-  const { node, catalog, picker, run } = setup({ model: hispeed })
-  const label = 'RedBear Hub seedance2.5'
-  for (const name of [label, 'Hi ' + label, 'HiSpeed seedance2.5', 'Hi Speed seedance2.5', 'Hi Seedance 2.5 · HiSpeed']) {
-    catalog.enabledModels.value[0].name = name
-    assert.equal(catalog.getModelDisplayName(hispeed), label)
-    assert.equal(picker.getNodeSelectedModelDisplayName(node), label)
-    assert.equal(run().videoModel, hispeed)
+test('CRB labels preserve current and legacy saved selections and submitted model codes', () => {
+  const label = 'www.aicrb.com · seedance2.5'
+  for (const model of [hispeed, 'redbearhub-seedance-2-5']) {
+    const { node, catalog, picker, run } = setup({ model })
+    for (const name of [label, 'RedBear Hub seedance2.5', 'Hi RedBear Hub seedance2.5', 'HiSpeed seedance2.5', 'Hi Speed seedance2.5', 'Hi Seedance 2.5 · HiSpeed']) {
+      catalog.enabledModels.value[0].name = name
+      assert.equal(catalog.getModelDisplayName(model), label)
+      assert.equal(picker.getNodeSelectedModelDisplayName(node), label)
+      assert.equal(run().videoModel, model)
+    }
+    catalog.enabledModels.value.shift()
+    assert.equal(catalog.getModelDisplayName(model), label)
+    assert.equal(picker.isNodeSelectedModelDisabled(node), true)
   }
-  catalog.enabledModels.value.shift()
-  assert.equal(catalog.getModelDisplayName(hispeed), label)
-  assert.equal(picker.isNodeSelectedModelDisabled(node), true)
 })
 
 test('HiSpeed and DreamKey preserve separate selections with image, video and audio references', () => {

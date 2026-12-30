@@ -101,7 +101,7 @@
                     <small>{{ task.account }}</small>
                   </span>
                 </span>
-                <span class="task-audit-model" :title="task.model || '未记录'">{{ task.model || '未记录' }}</span>
+                <span class="task-audit-model" :title="crbDisplayText(task.model) || '未记录'">{{ crbDisplayText(task.model) || '未记录' }}</span>
                 <span class="task-audit-state">
                   <em class="task-row-status" :class="task.status">{{ statusLabel(task.status) }}</em>
                   <small>{{ executionStageText(task) }}<template v-if="task.attempt_count"> · 第 {{ task.attempt_count }} 次</template></small>
@@ -164,7 +164,7 @@
                   <span class="execution-stage">{{ logStageText(entry.stage) }}</span>
                   <time>{{ entry.time || '时间未记录' }}</time>
                 </div>
-                <strong>{{ entry.message }}</strong>
+                <strong>{{ crbDisplayText(entry.message) }}</strong>
                 <details v-if="entry.detail">
                   <summary>查看本步骤数据</summary>
                   <pre>{{ formatJson(entry.detail) }}</pre>
@@ -212,8 +212,8 @@
             <div><dt>任务 ID</dt><dd>{{ selected.id }}</dd></div>
             <div><dt>任务号</dt><dd>{{ selected.task_no || '未记录' }}</dd></div>
             <div><dt>任务类型</dt><dd>{{ selected.task_type }}</dd></div>
-            <div><dt>使用模型</dt><dd>{{ selected.model || '未记录' }}</dd></div>
-            <div><dt>供应商</dt><dd>{{ selected.provider || '未记录' }}</dd></div>
+            <div><dt>使用模型</dt><dd>{{ crbDisplayText(selected.model) || '未记录' }}</dd></div>
+            <div><dt>供应商</dt><dd>{{ crbDisplayText(selected.provider) || '未记录' }}</dd></div>
             <div><dt>进度</dt><dd>{{ selected.progress ?? 0 }}%</dd></div>
             <div><dt>输出文件</dt><dd>{{ selected.output_count ?? 0 }} 个</dd></div>
             <div><dt>积分消耗</dt><dd>{{ selected.cost_point }}</dd></div>
@@ -296,7 +296,7 @@
 
           <div v-if="selected.status === 'failed'" class="detail-block error-block">
             <h3>失败根因</h3>
-            <p>{{ selected.root_error || '当前记录没有错误详情' }}</p>
+            <p>{{ crbDisplayText(selected.root_error) || '当前记录没有错误详情' }}</p>
             <p v-if="selected.failure_guidance">{{ selected.failure_guidance }}</p>
             <div v-if="selected.raw_error && selected.raw_error !== selected.root_error" class="provider-raw-error">
               <h3>{{ hasProviderError(selected) ? '供应商原始输出' : '平台原始错误' }}</h3>
@@ -311,6 +311,7 @@
 </template>
 
 <script setup lang="ts">
+import { crbDisplayText, crbSearchTerm } from '@hidata/frontend-sdk/model-display'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowRight, Picture, Refresh, Search, User, VideoCamera, VideoPlay } from '@element-plus/icons-vue'
 import { adminFetch } from '../services/adminAuth'
@@ -486,7 +487,7 @@ async function fetchLogs() {
   try {
     const params = new URLSearchParams({
       status: status.value,
-      keyword: keyword.value,
+      keyword: crbSearchTerm(keyword.value),
       limit: String(pageSize),
       offset: String((page.value - 1) * pageSize),
     })
@@ -516,7 +517,7 @@ async function fetchUsers() {
 
 async function fetchSummary() {
   try {
-    const params = new URLSearchParams({ keyword: keyword.value })
+    const params = new URLSearchParams({ keyword: crbSearchTerm(keyword.value) })
     if (selectedUserId.value) params.set('user_id', selectedUserId.value)
     const response = await adminFetch(`/api/admin/logs/summary?${params.toString()}`)
     responseSummary.value = await unwrap<SummaryResponse>(response, '任务汇总加载失败')
