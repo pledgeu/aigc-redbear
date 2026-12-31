@@ -124,7 +124,9 @@ admin-aigc.redbearai.com {
 
 ### Jeepay 统一支付
 
-主站支持支付宝扫码 `ALI_QR` 和微信扫码 `WX_NATIVE`。仅开放标准积分充值，1 元兑换 100 积分，沿用两年有效期。该入口不使用会员套餐、优惠券、加赠或邀请返佣。模型调用权限独立于支付权限。
+主站使用支付宝电脑网站支付 `ALI_PC` 和微信扫码 `WX_NATIVE`，生产配置为 `JEEPAY_WAY_CODES=ALI_PC,WX_NATIVE`。支付宝收银台在新标签页打开，微信二维码在本站展示。仅开放标准积分充值，1 元兑换 100 积分，沿用两年有效期。该入口不使用会员套餐、优惠券、加赠或邀请返佣。模型调用权限独立于支付权限。
+
+支付宝按商户应用已开通的方式下单。优先使用 `ALI_PC`，保留旧版 `ALI_QR` 流水的验签和核对，不会在失败时自动切换通道重试。网站支付请求指定 `payUrl`，网关也可能以 `payurl` 返回。验签通过后仅接收受信任的 HTTPS 收银台链接。回跳地址为 `/payment/result?payment_no=本站支付流水号`，回跳参数只用于查找本人订单，到账仍须核验网关结果。
 
 1. 从同一个 Jeepay 商户应用取得商户号 `JEEPAY_MCH_NO`、应用 ID `JEEPAY_APP_ID` 和应用签名密钥 `JEEPAY_APP_SECRET`。首次配置时在服务目录执行 `test -e private/jeepay.env || install -m 600 source/deploy/env/jeepay.env.example private/jeepay.env`。按[配置示例](deploy/env/jeepay.env.example)填写，网关地址填 HTTPS 根地址。只允许 common 读取该文件。支付宝和微信的渠道证书由网关管理。
 2. 确认 `PAYMENT_PUBLIC_BASE_URL` 指向主站，通知地址为 `https://aigc.redbearai.com/api/orders/payments/notify/jeepay`。保持直连、模拟和沙箱开关关闭。配置齐全并准备联调后再设置 `JEEPAY_ENABLED=true`，运行 `docker compose up -d --no-deps --force-recreate common`。主站和画布需要使用 `VITE_PAYMENTS_ENABLED=true` 重新构建才能显示入口。通过 `GET /api/orders/payments/channels` 核对可用渠道。

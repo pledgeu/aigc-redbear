@@ -1,5 +1,11 @@
 import type { Settlement } from "@/entities/payment/payment-api";
 
+/** Gateway return parameters locate a payment. Only the authenticated API reports settlement. */
+export function returnPaymentNo(query: Record<string, unknown>) {
+  const raw = query.payment_no ?? query.mchOrderNo ?? query.out_trade_no;
+  return typeof raw === "string" && /^PY[A-Za-z0-9]{1,62}$/.test(raw) ? raw : "";
+}
+
 export function paymentViewState(
   result: Settlement | null,
   payment?: { status: string },
@@ -26,7 +32,7 @@ export function paymentViewState(
       title: "支付成功，权益已确认",
       description:
         result.credited_points > 0
-          ? `本次已到账 ${result.credited_points.toLocaleString("zh-CN")} 积分，可以开始创作了。`
+          ? `本次已到账 ${result.credited_points.toLocaleString("zh-CN")} 积分，可在积分流水中查看。`
           : "支付已确认，请在账户中查看权益及发放时间。",
     };
   // A successful payment can still be awaiting credit, even on an expired order.

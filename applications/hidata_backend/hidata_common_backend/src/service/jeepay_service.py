@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from ..model.billing_model import Order, Payment
-from ..provider.payment.jeepay import JeepayClient, JeepayConfig, JeepayError, JeepaySignatureRejected
+from ..provider.payment.jeepay import JeepayClient, JeepayConfig, JeepayError, JeepayOrderRejected
 from ..schema.orders_schema import PaymentInitiateResponseSchema
 from ..schema.payment_schema import PaymentSuccessNotificationSchema
 from ..utils.exception import BusinessException
@@ -14,13 +14,13 @@ from .orders_service import OrdersService
 from .payment_service import PaymentService
 from .points_center_service import PointsCenterService
 
-WAYS = {"alipay": "ALI_QR", "wechat_pay": "WX_NATIVE"}
+WAYS = {"alipay": ("ALI_PC", "ALI_QR"), "wechat_pay": ("WX_NATIVE",)}
 
 
 def channels(config: JeepayConfig) -> list[str]:
     if not config.ready:
         return []
-    return [name for name, way in WAYS.items() if way in config.way_codes]
+    return [name for name, ways in WAYS.items() if any(way in config.way_codes for way in ways)]
 
 
 def _check_order(order: Order) -> None:
@@ -39,7 +39,7 @@ def _check_payment(payment: Payment, order: Order, config: JeepayConfig) -> None
             or payment.amount != order.amount or payment.currency != order.currency
             or meta.get("gateway") != "jeepay" or meta.get("mch_no") != config.mch_no
             or meta.get("app_id") != config.app_id or payment.channel not in channels(config)
-            or meta.get("way_code") != WAYS[payment.channel]):
+            or meta.get("way_code") not in WAYS[payment.channel]):
         raise BusinessException("支付记录与订单或商户不匹配", 409)
 
 
@@ -53,6 +53,8 @@ def _response(payment):
 def initiate(config, user_id, order_no, channel, client_ip):
     if channel not in channels(config):
         raise BusinessException("该支付方式暂未开放", 422)
+    # Pick one method for a new order. A retry always reuses its original payment.
+    way = next(code for code in WAYS[channel] if code in config.way_codes)
     OrdersService._validate_active_user(user_id)
     # Commit the local number before making a billable request. A callback can arrive first.
     with transaction.atomic():
@@ -75,16 +77,16 @@ def initiate(config, user_id, order_no, channel, client_ip):
         payment = Payment.objects.create(
             payment_no="PY" + secrets.token_hex(14).upper(), order=order, user_id=user_id,
             channel=channel, amount=order.amount, currency=order.currency, status="processing",
-            metadata={"gateway": "jeepay", "way_code": WAYS[channel], "mch_no": config.mch_no,
+            metadata={"gateway": "jeepay", "way_code": way, "mch_no": config.mch_no,
                       "app_id": config.app_id},
         )
     client = JeepayClient(config)
     try:
         result = client.create_order(
-            mch_order_no=payment.payment_no, way_code=WAYS[channel], amount=int(order.amount * 100),
+            mch_order_no=payment.payment_no, way_code=way, amount=int(order.amount * 100),
             subject="AIGC 积分充值", body=order.subject, expired_time=remaining, client_ip=client_ip,
         )
-    except JeepaySignatureRejected as exc:
+    except JeepayOrderRejected as exc:
         PaymentService._mark_payment_failed(payment.payment_no, exc.error_code, exc.message)
         payment.refresh_from_db()
         return _response(payment)
@@ -102,7 +104,10 @@ def initiate(config, user_id, order_no, channel, client_ip):
             current.third_party_trade_no = result["payOrderId"]
             state = result["orderState"]
             if state in (0, 1):
-                current.metadata["client_payload"] = {"type": "jeepay_qr", "code_url": result["payData"]}
+                current.metadata["client_payload"] = (
+                    {"type": "jeepay_redirect", "pay_url": result["payData"]} if way == "ALI_PC"
+                    else {"type": "jeepay_qr", "code_url": result["payData"]}
+                )
             elif state != 2:
                 current.status = "failed" if state == 3 else "closed"
             current.save(update_fields=["metadata", "third_party_trade_no", "status", "updated_at"])
@@ -132,7 +137,7 @@ def _apply(config, data):
     if not payment:
         raise BusinessException("支付记录不存在", 404)
     _check_payment(payment, payment.order, config)
-    if (data["amount"] != payment.amount * 100 or data["wayCode"] != WAYS[payment.channel]
+    if (data["amount"] != payment.amount * 100 or data["wayCode"] != payment.metadata["way_code"]
             or data["currency"] != "cny" or data["mchNo"] != config.mch_no or data["appId"] != config.app_id
             or (payment.third_party_trade_no and payment.third_party_trade_no != data["payOrderId"])):
         raise BusinessException("网关订单核对失败", 409)

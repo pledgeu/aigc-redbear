@@ -59,7 +59,7 @@
         v-if="result?.settlement_status === 'credited'"
         to="/home"
         class="wallet-primary"
-        >回到工作台创作 →</RouterLink
+        >返回工作台 →</RouterLink
       ><button
         v-else-if="result?.settlement_status !== 'refunded' && paymentNo"
         class="wallet-primary"
@@ -79,15 +79,9 @@ const theme = useHomeTheme();
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { paymentStatus, money, type Settlement } from "@/entities/payment/payment-api";
-import { paymentViewState } from "./payment-state";
+import { paymentViewState, returnPaymentNo } from "./payment-state";
 const route = useRoute();
-// Return parameters only locate a user-owned payment; they never prove payment.
-const paymentNo = computed(() => {
-  const raw = route.query.out_trade_no;
-  return typeof raw === "string" && /^PY[A-Za-z0-9]{1,62}$/.test(raw)
-    ? raw
-    : "";
-});
+const paymentNo = computed(() => returnPaymentNo(route.query));
 const result = ref<Settlement | null>(null);
 const viewState = computed(() => paymentViewState(result.value));
 const error = ref("");

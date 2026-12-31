@@ -147,6 +147,25 @@ def test_payment_status_reads_only_user_owned_ledger(mapper):
     mapper.payment_credit.assert_called_once_with(mapper.payment.return_value)
 
 
+@pytest.mark.parametrize("seconds, expected", [(-1, "expired"), (0, "expired"), (60, "pending")])
+def test_checkout_expiry_is_read_only_while_gateway_is_processing(mapper, monkeypatch, seconds, expected):
+    from datetime import UTC, datetime, timedelta
+
+    now = datetime.now(UTC)
+    monkeypatch.setattr(module.timezone, "now", lambda: now)
+    order = SimpleNamespace(order_no="OD1", status="pending", grant_points=100,
+                            expired_at=now + timedelta(seconds=seconds))
+    mapper.payment.return_value = SimpleNamespace(
+        payment_no="PY1", status="processing", amount="1.00", channel="alipay", order=order
+    )
+    mapper.payment_credit.return_value = (0, None)
+    result = module.PointsCenterService.payment_status(7, "PY1")
+    assert result["order_status"] == expected
+    assert result["payment_status"] == "processing"
+    assert result["credited_points"] == 0
+    assert order.status == "pending"
+
+
 @pytest.mark.parametrize(
     "offset,limit,keyword", [(-1, 20, ""), (0, 101, ""), (0, 20, "x" * 101)]
 )

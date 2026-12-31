@@ -1,4 +1,4 @@
-"""Jeepay v1 merchant API for QR checkout. Amounts are always integer fen."""
+"""Jeepay v1 merchant API for website and QR checkout. Amounts are integer fen."""
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 import hashlib
@@ -18,7 +18,11 @@ class JeepayError(PaymentClientError):
     """A sanitized error. Never include upstream messages, signatures or QR codes."""
 
 
-class JeepaySignatureRejected(JeepayError):
+class JeepayOrderRejected(JeepayError):
+    """The gateway explicitly rejected a request before creating a payment."""
+
+
+class JeepaySignatureRejected(JeepayOrderRejected):
     """The gateway explicitly refused to authenticate a new order request."""
 
     def __init__(self):
@@ -35,6 +39,25 @@ def _https_origin(value: str) -> bool:
         return bool(url.scheme == "https" and url.hostname and url.username is None
                     and url.port != 0 and not url.path and not url.query and not url.fragment
                     and not re.search(r"[\\\s?#]", value))
+    except ValueError:
+        return False
+
+
+def _trusted_pay_url(value: object, gateway: str) -> bool:
+    # Only pass a signed checkout URL to the browser, never HTML or arbitrary origins.
+    if (not isinstance(value, str) or not value.startswith("https://") or len(value) > 16384
+            or re.search(r"[\x00-\x20\x7f\\\s]", value)):
+        return False
+    try:
+        url = urlsplit(value)
+        origin = urlsplit(gateway)
+        if url.username is not None or not url.hostname or not url.netloc.isascii():
+            return False
+        if url.hostname == origin.hostname and url.port == origin.port:
+            return True
+        return url.port in (None, 443) and url.hostname in {
+            "openapi.alipay.com", "cashier.alipay.com", "excashier.alipay.com",
+        }
     except ValueError:
         return False
 
@@ -66,15 +89,19 @@ class JeepayConfig:
     def notify_url(self) -> str:
         return self.public_base_url + "/api/orders/payments/notify/jeepay"
 
+    def return_url(self, payment_no: str) -> str:
+        return self.public_base_url + "/payment/result?payment_no=" + _order_id(payment_no)
+
     @property
     def ready(self) -> bool:
         return bool(
             self.enabled and self.app_secret and self.way_codes
-            and set(self.way_codes) <= {"ALI_QR", "WX_NATIVE"}
+            and set(self.way_codes) <= {"ALI_PC", "ALI_QR", "WX_NATIVE"}
             and re.fullmatch(r"[A-Za-z0-9_-]{1,30}", self.mch_no)
             and re.fullmatch(r"[A-Za-z0-9_-]{1,24}", self.app_id)
             and _https_origin(self.base_url) and _https_origin(self.public_base_url)
             and len(self.notify_url) <= 128
+            and ("ALI_PC" not in self.way_codes or len(self.return_url("0" * 30)) <= 128)
         )
 
 
@@ -147,9 +174,12 @@ class JeepayClient:
         # 9999 also covers indeterminate server errors. Only an explicit pre-order
         # rejection without order data is terminal. A bad response signature is not.
         if (operation == "unifiedOrder" and isinstance(result, dict)
-                and result.get("code") == 9999 and result.get("msg") == "验签失败"
+                and type(result.get("code")) is int and result["code"] == 9999
                 and result.get("data") is None):
-            raise JeepaySignatureRejected()
+            if result.get("msg") == "验签失败":
+                raise JeepaySignatureRejected()
+            if result.get("msg") == "商户应用不支持该支付方式":
+                raise JeepayOrderRejected("当前支付方式不可用，请选择其他方式", "JEEPAY_WAY_UNAVAILABLE")
         if (not isinstance(result, dict) or type(result.get("code")) is not int
                 or result["code"] != 0 or not isinstance(result.get("data"), dict)):
             raise JeepayError("支付网关未确认请求")
@@ -169,6 +199,9 @@ class JeepayClient:
                 or expired_time < 1 or not 1 <= len(subject) <= 64 or not 1 <= len(body) <= 256):
             raise JeepayError("支付请求参数无效")
         optional = {}
+        website = way_code == "ALI_PC"
+        if website:
+            optional["returnUrl"] = self.config.return_url(mch_order_no)
         if client_ip:
             try:
                 optional["clientIp"] = str(IPv4Address(client_ip))
@@ -177,9 +210,10 @@ class JeepayClient:
         data = self._post(
             "unifiedOrder", mch_order_no, wayCode=way_code, amount=amount, currency="cny",
             subject=subject, body=body, expiredTime=expired_time, notifyUrl=self.config.notify_url,
-            channelExtra='{"payDataType":"codeUrl"}', **optional,
+            channelExtra='{"payDataType":"payUrl"}' if website else '{"payDataType":"codeUrl"}',
+            **optional,
         )
-        # Unified order normally returns only the two IDs, orderState and the QR data.
+        # Unified order normally returns only the two IDs, orderState and payment data.
         for key, expected in (("mchNo", self.config.mch_no), ("appId", self.config.app_id),
                               ("wayCode", way_code), ("amount", amount)):
             if key in data and str(data[key]) != str(expected):
@@ -188,16 +222,24 @@ class JeepayClient:
             raise JeepayError("支付币种不匹配")
         state = _integer(data.get("orderState"), 0, 6)
         if state in (0, 1):
-            qr = data.get("payData")
-            if (data.get("payDataType") != "codeUrl" or not isinstance(qr, str)
-                    or not re.fullmatch(r"(?:https://|weixin://)[^\s\\]{1,2048}", qr)):
+            payload = data.get("payData")
+            if website:
+                # The live gateway signs "payurl" while the API guide spells it "payUrl".
+                if (data.get("payDataType") not in ("payUrl", "payurl")
+                        or not _trusted_pay_url(payload, self.config.base_url)):
+                    raise JeepayError("支付宝收银台地址无效")
+            elif (data.get("payDataType") != "codeUrl" or not isinstance(payload, str)
+                    or not re.fullmatch(r"(?:https://|weixin://)[^\s\\]{1,2048}", payload)):
                 raise JeepayError("支付二维码无效")
         # Even state 2 here requires a signed query or notification before crediting.
         return {**data, "orderState": state}
 
     def _order_status(self, data: Mapping[str, object]) -> dict:
+        # Existing QR orders can still settle after moving to PC. The service also
+        # compares the exact way against the immutable local payment before crediting.
+        old_qr = data.get("wayCode") == "ALI_QR" and "ALI_PC" in self.config.way_codes
         if (data.get("mchNo") != self.config.mch_no or data.get("appId") != self.config.app_id
-                or data.get("wayCode") not in self.config.way_codes
+                or (data.get("wayCode") not in self.config.way_codes and not old_qr)
                 or str(data.get("currency")).lower() != "cny"):
             raise JeepayError("支付商户、渠道或币种不匹配")
         _order_id(data.get("mchOrderNo"))

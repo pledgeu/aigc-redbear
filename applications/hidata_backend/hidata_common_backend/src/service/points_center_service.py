@@ -1,5 +1,7 @@
 """Display balances after the locked membership accrual/expiry check; never settle payments."""
 
+from django.utils import timezone
+
 from applications.hidata_backend.hidata_common_backend.src.utils.billing_consumption import (
     displayed_cost_point,
 )
@@ -86,6 +88,10 @@ class PointsCenterService:
         if payment is None:
             raise BusinessException(message="支付记录不存在", status_code=404)
         order = payment.order
+        # Match the order list when gateway closure lags. A signed payment may still arrive.
+        display_status = order.status
+        if display_status == "pending" and order.expired_at and order.expired_at <= timezone.now():
+            display_status = "expired"
         credited, schedule = _mapper().payment_credit(payment)
         state = settlement_state(
             payment.status, order.status, credited, order.grant_points
@@ -99,7 +105,7 @@ class PointsCenterService:
             "payment_no": payment.payment_no,
             "order_no": order.order_no,
             "payment_status": payment.status,
-            "order_status": order.status,
+            "order_status": display_status,
             "settlement_status": state,
             "credited_points": credited if state == "credited" else 0,
             "grant_points": order.grant_points,

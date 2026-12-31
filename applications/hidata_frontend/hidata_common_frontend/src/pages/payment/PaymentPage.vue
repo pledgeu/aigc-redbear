@@ -352,7 +352,7 @@
                 mode === "plan_purchase" &&
                 selectedPlan?.features?.duration_months
                   ? "首月权益"
-                  : "本次到账"
+                  : "预计到账"
               }}
             </p>
             <div class="wallet-points">
@@ -451,9 +451,13 @@
                 支付服务暂未开放，请稍后再试。
               </p>
             </fieldset>
+            <p v-if="!mockEnabled" id="recharge-permission" class="wallet-alert recharge-permission">
+              目前仅测试账号可使用模型生成，请确认使用权限后再充值。
+            </p>
             <button
               class="wallet-primary"
               :disabled="!ready"
+              :aria-describedby="!mockEnabled ? 'recharge-permission' : undefined"
               @click="createCheckout"
             >
               <span class="checkout-button-label">{{
@@ -465,7 +469,10 @@
               }}</span
               ><span class="checkout-button-arrow" aria-hidden="true">→</span>
             </button>
-            <p class="wallet-footnote">
+            <p v-if="!mockEnabled && channel === 'alipay'" class="wallet-footnote">
+              下单后，请打开支付宝收银台扫码付款。
+            </p>
+            <p v-else class="wallet-footnote">
               支付完成后，系统会自动核实积分到账情况。
             </p>
           </div></template
@@ -485,16 +492,28 @@
           <p class="wallet-reference">
             {{ settlement?.order_no || checkout.payment.payment_no }}
           </p>
-          <template v-if="checkoutState.payable"
-            ><img
-              v-if="qr"
-              :src="qr"
-              class="wallet-qr"
-              :alt="`使用${scanApp}扫码支付`"
-            />
-            <p v-if="qr" class="wallet-muted">
-              打开{{ scanApp }}「扫一扫」，扫码完成支付。支付后积分将自动同步。
-            </p>
+          <template v-if="checkoutState.payable">
+            <template v-if="cashierUrl">
+              <a
+                :href="cashierUrl"
+                class="wallet-primary"
+                target="_blank"
+                rel="noopener noreferrer"
+              >打开支付宝收银台<span aria-hidden="true">↗</span></a>
+              <p class="wallet-footnote">
+                请在新页面使用支付宝扫码付款。本页会自动更新到账状态。
+              </p>
+            </template>
+            <template v-else-if="qr">
+              <img
+                :src="qr"
+                class="wallet-qr"
+                :alt="`使用${scanApp}扫码支付`"
+              />
+              <p class="wallet-muted">
+                打开{{ scanApp }}「扫一扫」，扫码完成支付。支付后积分将自动同步。
+              </p>
+            </template>
             <p v-else class="wallet-muted" role="status">
               正在核实原支付记录。如已付款，请勿重复支付。
             </p>
@@ -532,7 +551,7 @@
               >
             </div>
             <RouterLink class="wallet-primary" to="/home"
-              >回到工作台创作 →</RouterLink
+              >返回工作台 →</RouterLink
             ></template
           ><button
             class="wallet-text-button"
@@ -756,6 +775,7 @@ const {
   checkout,
   settlement,
   qr,
+  cashierUrl,
   validAmount,
   total,
   points,
@@ -870,6 +890,12 @@ const statusLabel = (status: string) =>
 <style src="./payment-theme.css"></style>
 
 <style scoped>
+.wallet-checkout .recharge-permission {
+  border-inline-start: 3px solid var(--wallet-highlight);
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  text-align: left;
+}
 .wallet-coupon { display: grid; gap: 8px; margin: 14px 0; }
 .wallet-coupon select { max-width: 100%; padding: 8px; color: inherit; background: var(--wallet-bg, Canvas); border: 1px solid var(--wallet-border, #aaa); border-radius: 8px; }
 </style>

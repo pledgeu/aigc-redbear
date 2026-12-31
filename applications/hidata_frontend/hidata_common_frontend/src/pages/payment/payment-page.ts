@@ -33,6 +33,7 @@ type Checkout = {
   payment: Payment;
   client_payload: {
     type?: string;
+    pay_url?: string;
     code_url?: string;
     qr_code?: string;
   };
@@ -47,6 +48,19 @@ type Draft = {
 };
 
 const PUBLIC_PAYMENT_CHANNELS = new Set(["alipay", "wechat_pay"]);
+
+// Require a complete trusted authority. Pass the signed URL through without re-encoding its query.
+const ALIPAY_CASHIER = /^https:\/\/(?:(?:openapi|cashier|excashier)\.alipay\.com|pay\.redbearai\.com)(?::443)?\//i;
+function cashierLink({ payment, client_payload: payload }: Checkout) {
+  if (payload.type !== "jeepay_redirect") return "";
+  const url = payload.pay_url;
+  if (mockEnabled || payment.channel !== "alipay" || payment.status !== "processing" ||
+      typeof url !== "string" || url.length > 16384 || !ALIPAY_CASHIER.test(url) ||
+      /[\s\\\x00-\x1f\x7f]/u.test(url)) {
+    throw new Error("支付宝收银台链接无效，请在支付订单中核实状态");
+  }
+  return url;
+}
 
 export function usePaymentPage() {
   const mode = ref<"point_recharge" | "plan_purchase">(mockEnabled ? "plan_purchase" : "point_recharge");
@@ -105,6 +119,7 @@ export function usePaymentPage() {
   const checkout = ref<Checkout | null>(null);
   const settlement = ref<Settlement | null>(null);
   const qr = ref("");
+  const cashierUrl = ref("");
   const checkoutState = computed(() =>
     paymentViewState(settlement.value, checkout.value?.payment),
   );
@@ -259,8 +274,9 @@ export function usePaymentPage() {
   }
   async function showCheckout(value: Checkout) {
     const { client_payload: payload, payment } = value;
-    if (!mockEnabled && payload.type && !["jeepay_qr", "existing"].includes(payload.type))
+    if (!mockEnabled && payload.type && !["jeepay_qr", "jeepay_redirect", "existing"].includes(payload.type))
       throw new Error("当前支付方式不可用，请在支付订单中核实状态");
+    const link = cashierLink(value);
     const version = ++checkoutVersion;
     clearTimeout(timer);
     checkout.value = value;
@@ -268,6 +284,7 @@ export function usePaymentPage() {
     checkError.value = "";
     checking.value = false;
     qr.value = "";
+    cashierUrl.value = "";
     const code = mockEnabled
       ? payload.code_url || payload.qr_code
       : payload.type === "jeepay_qr" && PUBLIC_PAYMENT_CHANNELS.has(payment.channel)
@@ -279,6 +296,8 @@ export function usePaymentPage() {
     qr.value = image;
     pollCount = 0;
     await refreshStatus(false);
+    if (!active || version !== checkoutVersion) return;
+    if (checkoutState.value.payable) cashierUrl.value = link;
     schedule();
   }
   function schedule() {
@@ -307,6 +326,7 @@ export function usePaymentPage() {
       if (!active || version !== checkoutVersion) return;
       settlement.value = result;
       balance.value = settlement.value.balance;
+      if (!checkoutState.value.payable) cashierUrl.value = "";
       if (checkoutState.value.terminal) {
         clearTimeout(timer);
         if (
@@ -405,7 +425,7 @@ export function usePaymentPage() {
         error.value = "该订单尚未发起支付，请重新选择金额";
         return false;
       }
-      // Session storage only identifies an existing payment. Recover a QR from the
+      // Session storage only identifies an existing payment. Recover a QR or link from the
       // authenticated backend after matching the original pending transaction.
       if (resume && payment.status === "processing" && detail.status === "pending" &&
           detail.order_no === order.order_no && payment.channel === channel.value &&
@@ -437,6 +457,7 @@ export function usePaymentPage() {
     reservedCoupon.value = undefined;
     void loadCoupons();
     qr.value = "";
+    cashierUrl.value = "";
     error.value = "";
     checkout.value = null;
     settlement.value = null;
@@ -521,6 +542,7 @@ export function usePaymentPage() {
     checkout,
     settlement,
     qr,
+    cashierUrl,
     validAmount,
     total,
     points,
