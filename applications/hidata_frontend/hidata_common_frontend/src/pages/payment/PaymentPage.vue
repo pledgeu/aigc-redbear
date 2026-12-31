@@ -565,8 +565,7 @@
       <footer v-if="!checkout" class="wallet-selection-notes">
         <template v-if="mode === 'point_recharge'">
           <p class="recharge-hint">
-            全部到账积分自到账起
-            {{ rechargeValidity }} 有效，到期未使用积分自动失效。<template v-if="mockEnabled">享惠套餐充值
+            充值积分自到账起 {{ rechargeValidity }} 内有效，逾期未使用的积分自动失效。<template v-if="mockEnabled">享惠套餐充值
             ¥100 获得 12,000 积分（价值 ¥120），有效期 3 个月。积分取整，不足 1
             积分舍去。</template>
           </p>

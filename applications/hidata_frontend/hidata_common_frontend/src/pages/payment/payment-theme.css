@@ -727,7 +727,7 @@
   border-radius: 16px;
   box-shadow: 0 2px 8px #00000003;
 }
-.wallet-page .wallet-products {
+.wallet-page .wallet-grid--selecting .wallet-products {
   display: flex;
 }
 .wallet-page .wallet-products > .wallet-product-fields {
@@ -1374,6 +1374,36 @@
   background: var(--wallet-selection-gradient);
 }
 @media (min-width: 1101px) {
+  .wallet-page .wallet-grid--selecting .wallet-amounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr auto;
+    gap: 14px;
+  }
+  .wallet-page .wallet-amounts button {
+    padding-inline: 24px;
+    justify-content: center;
+  }
+  .wallet-page .wallet-amounts button > span,
+  .wallet-page .wallet-amounts .wallet-custom > span {
+    font-size: 13px;
+  }
+  .wallet-page .wallet-amounts .wallet-custom {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 92px;
+    padding-inline: 24px;
+    gap: 24px;
+  }
+  .wallet-page .wallet-amounts .wallet-custom > span {
+    margin: 0;
+  }
+  .wallet-page .wallet-amounts .wallet-custom > div {
+    min-width: 0;
+    border-left: 1px solid var(--wallet-line);
+    padding-left: 24px;
+  }
   .wallet-page .wallet-grid--selecting > .wallet-checkout {
     align-self: stretch;
     justify-content: space-between;
